@@ -7,7 +7,7 @@ var replayInt=null,replayIndex=0,replayPath=[],replayKecepatan=1,replayMarker=nu
 var studioIdx=0,studioTab='Foto',studioTemplate='sticker',studioBentuk='H';
 var liveRec=null,liveChunks=[],liveStart=0,liveTimerInt=null,liveCanvas=null,liveCtx=null;
 function getUser(){return document.getElementById('username').value.trim()||localStorage.getItem('gerakUser')||''}
-function simpanUser(){var u=document.getElementById('username').value.trim();localStorage.setItem('gerakUser',u);document.getElementById('tampilUser').textContent=u||'Isi Nama'}
+function simpanUser(){var u=document.getElementById('username').value.trim();localStorage.setItem('gerakUser',u);var el=document.getElementById('tampilUser');if(el)el.textContent=u||'Isi Nama'}
 function getIcon(){return sport=='LARI'?'🏃':sport=='SEPEDA'?'🚲':'🚶'}
 function setSport(s){sport=s;document.getElementById('bLari').className=s=='LARI'?'on lari':'';document.getElementById('bSepeda').className=s=='SEPEDA'?'on sepeda':'';document.getElementById('bJalan').className=s=='JALAN'?'on jalan':'';warna=s=='LARI'?'#FF3D00':s=='SEPEDA'?'#FF3D00':'#16a34a';document.getElementById('labelSpeed').textContent=getIcon()+' '+sport+' • LIVE';if(poly)poly.setStyle({color:warna});if(markerMe)markerMe.setIcon(bikinIcon())}
 function bikinIcon(){return L.divIcon({className:'',html:'<div class="iconGerak">'+getIcon()+'</div>',iconSize:[48,48],iconAnchor:[24,24]})}
@@ -27,13 +27,14 @@ function pakaiLokasiSayaSebagaiPick(){if(!lokasiSaya){alert('Pencet Ke Lokasi Sa
 function hapusPick(){pickCenter=null;if(pickCircle)map.removeLayer(pickCircle);if(pickMarker)map.removeLayer(pickMarker);localStorage.removeItem('gerakPick');document.getElementById('txtPick').textContent='Belum dipilih'}
 async function cariTempat(){var q=document.getElementById('cariTempat').value.trim();if(!q){alert('Ketik dulu tempatnya');return}if(!navigator.onLine){alert('Cari tempat butuh internet.');return}try{var res=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));var data=await res.json();if(!data.length){alert('Tidak ketemu: '+q);return}var lat=parseFloat(data[0].lat),lng=parseFloat(data[0].lon);map.setView([lat,lng],14);setPick(lat,lng)}catch(e){alert('Gagal cari, coba lagi pas ada internet.')}}
 map.on('click',function(e){if(pickMode)setPick(e.latlng.lat,e.latlng.lng)});
+function teksPutih(x,teks,px,py,font,align){x.save();x.font=font;x.textAlign=align||'left';x.shadowColor='rgba(0,0,0,0.85)';x.shadowBlur=8;x.shadowOffsetX=2;x.shadowOffsetY=2;x.fillStyle='#fff';x.fillText(teks,px,py);x.restore();}
 function toggleLive(){
  if(!liveMode){
   liveMode=true;document.body.classList.add('live');document.getElementById('btnLive').textContent='● LIVE: ON • Pencet Lagi Untuk Stop';document.getElementById('btnLive').className='btn btnLive on';document.getElementById('hudCenter').innerHTML='<span>● REC • LIVE</span>';
   liveCanvas=document.createElement('canvas');liveCanvas.width=1080;liveCanvas.height=1920;liveCtx=liveCanvas.getContext('2d');liveChunks=[];liveStart=Date.now();
   try{var stream=liveCanvas.captureStream(60);liveRec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9',videoBitsPerSecond:8000000});}catch(e){try{liveRec=new MediaRecorder(liveCanvas.captureStream(30),{mimeType:'video/webm',videoBitsPerSecond:5000000});}catch(e2){alert('HP tidak support rekam Live, pakai Screen Record manual aja.');liveMode=false;document.body.classList.remove('live');return}}
   liveRec.ondataavailable=function(e){if(e.data.size)liveChunks.push(e.data)};
-  liveRec.onstop=function(){var blob=new Blob(liveChunks,{type:'video/webm'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='MOVE-364-LIVE-'+Date.now()+'.webm';a.click();alert('Live ke-download! 1080p 60fps. Tinggal Chroma Key / tempel di CapCut.');};
+  liveRec.onstop=function(){var blob=new Blob(liveChunks,{type:'video/webm'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='MOVE-364-LIVE-'+Date.now()+'.webm';a.click();alert('Live ke-download! 1080p 60fps.');};
   liveRec.start();
   liveTimerInt=setInterval(function(){
    var detik=Math.floor((Date.now()-liveStart)/1000);
@@ -42,28 +43,23 @@ function toggleLive(){
    if(detik>=60){toggleLive();}
    drawLiveFrame(detik);
   },1000/60);
-  alert('LIVE ON. Speedometer bulet tengah bawah, merah-orange, tanpa kotak hitam. Maks 1 menit, mati sendiri di 60 detik.');
+  alert('LIVE ON. Speedometer bulet tengah bawah, merah-orange, tanpa kotak hitam. Maks 1 menit.');
  }else{
   liveMode=false;document.body.classList.remove('live');document.getElementById('btnLive').textContent='● LIVE: OFF';document.getElementById('btnLive').className='btn btnLive';document.getElementById('hudCenter').innerHTML='<span>● REC • LIVE</span>';
   if(liveTimerInt)clearInterval(liveTimerInt);if(liveRec&&liveRec.state!='inactive')liveRec.stop();
  }
 }
-function teksPutih(x,teks,px,py,font,align){x.save();x.font=font;x.textAlign=align||'left';x.shadowColor='rgba(0,0,0,0.85)';x.shadowBlur=8;x.shadowOffsetX=2;x.shadowOffsetY=2;x.fillStyle='#fff';x.fillText(teks,px,py);x.restore();}
 function drawLiveFrame(detik){
  if(!liveCtx)return;
  liveCtx.fillStyle='#00FF00';liveCtx.fillRect(0,0,1080,1920);
  var speedTxt=document.getElementById('speedNowBig').textContent;
  var paceTxt=document.getElementById('pace').textContent;
- // Rute kecil kiri bawah + N
  liveCtx.save();liveCtx.strokeStyle='#FF3D00';liveCtx.lineWidth=6;liveCtx.beginPath();if(path.length>1){var minLat=Math.min.apply(null,path.map(function(p){return p[0]})),maxLat=Math.max.apply(null,path.map(function(p){return p[0]})),minLng=Math.min.apply(null,path.map(function(p){return p[1]})),maxLng=Math.max.apply(null,path.map(function(p){return p[1]}));path.forEach(function(p,i){var px=70+((p[1]-minLng)/((maxLng-minLng)||1))*180;var py=1620-((p[0]-minLat)/((maxLat-minLat)||1))*140;if(i==0)liveCtx.moveTo(px,py);else liveCtx.lineTo(px,py)});liveCtx.stroke();}liveCtx.restore();
  teksPutih(liveCtx,'N',160,1480,'bold 28px Arial','center');
- // Kiri: Distance + Durasi - kecil, putih + bayangan, tanpa kotak
  teksPutih(liveCtx,'TOTAL DISTANCE',60,1580,'bold 20px Arial');teksPutih(liveCtx,totalJarak.toFixed(2)+' KM',60,1615,'bold 32px Arial');
  teksPutih(liveCtx,'DURASI',60,1670,'bold 20px Arial');teksPutih(liveCtx,document.getElementById('durasi').textContent,60,1705,'bold 32px Arial');
- // Kanan: Pace + MAX
  teksPutih(liveCtx,'PACE',820,1580,'bold 20px Arial');teksPutih(liveCtx,paceTxt+' /km',820,1615,'bold 32px Arial');
  teksPutih(liveCtx,'MAX',820,1670,'bold 20px Arial');teksPutih(liveCtx,speedMax.toFixed(0)+' KM/J',820,1705,'bold 32px Arial');
- // Speedometer bulet tengah bawah - merah-orange, tanpa kotak hitam
  var cx=540,cy=1720,r=130;
  liveCtx.save();liveCtx.beginPath();liveCtx.arc(cx,cy,r,Math.PI,Math.PI*2);liveCtx.strokeStyle='rgba(255,255,255,0.35)';liveCtx.lineWidth=14;liveCtx.stroke();
  var prog=Math.min(parseFloat(speedTxt)/50,1);liveCtx.beginPath();liveCtx.arc(cx,cy,r,Math.PI,Math.PI+Math.PI*prog);liveCtx.strokeStyle='#FF3D00';liveCtx.lineWidth=14;liveCtx.lineCap='round';liveCtx.stroke();liveCtx.restore();
@@ -120,7 +116,7 @@ function replayRoute(idx){
   },120);
 }
 function setTabStudio(t){studioTab=t;document.getElementById('tabFoto').className=t=='Foto'?'on':'';document.getElementById('tabVideo').className=t=='Video'?'on':'';document.getElementById('tabData').className=t=='Data'?'on':'';document.getElementById('panelFoto').style.display=t=='Foto'?'block':'none';document.getElementById('panelVideo').style.display=t=='Video'?'block':'none';document.getElementById('panelData').style.display=t=='Data'?'block':'none';lihatPreview();}
-function pilihTemplate(t){studioTemplate=t;document.getElementById('previewJudul').textContent='Preview • '+t;lihatPreview();if(t=='replay'||t=='timelapse'||t=='liveGreen')setTabStudio('Video');if(t=='sticker')setTabStudio('Foto');}
+function pilihTemplate(t){studioTemplate=t;var el=document.getElementById('previewJudul');if(el)el.textContent='Preview • '+t;lihatPreview();if(t=='replay'||t=='timelapse'||t=='liveGreen')setTabStudio('Video');if(t=='sticker')setTabStudio('Foto');}
 function pilihBentuk(b){studioBentuk=b;document.getElementById('btnBentukH').className=b=='H'?'btn btnFoto':'btn btnKecil';document.getElementById('btnBentukV').className=b=='V'?'btn btnFoto':'btn btnKecil';document.getElementById('btnBentukM').className=b=='M'?'btn btnFoto':'btn btnTransparan';lihatPreview();}
 function bukaStudio(idx){studioIdx=idx;updateStudioInfo();pindahHalaman('Studio');}
 function updateStudioInfo(){var data=JSON.parse(localStorage.getItem('gerakSport')||'[]');if(!data.length){document.getElementById('studioInfo').textContent='Belum ada data. Lari dulu di Beranda.';return}if(studioIdx>=data.length)studioIdx=0;var r=data[studioIdx];document.getElementById('studioInfo').textContent=r.sport+' • '+r.jarak+' KM • '+r.durasi+' • '+r.tgl+' • Max '+r.maxSpeed+' km/j';setSport(r.sport);path=r.path||[];totalJarak=parseFloat(r.jarak)||0;speedMax=parseFloat(r.maxSpeed)||0;lihatPreview();}
@@ -129,8 +125,7 @@ function lihatPreview(){
   var data=JSON.parse(localStorage.getItem('gerakSport')||'[]');var r=data.length?data[studioIdx]||data[0]:null;
   var c=document.getElementById('canvasPreview');var x=c.getContext('2d');x.clearRect(0,0,540,960);
   if(!r){x.fillStyle='#111';x.fillRect(0,0,540,960);x.fillStyle='#fff';x.font='20px Arial';x.fillText('Belum ada data',180,480);return}
-  if(studioTab=='Data'){x.fillStyle='#fff';x.fillRect(0,0,540,960);x.fillStyle='#111';x.font='bold 24px Arial';x.fillText('DATA • '+r.sport,20,50);x.font='18px Arial';x.fillText('Jarak: '+r.jarak+' KM',20,90);x.fillText('Durasi: '+r.durasi,20,120);x.fillText('Max: '+r.maxSpeed+' km/j',20,150);x.fillText('Titik: '+(r.path||[]).length,20,180);x.fillText('GPX siap download',20,220);document.getElementById('previewKet').textContent='Preview Data • '+r.sport+' '+r.jarak+' KM';return}
-  // Preview Sticker - transparan, di preview kasih background foto abu-abu biar keliatan, tapi hasil download transparan beneran
+  if(studioTab=='Data'){x.fillStyle='#fff';x.fillRect(0,0,540,960);x.fillStyle='#111';x.font='bold 24px Arial';x.fillText('DATA • '+r.sport,20,50);x.font='18px Arial';x.fillText('Jarak: '+r.jarak+' KM',20,90);x.fillText('Durasi: '+r.durasi,20,120);x.fillText('Max: '+r.maxSpeed+' km/j',20,150);x.fillText('Titik: '+(r.path||[]).length,20,180);document.getElementById('previewKet').textContent='Preview Data';return}
   x.fillStyle='#8a8f98';x.fillRect(0,0,540,960);
   function tp(teks,px,py,font,align){x.save();x.font=font;x.textAlign=align||'left';x.shadowColor='rgba(0,0,0,0.85)';x.shadowBlur=6;x.shadowOffsetX=1;x.shadowOffsetY=1;x.fillStyle='#fff';x.fillText(teks,px,py);x.restore();}
   var paceVal=r.durasi&&parseFloat(r.jarak)>0?fmtWaktu(Math.round(((parseInt(r.durasi.split(':')[0])*60+parseInt(r.durasi.split(':')[1]))/parseFloat(r.jarak))*60)):'--:--';
@@ -139,21 +134,18 @@ function lihatPreview(){
     var minLat=Math.min.apply(null,r.path.map(function(p){return p[0]})),maxLat=Math.max.apply(null,r.path.map(function(p){return p[0]})),minLng=Math.min.apply(null,r.path.map(function(p){return p[1]})),maxLng=Math.max.apply(null,r.path.map(function(p){return p[1]}));
     x.strokeStyle='#FF3D00';x.lineWidth=3;x.beginPath();r.path.forEach(function(p,i){var px=40+((p[1]-minLng)/((maxLng-minLng)||1))*460;var py=380-((p[0]-minLat)/((maxLat-minLat)||1))*200;if(i==0)x.moveTo(px,py);else x.lineTo(px,py)});x.stroke();
   }
-  if(getCek('cekGrafik')){
-    x.fillStyle='#FF3D00';for(var i=0;i<10;i++){var hgt=10+Math.random()*30;x.fillRect(40+i*46,430-hgt,30,hgt);}
-  }
+  if(getCek('cekGrafik')){x.fillStyle='#FF3D00';for(var i=0;i<10;i++){var hgt=10+Math.random()*30;x.fillRect(40+i*46,430-hgt,30,hgt);}}
   if(studioBentuk=='H'){
     var items=[];if(getCek('cekJarak'))items.push(['JARAK',r.jarak+' KM']);if(getCek('cekPace'))items.push(['PACE',paceVal+' /km']);if(getCek('cekWaktu'))items.push(['WAKTU',r.durasi]);
-    var startX=270-(items.length-1)*85;
-    items.forEach(function(it,idx){tp(it[0],startX+idx*170,520,'bold 12px Arial','center');tp(it[1],startX+idx*170,550,'bold 20px Arial','center');});
-    var kecil=[];if(getCek('cekMax'))kecil.push('MAX '+r.maxSpeed+' km/j');if(getCek('cekKal'))kecil.push(r.kalori+' CAL');if(getCek('cekTgl'))kecil.push(r.tgl);
-    tp(kecil.join(' • '),270,590,'14px Arial','center');
+    var startX=270-(items.length-1)*85;items.forEach(function(it,idx){tp(it[0],startX+idx*170,520,'bold 12px Arial','center');tp(it[1],startX+idx*170,550,'bold 20px Arial','center');});
+    var kecil=[];if(getCek('cekMax'))kecil.push('MAX '+r.maxSpeed+' km/j');if(getCek('cekKal'))kecil.push(r.kalori+' CAL');if(getCek('cekTgl'))kecil.push(r.tgl);tp(kecil.join(' • '),270,590,'14px Arial','center');
   }else if(studioBentuk=='V'){
-    var y=520;if(getCek('cekJarak')){tp('JARAK',40,y,'bold 12px Arial');tp(r.jarak+' KM',40,y+25,'bold 20px Arial');y+=55}if(getCek('cekPace')){tp('PACE',40,y,'bold 12px Arial');tp(paceVal+' /km',40,y+25,'bold 20px Arial');y+=55}if(getCek('cekWaktu')){tp('WAKTU',40,y,'bold 12px Arial');tp(r.durasi,40,y+25,'bold 20px Arial');y+=55}if(getCek('cekMax')){tp('MAX '+r.maxSpeed+' km/j',40,y,'14px Arial');y+=25}if(getCek('cekKal')){tp(r.kalori+' CAL',40,y,'14px Arial');y+=25}
+    var y=520;if(getCek('cekJarak')){tp('JARAK',40,y,'bold 12px Arial');tp(r.jarak+' KM',40,y+25,'bold 20px Arial');y+=55}if(getCek('cekPace')){tp('PACE',40,y,'bold 12px Arial');tp(paceVal+' /km',40,y+25,'bold 20px Arial');y+=55}if(getCek('cekWaktu')){tp('WAKTU',40,y,'bold 12px Arial');tp(r.durasi,40,y+25,'bold 20px Arial');}
   }else{
     if(getCek('cekJarak'))tp(r.jarak+' KM',270,520,'bold 22px Arial','center');if(getCek('cekPace'))tp(paceVal+' /km',270,555,'16px Arial','center');
   }
-  document.getElementById('previewKet').textContent='Preview Sticker • '+studioBentuk+' • '+r.sport+' '+r.jarak+' KM • Transparan, putih + bayangan, tanpa footer';
+  var pj=document.getElementById('previewJudul');if(pj)pj.textContent='Preview • Sticker • '+studioBentuk;
+  document.getElementById('previewKet').textContent='Preview Sticker • '+studioBentuk+' • Transparan, putih + bayangan, tanpa footer';
 }
 function downloadDariStudio(){
   if(studioTab=='Foto'){downloadSticker();}
@@ -164,27 +156,25 @@ function downloadDariStudio(){
 }
 function downloadSticker(){
   var data=JSON.parse(localStorage.getItem('gerakSport')||'[]');var r=data.length?data[studioIdx]||data[0]:null;if(!r){alert('Belum ada data.');return}
-  var c=document.getElementById('canvasTemplate');var x=c.getContext('2d');x.clearRect(0,0,1080,1920);
+  var c=document.createElement('canvas');c.width=1080;c.height=1920;var x=c.getContext('2d');
   function tp(teks,px,py,font,align){x.save();x.font=font;x.textAlign=align||'left';x.shadowColor='rgba(0,0,0,0.9)';x.shadowBlur=10;x.shadowOffsetX=3;x.shadowOffsetY=3;x.fillStyle='#fff';x.fillText(teks,px,py);x.restore();}
   var paceVal=r.durasi&&parseFloat(r.jarak)>0?fmtWaktu(Math.round(((parseInt(r.durasi.split(':')[0])*60+parseInt(r.durasi.split(':')[1]))/parseFloat(r.jarak))*60)):'--:--';
-  tp('MOVE OFFLINE 364',540,100,'bold 34px Arial','center');
+  tp('MOVE OFFLINE 364',540,120,'bold 38px Arial','center');
   if(getCek('cekRute')&&r.path&&r.path.length>1){
     var minLat=Math.min.apply(null,r.path.map(function(p){return p[0]})),maxLat=Math.max.apply(null,r.path.map(function(p){return p[0]})),minLng=Math.min.apply(null,r.path.map(function(p){return p[1]})),maxLng=Math.max.apply(null,r.path.map(function(p){return p[1]}));
-    x.strokeStyle='#FF3D00';x.lineWidth=6;x.beginPath();r.path.forEach(function(p,i){var px=80+((p[1]-minLng)/((maxLng-minLng)||1))*920;var py=700-((p[0]-minLat)/((maxLat-minLat)||1))*400;if(i==0)x.moveTo(px,py);else x.lineTo(px,py)});x.stroke();
+    x.strokeStyle='#FF3D00';x.lineWidth=7;x.beginPath();r.path.forEach(function(p,i){var px=80+((p[1]-minLng)/((maxLng-minLng)||1))*920;var py=720-((p[0]-minLat)/((maxLat-minLat)||1))*400;if(i==0)x.moveTo(px,py);else x.lineTo(px,py)});x.stroke();
   }
-  if(getCek('cekGrafik')){x.fillStyle='#FF3D00';for(var i=0;i<10;i++){var hgt=20+Math.random()*60;x.fillRect(80+i*92,820-hgt,60,hgt);}}
+  if(getCek('cekGrafik')){x.fillStyle='#FF3D00';for(var i=0;i<10;i++){var hgt=20+Math.random()*60;x.fillRect(80+i*92,840-hgt,60,hgt);}}
   if(studioBentuk=='H'){
     var items=[];if(getCek('cekJarak'))items.push(['JARAK',r.jarak+' KM']);if(getCek('cekPace'))items.push(['PACE',paceVal+' /km']);if(getCek('cekWaktu'))items.push(['WAKTU',r.durasi]);
-    var startX=540-(items.length-1)*170;
-    items.forEach(function(it,idx){tp(it[0],startX+idx*340,950,'bold 24px Arial','center');tp(it[1],startX+idx*340,1000,'bold 40px Arial','center');});
-    var kecil=[];if(getCek('cekMax'))kecil.push('MAX '+r.maxSpeed+' km/j');if(getCek('cekKal'))kecil.push(r.kalori+' CAL');if(getCek('cekTgl'))kecil.push(r.tgl);
-    tp(kecil.join(' • '),540,1060,'28px Arial','center');
+    var startX=540-(items.length-1)*170;items.forEach(function(it,idx){tp(it[0],startX+idx*340,970,'bold 26px Arial','center');tp(it[1],startX+idx*340,1020,'bold 42px Arial','center');});
+    var kecil=[];if(getCek('cekMax'))kecil.push('MAX '+r.maxSpeed+' km/j');if(getCek('cekKal'))kecil.push(r.kalori+' CAL');if(getCek('cekTgl'))kecil.push(r.tgl);tp(kecil.join(' • '),540,1080,'28px Arial','center');
   }else if(studioBentuk=='V'){
-    var y=950;if(getCek('cekJarak')){tp('JARAK',80,y,'bold 24px Arial');tp(r.jarak+' KM',80,y+50,'bold 40px Arial');y+=110}if(getCek('cekPace')){tp('PACE',80,y,'bold 24px Arial');tp(paceVal+' /km',80,y+50,'bold 40px Arial');y+=110}if(getCek('cekWaktu')){tp('WAKTU',80,y,'bold 24px Arial');tp(r.durasi,80,y+50,'bold 40px Arial');y+=110}if(getCek('cekMax')){tp('MAX '+r.maxSpeed+' km/j',80,y,'28px Arial');y+=50}if(getCek('cekKal')){tp(r.kalori+' CAL',80,y,'28px Arial');}
+    var y=970;if(getCek('cekJarak')){tp('JARAK',80,y,'bold 26px Arial');tp(r.jarak+' KM',80,y+50,'bold 42px Arial');y+=110}if(getCek('cekPace')){tp('PACE',80,y,'bold 26px Arial');tp(paceVal+' /km',80,y+50,'bold 42px Arial');y+=110}if(getCek('cekWaktu')){tp('WAKTU',80,y,'bold 26px Arial');tp(r.durasi,80,y+50,'bold 42px Arial');}
   }else{
-    if(getCek('cekJarak'))tp(r.jarak+' KM',540,950,'bold 44px Arial','center');if(getCek('cekPace'))tp(paceVal+' /km',540,1010,'32px Arial','center');
+    if(getCek('cekJarak'))tp(r.jarak+' KM',540,970,'bold 46px Arial','center');if(getCek('cekPace'))tp(paceVal+' /km',540,1030,'32px Arial','center');
   }
-  var a=document.createElement('a');a.download='MOVE-364-STICKER-'+Date.now()+'.png';a.href=c.toDataURL('image/png');a.click();alert('Sticker ke-download! PNG transparan, putih + bayangan, tanpa footer. Tempel di CapCut.');
+  var a=document.createElement('a');a.download='MOVE-364-STICKER-'+Date.now()+'.png';a.href=c.toDataURL('image/png');a.click();alert('Sticker ke-download! Cek di CapCut, jangan di Galeri. Di Galeri memang keliatan hitam, di CapCut transparan.');
 }
 function downloadTimelapse(){
   var data=JSON.parse(localStorage.getItem('gerakSport')||'[]');
