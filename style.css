@@ -2,7 +2,7 @@
 .head{background:#000;color:#fff;padding:18px 20px 28px;display:flex;justify-content:space-between;align-items:flex-start;position:sticky;top:0;z-index:2000;border-radius:0 0 28px 28px}
 .head b{font-size:20px;letter-spacing:.5px;font-weight:800}.head b span{color:#DCAD79}
 .headBaru{justify-content:center;text-align:center;padding:20px 16px 22px}.headBaru b{font-size:22px}
-.headLogoImg{background:#000 !important;padding:14px 16px 12px !important}.headLogoImg img{width:200px;max-width:68%;height:auto;display:block;margin:0 auto}
+.headLogoImg{background:#000 !important;padding:14px 16px 12px !important}.headLogoImg img{width:210px;max-width:70%;height:auto;display:block;margin:0 auto}
 .page{display:none}.page.active{display:block;padding:0 4px}
 .navBottom{position:fixed;bottom:12px;left:12px;right:12px;background:#fff;display:flex;z-index:3000;border-radius:24px;box-shadow:0 8px 30px rgba(12,51,98,.15);padding:8px 4px}
 .navBottom button{flex:1;background:transparent;color:#9ca3af;border:0;padding:8px 0;font-weight:600;font-size:12px}.navBottom button.on{color:#0C3362}.navBottom button.on:nth-child(2){color:#DCAD79}
@@ -41,5 +41,3 @@ body.live .hudCenter{display:block;position:absolute;top:10px;left:10px;z-index:
 .riwayatCard{background:#fff;border-radius:20px;padding:16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 18px rgba(12,51,98,.08)}.riwayatCard b{font-size:15px;color:#0C3362}.riwayatCard small{color:#9ca3af}
 .previewBox{background:#fff;border-radius:24px;padding:14px;margin-top:12px;color:#0C3362;box-shadow:0 4px 20px rgba(12,51,98,.08)}.previewHead{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px;color:#0C3362}#canvasPreview{width:100%;border-radius:18px;background:#C3D3E0;display:block}
 .cekGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cekGrid label{background:#F4E7D6;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;color:#0C3362}.cekGrid input{width:auto;padding:0}
-.headLogoImg{background:#000 !important;padding:12px 16px 10px !important}
-.headLogoImg img{width:210px;max-width:70%;height:auto;display:block;margin:0 auto}
