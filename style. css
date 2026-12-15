@@ -1,0 +1,42 @@
+*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#0f0f0f;color:#111;padding:0}
+.head{background:#111;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.head b{font-size:20px;letter-spacing:.5px}.head b span{color:#f59e0b}.head small{font-size:12px;color:#d1d5db}
+.userBox{text-align:right;font-size:13px}
+.mapWrap{position:relative;background:#000}#map{height:44vh;width:100%;z-index:1}
+.floatPick{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:1000;background:#f59e0b;color:#fff;border:0;border-radius:99px;padding:10px 16px;font-weight:bold;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.floatPick.on{background:#16a34a}.floatMe{position:absolute;bottom:10px;right:10px;z-index:1000;background:#fff;border:2px solid #111;border-radius:99px;padding:9px 12px;font-weight:bold;font-size:12px}
+.card{background:#fff;margin:10px;border-radius:16px;padding:14px}
+input{width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:10px;font-size:14px}input[type=range]{padding:0}
+.judul{font-weight:bold;font-size:15px;margin-bottom:8px}
+.row{display:flex;gap:8px}.btnCari{background:#f59e0b;border:0;border-radius:10px;padding:0 16px;font-size:18px}
+.tab{display:flex;gap:8px}.tab button{flex:1;padding:14px 6px;border-radius:14px;border:2px solid #e5e7eb;background:#fff;font-weight:bold;font-size:14px}.tab button.on{background:#111;color:#fff;border-color:#111}.tab button.on.sepeda{background:#f59e0b;border-color:#f59e0b}.tab button.on.lari{background:#dc2626;border-color:#dc2626}.tab button.on.jalan{background:#16a34a;border-color:#16a34a}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;text-align:center}.stats div{background:#f9fafb;border-radius:12px;padding:12px}.stats b{font-size:22px;display:block}.stats span{font-size:12px;color:#6b7280}
+.btn{width:100%;padding:15px;border:0;border-radius:14px;font-weight:bold;font-size:16px;margin-top:10px}
+.btnStart{background:#16a34a;color:#fff;font-size:18px}.btnStop{background:#dc2626;color:#fff;font-size:18px}.btnDl{background:#111;color:#fff}.btnKecil{background:#fff;border:2px solid #111}.btnPick{background:#f59e0b;color:#fff}.btnPick.on{background:#16a34a}.btnLive{background:#f59e0b;color:#fff}
+.bar{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:#16a34a;width:0%}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}th,td{border:1px solid #eee;padding:7px;text-align:center}th{background:#111;color:#fff}
+.pill{display:inline-block;padding:4px 8px;border-radius:99px;font-size:11px;font-weight:bold;color:#fff}.lari{background:#dc2626}.sepeda{background:#f59e0b}.jalan{background:#16a34a}
+.kecil{font-size:12px;color:#6b7280;margin-top:6px;text-align:center}
+.speedBox{background:#111;color:#fff;border-radius:16px;padding:14px;margin:10px 0 0;text-align:center}
+.speedGede{font-size:48px;font-weight:bold;line-height:1}.speedGede small{font-size:16px;color:#9ca3af}
+.gauge{width:200px;height:110px;margin:8px auto 0;position:relative;overflow:hidden;border-radius:100px 100px 0 0;background:#1f2937}
+.gaugeFill{position:absolute;left:0;bottom:0;width:100%;height:100%;background:conic-gradient(from 270deg,#16a34a 0deg,#f59e0b 90deg,#dc2626 150deg,transparent 150deg);opacity:.3;border-radius:100px 100px 0 0}
+.jarum{position:absolute;left:50%;bottom:0;width:4px;height:95px;background:#fff;transform-origin:bottom center;transform:rotate(-90deg);border-radius:99px;transition:transform .4s}
+.jarumDot{position:absolute;left:50%;bottom:-8px;width:20px;height:20px;background:#fff;border-radius:50%;transform:translateX(-50%)}
+.speedRow{display:flex;gap:8px;margin-top:10px}.speedRow div{flex:1;background:#1f2937;border-radius:10px;padding:8px}.speedRow b{font-size:16px;display:block}.speedRow span{font-size:11px;color:#9ca3af}
+/* Icon bulat kayak Google Maps */
+.iconGerak{width:42px;height:42px;background:#f59e0b;border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 3px 10px rgba(0,0,0,.5);position:relative}
+.iconGerak:after{content:'';position:absolute;top:-10px;left:50%;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid #fff}
+/* HUD Live Konten - transparan */
+.hudMap,.hudSpeed,.hudStats,.hudCenter{display:none}
+body.live .mapWrap{height:62vh}
+body.live #map{height:62vh}
+body.live .hudMap{display:block;position:absolute;top:10px;right:10px;z-index:1000;width:120px;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);color:#fff;border-radius:14px;padding:8px;font-size:11px;transition:all .4s}
+body.live .hudMap.besar{width:62%;top:18%;right:10px;padding:10px}
+body.live .hudMapTop{display:flex;justify-content:space-between}
+body.live .hudSpeed{display:block;position:absolute;bottom:10px;left:10px;z-index:1000;background:rgba(0,0,0,.55);color:#fff;border-radius:14px;padding:10px;min-width:110px}
+body.live .hudSpeed small{display:block;font-size:10px;color:#fbbf24}body.live .hudSpeed b{font-size:22px}body.live .hudSpeed i{font-size:11px;font-weight:normal}body.live .hudSpeed span{display:block;font-size:10px;color:#a7f3d0}
+body.live .hudStats{display:flex;gap:8px;position:absolute;bottom:10px;right:10px;z-index:1000}
+body.live .hudStats div{background:rgba(0,0,0,.55);color:#fff;border-radius:12px;padding:8px 10px;text-align:center}body.live .hudStats small{display:block;font-size:9px;color:#fbbf24}body.live .hudStats b{font-size:13px}
+body.live .hudCenter{display:block;position:absolute;top:10px;left:10px;z-index:1000;background:rgba(220,38,38,.85);color:#fff;border-radius:99px;padding:6px 10px;font-size:11px;font-weight:bold}
+body.live .floatPick,body.live .floatMe{opacity:.7}
