@@ -60,4 +60,46 @@ function cekNet(){document.getElementById('statusNet').textContent=navigator.onL
 window.addEventListener('online',cekNet);window.addEventListener('offline',cekNet);cekNet();setSport('SEPEDA');tampilRiwayat();
 var savedUser=localStorage.getItem('gerakUser')||'';document.getElementById('username').value=savedUser;document.getElementById('tampilUser').textContent=savedUser||'Isi Nama';
 var savedPick=JSON.parse(localStorage.getItem('gerakPick')||'null');if(savedPick){pickRadius=savedPick.radius;document.getElementById('radius').value=pickRadius/1000;document.getElementById('txtRadius').textContent=(pickRadius/1000)+' KM';setPick(savedPick.lat,savedPick.lng);map.setView([savedPick.lat,savedPick.lng],14)}
+// TEMPLATE FOTO 1080x1920
+function downloadTemplate(){
+  var c=document.getElementById('canvasTemplate');var x=c.getContext('2d');
+  // Background hitam
+  x.fillStyle='#111';x.fillRect(0,0,1080,1920);
+  // Header oranye
+  x.fillStyle='#f59e0b';x.fillRect(0,0,1080,220);
+  x.fillStyle='#fff';x.font='bold 60px Arial';x.fillText('MOVE OFFLINE 364',40,100);
+  x.font='30px Arial';x.fillText(getUser()||'Rider 364',40,165);
+  // Tanggal
+  var now=new Date();x.fillStyle='#fff';x.font='28px Arial';x.fillText(now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' • '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),40,280);
+  // Speed gede
+  x.fillStyle='#f59e0b';x.font='bold 220px Arial';x.fillText(document.getElementById('speedNowBig').textContent,80,560);
+  x.fillStyle='#fff';x.font='40px Arial';x.fillText('km/jam',700,560);
+  x.fillStyle='#9ca3af';x.font='30px Arial';x.fillText(getIcon()+' '+sport+' • LIVE',80,630);
+  // Kotak data
+  x.fillStyle='#1f2937';x.fillRect(40,700,1000,300);
+  x.fillStyle='#fff';x.font='bold 55px Arial';x.fillText(totalJarak.toFixed(2)+' KM',80,790);x.fillText(speedMax.toFixed(0)+' km/j',580,790);
+  x.fillStyle='#9ca3af';x.font='28px Arial';x.fillText('JARAK',80,835);x.fillText('MAX SPEED',580,835);
+  x.fillStyle='#fff';x.font='bold 55px Arial';x.fillText(document.getElementById('pace').textContent+' /km',80,930);x.fillText(document.getElementById('durasi').textContent,580,930);
+  x.fillStyle='#9ca3af';x.font='28px Arial';x.fillText('PACE',80,975);x.fillText('DURASI',580,975);
+  // Rute - gambar garis dari path
+  x.fillStyle='#1f2937';x.fillRect(40,1050,1000,600);
+  x.strokeStyle='#f59e0b';x.lineWidth=8;x.beginPath();
+  if(path.length>1){var minLat=Math.min.apply(null,path.map(function(p){return p[0]})),maxLat=Math.max.apply(null,path.map(function(p){return p[0]})),minLng=Math.min.apply(null,path.map(function(p){return p[1]})),maxLng=Math.max.apply(null,path.map(function(p){return p[1]}));path.forEach(function(p,i){var px=80+((p[1]-minLng)/((maxLng-minLng)||1))*920;var py=1600-((p[0]-minLat)/((maxLat-minLat)||1))*500;if(i==0)x.moveTo(px,py);else x.lineTo(px,py)});x.stroke();
+  // Titik start & finish
+  x.fillStyle='#16a34a';x.beginPath();x.arc(80,1600,18,0,Math.PI*2);x.fill();
+  x.fillStyle='#dc2626';x.beginPath();x.arc(80+((path.length?path[path.length-1][1]-minLng:0)/((maxLng-minLng)||1))*920,1600-((path.length?path[path.length-1][0]-minLat:0)/((maxLat-minLat)||1))*500,18,0,Math.PI*2);x.fill();
+  }else{x.fillStyle='#fff';x.font='30px Arial';x.fillText('Belum ada rute - Pencet MULAI dulu',120,1350)}
+  x.fillStyle='#f59e0b';x.font='bold 28px Arial';x.fillText('MOVE OFFLINE 364 • Tanpa Internet Tetap Jalan',40,1820);
+  var a=document.createElement('a');a.download='MOVE-OFFLINE-364-'+getUser()+'-'+Date.now()+'.png';a.href=c.toDataURL('image/png');a.click();
+  alert('Template Foto ke-download! Cek galeri kamu.');
+}
+// GPX LIVE - Rute sampai detik ini
+function downloadGPX(){
+  if(!path.length){alert('Belum ada rute. Pencet MULAI dulu, jalan 100 meter.');return}
+  var gpx='<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="MOVE OFFLINE 364"><trk><name>'+sport+' - '+getUser()+'</name><trkseg>';
+  path.forEach(function(p){gpx+='<trkpt lat="'+p[0]+'" lon="'+p[1]+'"><ele>0</ele><time>'+new Date().toISOString()+'</time></trkpt>'});
+  gpx+='</trkseg></trk></gpx>';
+  var blob=new Blob([gpx],{type:'application/gpx+xml'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='MOVE-364-'+sport+'-'+Date.now()+'.gpx';a.click();
+  alert('GPX Live ke-download! ('+path.length+' titik, '+totalJarak.toFixed(2)+' KM) Bisa dibuka di Strava / Google Earth.');
+   }
 cariLokasiSaya(false);
