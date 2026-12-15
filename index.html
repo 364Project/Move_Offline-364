@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<div class="head headBaru"><b>MOVE OFFLINE <span>364</span></b></div>
+<div class="head headBaru headLogoImg"><img src="logo.png" alt="MOV OFFLIN 364"></div>
 <div style="display:none"><span id="tglJam"></span><span id="tampilUser"></span><span id="statusNet"></span><span id="statusGps"></span><span id="tgl2"></span></div>
 <div class="page active" id="pageBeranda">
 <div class="card"><div class="judul">Profil</div><input id="username" placeholder="Nama kamu" oninput="simpanUser()" maxlength="20"></div>
@@ -67,9 +67,9 @@
 </div>
 <div id="panelVideo" style="display:none">
 <div class="row"><button class="btn btnFoto" onclick="pilihTemplate('replay')">Replay</button><button class="btn btnFoto" onclick="pilihTemplate('timelapse')">Timelapse 10s</button></div>
-<button class="btn btnTransparan" onclick="pilihTemplate('liveGreen')">Live Speedometer Baru</button>
+<button class="btn btnTransparan" onclick="pilihTemplate('liveGreen')">Live Speedometer + Map</button>
 <div class="row"><button class="btn btnStart" onclick="lihatPreview()">👁️ Lihat Preview</button><button class="btn btnLive" onclick="downloadDariStudio()">⬇️ Download</button></div>
-<div class="kecil">Live Baru = Speedometer bulet tengah bawah, merah-orange, tanpa kotak hitam, tulisan putih + bayangan. Data kiri-kanan kecil.</div>
+<div class="kecil">Live = Speedometer bulet tengah bawah emas + Map rute bulet kanan atas + Data kiri-kanan kecil. Tanpa kotak hitam.</div>
 </div>
 <div id="panelData" style="display:none">
 <div class="row"><button class="btn btnGpx" onclick="downloadGPX()">📁 GPX</button><button class="btn btnKecil" onclick="lihatPreview()">👁️ Preview Data</button></div>
