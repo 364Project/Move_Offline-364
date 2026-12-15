@@ -41,7 +41,12 @@
 <button class="btn btnKecil" onclick="keLokasiSaya()">📍 Ke Lokasi Saya</button>
 <div class="kecil">Mode LIVE KONTEN = UI jadi transparan, peta kecil pas lurus, membesar pas belok. Tinggal screen record.</div>
 </div>
-
+<div class="row">
+<button class="btn btnFoto" onclick="downloadTemplate()">📸 Download Template Foto</button>
+<button class="btn btnGpx" onclick="downloadGPX()">📁 Download GPX Live</button>
+</div>
+<div class="kecil">Template Foto = Foto 1080x1920 buat Story. GPX Live = Rute kamu sampai detik ini, bisa dibuka di Strava.</div>
+<canvas id="canvasTemplate" width="1080" height="1920" style="display:none"></canvas>
 <div class="card"><div class="judul">Riwayat • Buat Konten</div><table><tr><th>Nama</th><th>Olahraga</th><th>Jarak</th><th>Max</th><th>Waktu</th></tr><tbody id="riwayat"></tbody></table><button class="btn btnKecil" onclick="hapusRiwayat()">🗑️ Hapus Riwayat</button></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
