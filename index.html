@@ -4,18 +4,13 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<div class="head"><div><b>MOVE OFFLINE <span>364</span></b><br><small id="tglJam">Selasa, 15 Des 2026 • 06:30</small></div><div class="userBox">👤 <b id="tampilUser">Isi Nama</b><br><small id="statusNet">● Online</small> • <small id="statusGps">📍 Mencari...</small></div></div>
+<div class="head headBaru"><b>MOVE OFFLINE <span>364</span></b></div>
+<div style="display:none"><span id="tglJam"></span><span id="tampilUser"></span><span id="statusNet"></span><span id="statusGps"></span><span id="tgl2"></span></div>
 
-<!-- HALAMAN BERANDA -->
+<!-- HALAMAN BERANDA - URUTAN BARU: Profil -> Lokasi -> Map -> Aktivitas -->
 <div class="page active" id="pageBeranda">
-<div class="mapWrap" id="mapWrap"><div id="map"></div>
-<div class="hudMap" id="hudMap"><div class="hudMapTop"><span id="hudTurn">LURUS</span><b id="hudTurnDist">—</b></div><div>PETA • <span id="hudMapSize">KECIL</span></div></div>
-<button class="floatPick" id="btnPickFloat" onclick="togglePick()">🎯 Pilih Area</button>
-<button class="floatMe" onclick="keLokasiSaya()">📍 Saya</button>
-<div class="hudSpeed" id="hudSpeed"><small>SPEED</small><b><span id="speedNow">0</span> <i>km/jam</i></b><span id="speedState">SIAP</span><span id="liveTimer">● REC 00:00 • 1080p 60fps</span></div>
-<div class="hudStats" id="hudStats"><div><small>DISTANCE</small><b id="jarak2">0,00 km</b></div><div><small>PACE</small><b id="pace2">--:-- /km</b></div><div><small>MAX</small><b id="speedMax2">0 km/j</b></div></div>
-<div class="hudCenter" id="hudCenter"><span>● REC • LIVE</span></div>
-</div>
+<div class="card"><div class="judul">Profil</div><input id="username" placeholder="Nama kamu" oninput="simpanUser()" maxlength="20"></div>
+
 <div class="card"><div class="judul">Lokasi</div>
 <div class="row"><input id="cariTempat" placeholder="Ketik: Alun-alun Tasik"><button class="btnCari" onclick="cariTempat()">🔍</button></div>
 <div class="row" style="margin-top:8px"><button class="btn btnPick" id="btnPick" onclick="togglePick()">🎯 Pilih Area</button></div>
@@ -24,14 +19,23 @@
 <div class="row"><button class="btn btnKecil" onclick="pakaiLokasiSayaSebagaiPick()">📍 Lokasi Saya</button><button class="btn btnKecil" onclick="hapusPick()">🗑️ Hapus</button></div>
 <button class="btn btnDl" id="btnDl" onclick="downloadPeta()">⬇️ Simpan Peta</button>
 <div class="bar"><i id="barDl"></i></div><div class="kecil" id="txtDl">Belum disimpan</div></div>
-<div class="card"><div class="judul">Profil</div><input id="username" placeholder="Nama kamu" oninput="simpanUser()" maxlength="20"></div>
+
+<div class="mapWrap" id="mapWrap"><div id="map"></div>
+<div class="hudMap" id="hudMap"><div class="hudMapTop"><span id="hudTurn">LURUS</span><b id="hudTurnDist">—</b></div><div>PETA • <span id="hudMapSize">KECIL</span></div></div>
+<button class="floatPick" id="btnPickFloat" onclick="togglePick()">🎯 Pilih Area</button>
+<button class="floatMe" onclick="keLokasiSaya()">📍 Saya</button>
+<div class="hudSpeed" id="hudSpeed"><small>SPEED</small><b><span id="speedNow">0</span> <i>km/jam</i></b><span id="speedState">SIAP</span><span id="liveTimer">● REC 00:00 • 1080p 60fps</span></div>
+<div class="hudStats" id="hudStats"><div><small>DISTANCE</small><b id="jarak2">0,00 km</b></div><div><small>PACE</small><b id="pace2">--:-- /km</b></div><div><small>MAX</small><b id="speedMax2">0 km/j</b></div></div>
+<div class="hudCenter" id="hudCenter"><span>● REC • LIVE</span></div>
+</div>
+
 <div class="card"><div class="judul">Aktivitas</div>
 <div class="tab"><button id="bLari" onclick="setSport('LARI')">🏃<br>LARI</button><button id="bSepeda" class="on sepeda" onclick="setSport('SEPEDA')">🚲<br>SEPEDA</button><button id="bJalan" onclick="setSport('JALAN')">🚶<br>JALAN</button></div>
 <div class="speedBox"><div style="font-size:12px;color:#9ca3af" id="labelSpeed">🚲 SEPEDA • LIVE</div>
 <div class="gauge"><div class="gaugeFill"></div><div class="jarum" id="jarum"></div><div class="jarumDot"></div></div>
 <div class="speedGede"><span id="speedNowBig">0</span><small> km/jam</small></div>
 <div class="speedRow"><div><b id="speedAvg">0 km/j</b><span>RATA-RATA</span></div><div><b id="speedMax">0 km/j</b><span>MAKS</span></div><div><b id="jarak">0,00</b><span>JARAK KM</span></div></div></div>
-<div class="stats"><div><b id="durasi">00:00</b><span>DURASI • <span id="kalori">0</span> KAL</span></div><div><b id="pace">--:--</b><span>PACE /KM • <span id="tgl2">15 Des</span></span></div></div>
+<div class="stats"><div><b id="durasi">00:00</b><span>DURASI • <span id="kalori">0</span> KAL</span></div><div><b id="pace">--:--</b><span>PACE /KM</span></div></div>
 <div class="row"><button class="btn btnStart" id="btnMulai" onclick="toggleTrack()">▶️ MULAI</button><button class="btn btnLive" id="btnLive" onclick="toggleLive()">● LIVE: OFF</button></div>
 <div class="kecil">LIVE: Pencet ON pas mau rekam momen, OFF untuk berhenti + download. Maks 1 menit. UI tetap kecil di pojok, tengah kosong.</div>
 <button class="btn btnKecil" onclick="keLokasiSaya()">📍 Ke Lokasi Saya</button>
