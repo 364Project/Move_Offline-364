@@ -5,49 +5,74 @@
 <link rel="stylesheet" href="style.css">
 </head><body>
 <div class="head"><div><b>MOVE OFFLINE <span>364</span></b><br><small id="tglJam">Selasa, 15 Des 2026 • 06:30</small></div><div class="userBox">👤 <b id="tampilUser">Isi Nama</b><br><small id="statusNet">● Online</small> • <small id="statusGps">📍 Mencari...</small></div></div>
+
+<!-- HALAMAN BERANDA -->
+<div class="page active" id="pageBeranda">
 <div class="mapWrap" id="mapWrap"><div id="map"></div>
-<div class="hudMap" id="hudMap"><div class="hudMapTop"><span id="hudTurn">LURUS TERUS</span><b id="hudTurnDist">—</b></div><div id="mapMiniLabel">PETA • <span id="hudMapSize">KECIL</span></div></div>
-<button class="floatPick" id="btnPickFloat" onclick="togglePick()">🎯 PICK DAERAH</button>
+<div class="hudMap" id="hudMap"><div class="hudMapTop"><span id="hudTurn">LURUS</span><b id="hudTurnDist">—</b></div><div>PETA • <span id="hudMapSize">KECIL</span></div></div>
+<button class="floatPick" id="btnPickFloat" onclick="togglePick()">🎯 Pilih Area</button>
 <button class="floatMe" onclick="keLokasiSaya()">📍 Saya</button>
-<div class="hudSpeed" id="hudSpeed"><small>SPEED</small><b><span id="speedNow">0</span> <i>km/jam</i></b><span id="speedState">SIAP</span></div>
+<div class="hudSpeed" id="hudSpeed"><small>SPEED</small><b><span id="speedNow">0</span> <i>km/jam</i></b><span id="speedState">SIAP</span><span id="liveTimer">● REC 00:00 • 1080p 60fps</span></div>
 <div class="hudStats" id="hudStats"><div><small>DISTANCE</small><b id="jarak2">0,00 km</b></div><div><small>PACE</small><b id="pace2">--:-- /km</b></div><div><small>MAX</small><b id="speedMax2">0 km/j</b></div></div>
-<div class="hudCenter" id="hudCenter"><span>● REC • LIVE KONTEN</span></div>
+<div class="hudCenter" id="hudCenter"><span>● REC • LIVE</span></div>
 </div>
-<div class="card"><div class="judul">1. Cari Tempat - Ketik Dulu Pas Ada Internet</div>
-<div class="row"><input id="cariTempat" placeholder="Ketik: Alun-alun Tasik, Dadaha, dll"><button class="btnCari" onclick="cariTempat()">🔍</button></div>
-<div class="kecil">Ketik > Pick > Download. Habis itu bisa Start tanpa internet.</div>
-<div class="judul" style="margin-top:12px">Pick Daerah - Tap Peta</div>
-<button class="btn btnPick" id="btnPick" onclick="togglePick()">🎯 Pilih Daerah di Peta</button>
+<div class="card"><div class="judul">Lokasi</div>
+<div class="row"><input id="cariTempat" placeholder="Ketik: Alun-alun Tasik"><button class="btnCari" onclick="cariTempat()">🔍</button></div>
+<div class="row" style="margin-top:8px"><button class="btn btnPick" id="btnPick" onclick="togglePick()">🎯 Pilih Area</button></div>
 <div style="font-size:13px;margin-top:8px">📍 <b id="txtPick">Belum dipilih</b></div>
 <div style="margin-top:8px"><b>Radius: <span id="txtRadius">3 KM</span></b><input type="range" id="radius" min="1" max="10" value="3" step="1" oninput="gantiRadius()"></div>
-<div class="row"><button class="btn btnKecil" onclick="pakaiLokasiSayaSebagaiPick()">📍 Pakai Lokasi Saya</button><button class="btn btnKecil" onclick="hapusPick()">🗑️ Hapus</button></div>
-<button class="btn btnDl" id="btnDl" onclick="downloadPeta()">⬇️ Download Peta Offline</button>
-<div class="bar"><i id="barDl"></i></div><div class="kecil" id="txtDl">Belum di-download</div></div>
-<div class="card"><div class="judul">2. Siapa Kamu?</div><input id="username" placeholder="Nama kamu, misal: riko" oninput="simpanUser()" maxlength="20"></div>
-<div class="card"><div class="judul">3. Mau Olahraga Apa?</div>
+<div class="row"><button class="btn btnKecil" onclick="pakaiLokasiSayaSebagaiPick()">📍 Lokasi Saya</button><button class="btn btnKecil" onclick="hapusPick()">🗑️ Hapus</button></div>
+<button class="btn btnDl" id="btnDl" onclick="downloadPeta()">⬇️ Simpan Peta</button>
+<div class="bar"><i id="barDl"></i></div><div class="kecil" id="txtDl">Belum disimpan</div></div>
+<div class="card"><div class="judul">Profil</div><input id="username" placeholder="Nama kamu" oninput="simpanUser()" maxlength="20"></div>
+<div class="card"><div class="judul">Aktivitas</div>
 <div class="tab"><button id="bLari" onclick="setSport('LARI')">🏃<br>LARI</button><button id="bSepeda" class="on sepeda" onclick="setSport('SEPEDA')">🚲<br>SEPEDA</button><button id="bJalan" onclick="setSport('JALAN')">🚶<br>JALAN</button></div>
-<div class="speedBox">
-<div style="font-size:12px;color:#9ca3af" id="labelSpeed">🚲 SEPEDA • LIVE</div>
+<div class="speedBox"><div style="font-size:12px;color:#9ca3af" id="labelSpeed">🚲 SEPEDA • LIVE</div>
 <div class="gauge"><div class="gaugeFill"></div><div class="jarum" id="jarum"></div><div class="jarumDot"></div></div>
 <div class="speedGede"><span id="speedNowBig">0</span><small> km/jam</small></div>
-<div class="speedRow"><div><b id="speedAvg">0 km/j</b><span>RATA-RATA</span></div><div><b id="speedMax">0 km/j</b><span>MAKSIMAL</span></div><div><b id="jarak">0,00</b><span>JARAK KM</span></div></div>
-</div>
-<div class="stats"><div><b id="durasi">00:00</b><span>DURASI • <span id="kalori">0</span> KALORI</span></div><div><b id="pace">--:--</b><span>PACE /KM • <span id="tgl2">15 Des</span></span></div></div>
-<div class="row"><button class="btn btnStart" id="btnMulai" onclick="toggleTrack()">▶️ MULAI</button><button class="btn btnLive" id="btnLive" onclick="toggleLive()">🎥 LIVE KONTEN: OFF</button></div>
-<div class="row"><button class="btn btnFoto" onclick="downloadTemplate()">📸 Download Template Foto</button><button class="btn btnGpx" onclick="downloadGPX()">📁 Download GPX Live</button></div>
-<button class="btn btnTransparan" onclick="downloadTemplateTransparan()">✨ Download Template Transparan</button>
-<div class="kecil">Template Foto = Foto hitam 1080x1920 buat Story. Transparan = Cuma UI-nya doang, bisa ditempel ke foto kamu. GPX = File data titik, buat Strava.</div>
-<canvas id="canvasTemplate" width="1080" height="1920" style="display:none"></canvas>
+<div class="speedRow"><div><b id="speedAvg">0 km/j</b><span>RATA-RATA</span></div><div><b id="speedMax">0 km/j</b><span>MAKS</span></div><div><b id="jarak">0,00</b><span>JARAK KM</span></div></div></div>
+<div class="stats"><div><b id="durasi">00:00</b><span>DURASI • <span id="kalori">0</span> KAL</span></div><div><b id="pace">--:--</b><span>PACE /KM • <span id="tgl2">15 Des</span></span></div></div>
+<div class="row"><button class="btn btnStart" id="btnMulai" onclick="toggleTrack()">▶️ MULAI</button><button class="btn btnLive" id="btnLive" onclick="toggleLive()">● LIVE: OFF</button></div>
+<div class="kecil">LIVE: Pencet ON pas mau rekam momen, OFF untuk berhenti + download. Maks 1 menit. UI tetap kecil di pojok, tengah kosong.</div>
 <button class="btn btnKecil" onclick="keLokasiSaya()">📍 Ke Lokasi Saya</button>
-<div class="kecil">Mode LIVE KONTEN = UI jadi transparan, peta kecil pas lurus, membesar pas belok. Tinggal screen record.</div>
 </div>
-<div class="card"><div class="judul">Riwayat • Putar Ulang + Timelapse + Ringkasan</div><table><tr><th>Nama</th><th>Olahraga</th><th>Jarak</th><th>Max</th><th>Waktu</th><th>▶️</th></tr><tbody id="riwayat"></tbody></table>
-<div class="row"><button class="btn btnReplay" onclick="replayRoute(0)">▶️ Putar Ulang Rute Terakhir</button><button class="btn btnKecil" onclick="stopReplay()">⏹️ Stop Putar</button></div>
-<div class="kecil">Putar Ulang = Titik jalan sendiri live, harus screen record manual. Timelapse = Web bikinin video-nya, tinggal download.</div>
-<div class="row"><button class="btn btnKecil" onclick="setKecepatanReplay(1)">1x Pelan</button><button class="btn btnKecil" onclick="setKecepatanReplay(3)">3x Sedang</button><button class="btn btnKecil" onclick="setKecepatanReplay(6)">6x Cepet</button></div>
-<div class="row"><button class="btn btnTimelapse" onclick="downloadTimelapse()">⏩ Download Timelapse Video</button><button class="btn btnRingkasan" onclick="downloadRingkasan()">📊 Download Ringkasan (CSV)</button></div>
-<div class="kecil">Timelapse = Video 10 detik titik jalan cepet, langsung download, tidak usah screen record. Kecepatan putar: <b id="txtKecepatan">1x</b> • Ringkasan = File Excel semua riwayat kamu.</div>
+</div>
+
+<!-- HALAMAN RIWAYAT -->
+<div class="page" id="pageRiwayat">
+<div class="card"><div class="judul">Riwayat</div><div class="kecil" style="text-align:left">Pilih salah satu, terus Buat Konten → ke Studio.</div><div id="riwayatList"></div>
+<div class="row"><button class="btn btnReplay" onclick="replayRoute(0)">▶️ Replay Terakhir</button><button class="btn btnKecil" onclick="stopReplay()">⏹️ Stop</button></div>
+<div class="kecil">Kecepatan Replay: <b id="txtKecepatan">1x</b></div>
+<div class="row"><button class="btn btnKecil" onclick="setKecepatanReplay(1)">1x</button><button class="btn btnKecil" onclick="setKecepatanReplay(3)">3x</button><button class="btn btnKecil" onclick="setKecepatanReplay(6)">6x</button></div>
 <button class="btn btnKecil" onclick="hapusRiwayat()">🗑️ Hapus Riwayat</button></div>
+</div>
+
+<!-- HALAMAN STUDIO -->
+<div class="page" id="pageStudio">
+<div class="card"><div class="judul">STUDIO 364</div><div class="kecil" style="text-align:left" id="studioInfo">Pilih dari Riwayat dulu. Kalau belum pilih, pakai yang terbaru.</div>
+<div class="tab"><button id="tabFoto" class="on" onclick="setTabStudio('Foto')">📸 Foto</button><button id="tabVideo" onclick="setTabStudio('Video')">🎥 Video</button><button id="tabData" onclick="setTabStudio('Data')">📁 Data</button></div>
+<div class="previewBox"><div class="previewHead"><b id="previewJudul">Preview • Foto Hitam</b><span>1080p • 60fps</span></div><canvas id="canvasPreview" width="540" height="960"></canvas><div class="kecil" id="previewKet">Liat dulu, baru Download kalau cocok.</div></div>
+<div id="panelFoto">
+<div class="row"><button class="btn btnFoto" onclick="pilihTemplate('hitam')">Foto Hitam</button><button class="btn btnFoto" onclick="pilihTemplate('transparan')">Overlay</button></div>
+<button class="btn btnTransparan" onclick="pilihTemplate('minimal')">Foto Minimal</button>
+<div class="row"><button class="btn btnStart" onclick="lihatPreview()">👁️ Lihat Preview</button><button class="btn btnLive" onclick="downloadDariStudio()">⬇️ Download</button></div>
+</div>
+<div id="panelVideo" style="display:none">
+<div class="row"><button class="btn btnFoto" onclick="pilihTemplate('replay')">Replay</button><button class="btn btnFoto" onclick="pilihTemplate('timelapse')">Timelapse 10s</button></div>
+<button class="btn btnTransparan" onclick="pilihTemplate('liveGreen')">Live Green Screen</button>
+<div class="row"><button class="btn btnStart" onclick="lihatPreview()">👁️ Lihat Preview</button><button class="btn btnLive" onclick="downloadDariStudio()">⬇️ Download</button></div>
+<div class="kecil">Live Green Screen = Video UI + background hijau, tinggal Chroma Key di CapCut. Maks 1 menit, UI kecil di pojok.</div>
+</div>
+<div id="panelData" style="display:none">
+<div class="row"><button class="btn btnGpx" onclick="downloadGPX()">📁 GPX</button><button class="btn btnKecil" onclick="lihatPreview()">👁️ Preview Data</button></div>
+<div class="kecil">GPX = File titik rute, buat Strava / Google Earth.</div>
+</div>
+<canvas id="canvasTemplate" width="1080" height="1920" style="display:none"></canvas>
+</div>
+</div>
+
+<div class="navBottom"><button id="navBeranda" class="on" onclick="pindahHalaman('Beranda')">🏠<br>Beranda</button><button id="navRiwayat" onclick="pindahHalaman('Riwayat')">📋<br>Riwayat</button><button id="navStudio" onclick="pindahHalaman('Studio')">🎨<br>Studio</button></div>
+<div style="height:70px"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="app.js"></script>
 </body></html>
