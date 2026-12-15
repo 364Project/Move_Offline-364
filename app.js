@@ -64,7 +64,8 @@ function drawLiveFrame(detik){
  teksPutih(liveCtx,'PACE',820,1580,'bold 20px Arial');teksPutih(liveCtx,paceTxt+' /km',820,1615,'bold 32px Arial');
  teksPutih(liveCtx,'MAX',820,1670,'bold 20px Arial');teksPutih(liveCtx,speedMax.toFixed(0)+' KM/J',820,1705,'bold 32px Arial');
  var cx=540,cy=1720,r=130;liveCtx.save();liveCtx.beginPath();liveCtx.arc(cx,cy,r,Math.PI,Math.PI*2);liveCtx.strokeStyle='rgba(255,255,255,0.35)';liveCtx.lineWidth=14;liveCtx.stroke();var prog=Math.min(parseFloat(speedTxt)/50,1);liveCtx.beginPath();liveCtx.arc(cx,cy,r,Math.PI,Math.PI+Math.PI*prog);liveCtx.strokeStyle='#DCAD79';liveCtx.lineWidth=14;liveCtx.lineCap='round';liveCtx.stroke();liveCtx.restore();
- teksPutih(liveCtx,speedTxt,cx,1745,'bold 90px Arial','center');teksPutih(liveCtx,'KM/H',cx,1790,'bold 26px Arial','center');gambarLogo(liveCtx,540,80,520);
+ teksPutih(liveCtx,speedTxt,cx,1745,'bold 90px Arial','center');teksPutih(liveCtx,'KM/H',cx,1790,'bold 26px Arial','center');
+ gambarLogo(liveCtx,540,80,520);
 }
 function cekBelok(newHeading){var diff=Math.abs(newHeading-lastHeading);if(diff>180)diff=360-diff;if(diff>30){turnUntil=Date.now()+3000;var arah=newHeading>lastHeading?'BELOK KANAN':'BELOK KIRI';document.getElementById('hudTurn').textContent=arah;document.getElementById('hudTurnDist').textContent='50 m';document.getElementById('hudMap').classList.add('besar');document.getElementById('hudMapSize').textContent='BESAR';}else if(Date.now()>turnUntil){document.getElementById('hudMap').classList.remove('besar');document.getElementById('hudTurn').textContent='LURUS';document.getElementById('hudTurnDist').textContent='—';document.getElementById('hudMapSize').textContent='KECIL'}}
 function toggleTrack(){
