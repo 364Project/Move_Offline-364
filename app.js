@@ -71,14 +71,6 @@ function logoutUser() {
   document.getElementById('statusLogin').innerText = 'Sudah keluar. Login lagi untuk liat riwayat.';
   document.getElementById('listRiwayat').innerHTML = 'Belum login.';
 }
-// ===== RADIUS + LIVE DATA =====
-function setRadius(m, el) {
-  radiusDownload = m;
-  document.querySelectorAll('#pageBeranda .chip').forEach(function(c){ if(c.innerText.includes('m') || c.innerText.includes('KM')) c.classList.remove('on'); });
-  if (el) el.classList.add('on');
-  document.getElementById('statusRadius').innerText = 'Radius: ' + (m >= 1000 ? (m/1000) + ' KM' : m + 'm') + ' • Lingkaran hijau di peta = area yang akan di-download.';
-  gambarRadius();
-}
 function gambarRadius() {
 }
 // ===== MODE KEMARIN - PICK AREA + SLIDER 10KM =====
