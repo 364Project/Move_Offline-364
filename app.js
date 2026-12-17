@@ -277,8 +277,6 @@ function tampilRiwayat() {
   list.forEach(function(x) { html += '<div style="background:#f5f5f5;padding:10px;border-radius:10px;margin-bottom:8px"><b>' + x.mode.toUpperCase() + ' • ' + x.jarak + ' KM</b><br>' + (x.username||x.nama) + ' • ' + x.tgl + '</div>'; });
   document.getElementById('listRiwayat').innerHTML = html;
 }
-  document.getElementById('listRiwayat').innerHTML = html;
-}
 function hapusRiwayat() { if (confirm('Hapus semua riwayat?')) { localStorage.removeItem('gerak364'); tampilRiwayat(); } }
 function downloadData() {
   let data = {app: 'MOVE 364 v45 FINAL', mode: mode, jarak: totalJarak, path: path, waktu: new Date().toISOString()};
