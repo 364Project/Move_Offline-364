@@ -80,6 +80,122 @@ function setRadius(m, el) {
   gambarRadius();
 }
 function gambarRadius() {
+}
+// ===== MODE KEMARIN - PICK AREA + SLIDER 10KM =====
+let pickAktif = false;
+let pickLokasi = null; // {lat, lng}
+let pickMarker = null;
+let pickCircle = null;
+
+function togglePickArea() {
+  pickAktif = !pickAktif;
+  let btn = document.getElementById('btnPickArea');
+  if (pickAktif) {
+    btn.innerText = '✓ Tap Peta!';
+    btn.style.background = '#00C853';
+    document.getElementById('statusPick').innerHTML = '📍 <b>PICK AKTIF</b> - Tap peta di mana aja untuk pilih tempat start!';
+    map.getContainer().style.cursor = 'crosshair';
+  } else {
+    btn.innerText = '◎ Pilih Area';
+    btn.style.background = '';
+    map.getContainer().style.cursor = '';
+  }
+}
+function gantiRadiusSlider() {
+  let v = parseInt(document.getElementById('sliderRadius').value);
+  radiusDownload = v * 1000;
+  document.getElementById('txtRadius').innerText = v + ' KM';
+  document.getElementById('statusRadius').innerText = 'Radius: ' + v + ' KM';
+  gambarPickArea();
+}
+function gambarPickArea() {
+  let center = pickLokasi ? [pickLokasi.lat, pickLokasi.lng] : (lastPos ? [lastPos.lat, lastPos.lng] : map.getCenter());
+  if (pickMarker) map.removeLayer(pickMarker);
+  if (pickCircle) map.removeLayer(pickCircle);
+  if (!pickLokasi && !lastPos) return;
+  pickMarker = L.marker(center).addTo(map);
+  pickMarker.bindPopup('<b>Area</b><br>Radius: ' + (radiusDownload/1000) + ' KM').openPopup();
+  pickCircle = L.circle(center, {radius: radiusDownload, color: '#00E676', fillColor: '#00E676', fillOpacity: 0.15, weight: 2});
+  pickCircle.addTo(map);
+  document.getElementById('txtPickKoordinat').innerText = center[0].toFixed(3) + ', ' + center[1].toFixed(3) + ' • ' + (radiusDownload/1000) + ' KM';
+}
+function keLokasiSaya() {
+  if (!navigator.geolocation) { alert('GPS tidak didukung'); return; }
+  navigator.geolocation.getCurrentPosition(function(p){
+    pickLokasi = {lat: p.coords.latitude, lng: p.coords.longitude};
+    map.setView([pickLokasi.lat, pickLokasi.lng], 13);
+    gambarPickArea();
+    document.getElementById('statusPick').innerText = '📍 Lokasi Saya dipakai sebagai tempat start!';
+  }, function(e){ alert('GPS gagal: ' + e.message); });
+}
+function hapusAreaPeta() {
+  pickLokasi = null;
+  if (pickMarker) map.removeLayer(pickMarker);
+  if (pickCircle) map.removeLayer(pickCircle);
+  pickMarker = null; pickCircle = null;
+  pickAktif = false;
+  document.getElementById('btnPickArea').innerText = '◎ Pilih Area';
+  document.getElementById('txtPickKoordinat').innerText = 'Belum dipilih';
+  document.getElementById('statusPeta').innerText = 'Peta Offline: Dihapus.';
+  localStorage.removeItem('peta364_area');
+  alert('Area dihapus!');
+}
+async function cariLokasi() {
+  let q = document.getElementById('inCariLokasi').value.trim();
+  if (!q) { alert('Ketik nama tempat dulu, ex: Alun-alun Tasik'); return; }
+  document.getElementById('statusPick').innerText = '🔍 Mencari ' + q + '...';
+  try {
+    let res = await fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(q));
+    let data = await res.json();
+    if (!data.length) { alert('Tidak ketemu: ' + q); return; }
+    pickLokasi = {lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon)};
+    map.setView([pickLokasi.lat, pickLokasi.lng], 13);
+    gambarPickArea();
+    document.getElementById('statusPick').innerText = '✅ Ketemu: ' + data[0].display_name;
+  } catch(e) { alert('Gagal cari lokasi, cek internet dulu! ' + e.message); }
+}
+async function simpanPetaOffline() {
+  if (!pickLokasi && !lastPos) { alert('Pencet Lokasi Saya dulu / Tap peta untuk pilih area!'); return; }
+  let c = pickLokasi || {lat: lastPos.lat, lng: lastPos.lng};
+  document.getElementById('statusPeta').innerText = 'Mendownload peta... Jangan tutup aplikasi!';
+  document.getElementById('statusPetaDetail').innerText = 'Area: ' + c.lat.toFixed(4) + ', ' + c.lng.toFixed(4) + ' • Radius: ' + (radiusDownload/1000) + ' KM • Sedang download...';
+  try {
+    let cache = await caches.open('peta-364-v40');
+    let total = 0;
+    // Download zoom 12-15 aja biar cepat, radius 10KM tetap ke-cover
+    for (let zoom = 12; zoom <= 15; zoom++) {
+      let n = Math.pow(2, zoom);
+      let xt = Math.floor((c.lng + 180) / 360 * n);
+      let yt = Math.floor((1 - Math.log(Math.tan(c.lat * Math.PI / 180) + 1 / Math.cos(c.lat * Math.PI / 180)) / Math.PI) / 2 * n);
+      // Jumlah tile sesuai radius: 10KM butuh area lebih lebar
+      let jangkauan = radiusDownload >= 5000 ? 4 : (radiusDownload >= 2000 ? 3 : 2);
+      for (let dx = -jangkauan; dx <= jangkauan; dx++) {
+        for (let dy = -jangkauan; dy <= jangkauan; dy++) {
+          try { await cache.add('https://tile.openstreetmap.org/' + zoom + '/' + (xt + dx) + '/' + (yt + dy) + '.png'); total++; } catch(e) {}
+        }
+      }
+      document.getElementById('statusPetaDetail').innerText = 'Download... Zoom ' + zoom + ' beres, total ' + total + ' potong';
+    }
+    localStorage.setItem('peta364', 'sudah');
+    localStorage.setItem('peta364_area', JSON.stringify({lat: c.lat, lng: c.lng, radius: radiusDownload, nama: document.getElementById('inCariLokasi').value || 'Area Pilihan'}));
+    document.getElementById('statusPeta').innerText = '✅ Peta Offline TERSIMPAN! ' + total + ' potong • Radius ' + (radiusDownload/1000) + ' KM';
+    document.getElementById('statusPetaDetail').innerText = 'Besok bisa START di ' + c.lat.toFixed(4) + ', ' + c.lng.toFixed(4) + ' tanpa internet!';
+    alert('Peta Offline Berhasil Disimpan! Besok bisa start di sini tanpa internet!');
+  } catch(e) { document.getElementById('statusPeta').innerText = 'Gagal: ' + e.message; }
+}
+// Tap peta untuk pick area - pasang 1x aja
+map.on('click', function(e){
+  if (!pickAktif) return;
+  pickLokasi = {lat: e.latlng.lat, lng: e.latlng.lng};
+  map.setView([pickLokasi.lat, pickLokasi.lng], 13);
+  gambarPickArea();
+  document.getElementById('statusPick').innerHTML = '✅ Area dipilih: ' + pickLokasi.lat.toFixed(3) + ', ' + pickLokasi.lng.toFixed(3) + ' • Radius ' + (radiusDownload/1000) + ' KM';
+  // Otomatis matiin pick biar bisa geser peta lagi
+  pickAktif = false;
+  document.getElementById('btnPickArea').innerText = '◎ Pilih Area';
+  document.getElementById('btnPickArea').style.background = '';
+  map.getContainer().style.cursor = '';
+});
   let center = lastPos ? [lastPos.lat, lastPos.lng] : map.getCenter();
   if (radiusCircle) map.removeLayer(radiusCircle);
   radiusCircle = L.circle(center, {radius: radiusDownload, color: '#00E676', fillColor: '#00E676', fillOpacity: 0.15, weight: 2});
