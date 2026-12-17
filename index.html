@@ -24,20 +24,61 @@
 <div class="iconRow"><img src="assets/api.png"><img src="assets/petir.png"><img src="assets/stopwatch.png"><img src="assets/medali.png"><img src="assets/piala.png"><img src="assets/bendera.png"><img src="assets/confetti.png"></div>
 </div>
 
-<!-- ===== [1] BERANDA ===== -->
-<!-- [1] BERANDA - MULAI, STOP, TANDAI VIDEO, Peta ada di sini -->
+<!-- ===== [1] BERANDA - V36 BARU - URUTAN 1-2-6-5-4-8 ===== -->
+<!-- 1 = Header sudah di atas, 2 = Username, 6 = Download Peta, 5 = Peta, 4 = Mode + Tombol, 8 = Nav Bawah -->
 <div class="page active" id="pageBeranda">
-<div class="card"><div class="judul"><img src="assets/logo.png"> Profil Atlet</div><div class="row"><div><label>Nama</label><input id="inNama" value="Atlet 364"></div><div><label>Berat (kg)</label><input id="inBerat" type="number" value="65"></div></div><div class="row" style="margin-top:8px"><div><label>Target Jarak (KM)</label><input id="inTarget" type="number" value="5"></div><div><label>Target Waktu (Menit)</label><input id="inTargetWaktu" type="number" value="30"></div></div></div>
-<div class="card"><div class="judul"><img src="assets/lari.png"> Pilih Mode Gerak</div><div class="row"><button class="modeBtn on" onclick="setMode('lari',this)"><img src="assets/lari.png">Lari</button><button class="modeBtn" onclick="setMode('jalan',this)"><img src="assets/jalan.png">Jalan</button><button class="modeBtn" onclick="setMode('sepeda',this)"><img src="assets/sepeda.png">Sepeda</button></div><div class="row" style="margin-top:10px"><button class="btn" id="btnMulai" onclick="mulai()">▶ MULAI</button><button class="btnRed" onclick="berhenti()">■ STOP</button></div><div class="row" style="margin-top:8px"><button class="btnGold" onclick="tandaiVideo()">● TANDAI VIDEO</button><button class="btn2" onclick="boostAkurasi()">⚡ BOOST AKURASI (60s)</button></div><p class="kecil" id="statusGPS">GPS: Mencari lokasi kamu...</p><p class="kecil" id="statusTandai">Tanda Video: Belum ada.</p></div>
-<div class="card"><div class="judul"><img src="assets/pin-start.png"> Peta Live • <img src="assets/pin-finish.png" style="width:20px;height:20px"> Finish</div><div id="map"></div><div class="hud"><div><b id="hJarak">0.00</b><span>KM</span></div><div><b id="hWaktu">00:00</b><span>WAKTU</span></div><div><b id="hKalori">0</b><span>KALORI</span></div></div><div class="speedBox"><span>KECEPATAN SAAT INI</span><br><b id="hSpeed">0.0</b> <span>km/jam</span><br><span id="hPace">Pace -</span></div><div class="row" style="margin-top:10px"><button class="btn2" onclick="tandaiKM()">📍 Tandai KM</button><button class="btn2" onclick="pusatMap()">🎯 Pusatkan</button></div><div class="row" style="margin-top:8px"><button class="btnGold" style="flex:1" onclick="downloadPeta()">⬇ Download Peta Offline</button><button class="btn2" onclick="hapusPeta()">🗑 Hapus Peta</button></div><p class="kecil" id="statusPeta">Peta Offline: Belum didownload.</p><p class="kecil" id="debugPeta">Debug: Memuat peta...</p></div>
-<div class="card"><div class="judul"><img src="assets/piala.png"> Hasil & Medali</div><div id="hasilBox" class="kecil">Belum ada aktivitas.</div><div class="row" style="margin-top:10px"><button class="btnGold" onclick="simpanRiwayat()">💾 Simpan ke Riwayat</button><button class="btn2" onclick="downloadData()">⬇ Download Data</button></div></div>
-</div>
-<!-- ===== [1] BERANDA - SELESAI ===== -->
 
-<!-- ===== [2] RIWAYAT ===== -->
-<!-- [2] RIWAYAT - List lari, Import GPX ada di sini -->
-<div class="page" id="pageRiwayat"><div class="card"><div class="judul"><img src="assets/medali.png"> Riwayat Aktivitas</div><div id="listRiwayat" class="kecil">Belum ada riwayat.</div><div class="row" style="margin-top:10px"><button class="btn2" onclick="hapusRiwayat()">Hapus Semua</button><button class="btn2" onclick="document.getElementById('fileGPX').click()">📂 Import GPX</button></div><input type="file" id="fileGPX" accept=".gpx" style="display:none" onchange="importGPX(event)"></div><div class="card"><div class="judul"><img src="assets/confetti.png"> Pencapaian</div><div class="kecil">5 KM = Piala 🏆 • 10 KM = Medali 🥇</div><div style="text-align:center;margin-top:10px"><img src="assets/piala.png" style="width:70px"><img src="assets/medali.png" style="width:70px"><img src="assets/bendera.png" style="width:70px"></div></div></div>
-<!-- ===== [2] RIWAYAT - SELESAI ===== -->
+<!-- 2 - USERNAME ONLY - TIDAK ADA KATA ATLET, TIDAK ADA BERAT / TARGET -->
+<div class="card"><div class="judul">👤 Username</div>
+<input id="inUsername" placeholder="Isi Username kamu, ex: 364project" oninput="cekUsername()" autocomplete="off">
+<p class="kecil" id="statusUsername">Isi Username dulu, tidak boleh sama dengan yang sudah ada.</p>
+<div id="lastDataBox" class="kecil" style="display:none;background:#E8F5E9;padding:10px;border-radius:10px;margin-top:8px"></div>
+</div>
+
+<!-- 6 - DOWNLOAD PETA + RADIUS - NAIK KE ATAS -->
+<div class="card"><div class="judul">🗺️ Download Peta Offline</div>
+<p class="kecil">Pilih radius dulu, lingkaran-nya langsung keliatan di peta. Download cuma area di dalam lingkaran itu aja.</p>
+<div style="margin-top:8px"><span class="chip" onclick="setRadius(500,this)">500m</span><span class="chip" onclick="setRadius(1000,this)">1 KM</span><span class="chip on" onclick="setRadius(2000,this)">2 KM</span><span class="chip" onclick="setRadius(5000,this)">5 KM</span></div>
+<p class="kecil" id="statusRadius">Radius: 2 KM • Lingkaran hijau di peta = area yang akan di-download.</p>
+<div class="row" style="margin-top:8px"><button class="btnGold" style="flex:1" onclick="downloadPeta()">⬇ Download Peta Offline</button><button class="btn2" onclick="hapusPeta()">🗑 Hapus Peta</button></div>
+<p class="kecil" id="statusPeta">Peta Offline: Belum didownload.</p>
+</div>
+
+<!-- 5 - PETA LIVE + HUD -->
+<div class="card"><div class="judul">📍 Peta Live</div><div id="map"></div>
+<div class="hud"><div><b id="hJarak">0.00</b><span>KM</span></div><div><b id="hWaktu">00:00</b><span>WAKTU</span></div><div><b id="hKalori">0</b><span>KALORI</span></div></div>
+<div class="speedBox"><span>KECEPATAN SAAT INI</span><br><b id="hSpeed">0.0</b> <span>km/jam</span><br><span id="hPace">Pace -</span></div>
+<div class="row" style="margin-top:10px"><button class="btn2" onclick="tandaiKM()">📍 Tandai KM</button><button class="btn2" onclick="pusatMap()">🎯 Pusatkan</button></div>
+<p class="kecil" id="statusGPS">GPS: Mencari lokasi kamu...</p>
+<p class="kecil" id="debugPeta">Debug: Memuat peta...</p>
+</div>
+
+<!-- 4 - MODE + TOMBOL - DI BAWAH PETA, GAMPANG DIJANGKAU JEMPOL -->
+<div class="card"><div class="judul">🏃 Mode + Mulai</div>
+<div class="row"><button class="modeBtn on" onclick="setMode('lari',this)">Lari</button><button class="modeBtn" onclick="setMode('jalan',this)">Jalan</button><button class="modeBtn" onclick="setMode('sepeda',this)">Sepeda</button></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="btnMulai" onclick="mulai()">▶ MULAI</button><button class="btnRed" onclick="berhenti()">■ STOP • Auto Simpan</button></div>
+<div class="row" style="margin-top:8px"><button class="btnGold" onclick="tandaiVideo()">● TANDAI VIDEO</button><button class="btn2" onclick="mulaiLiveData()">⚡ LIVE DATA 0.3s</button></div>
+<div class="row" style="margin-top:8px"><button class="btn2" onclick="boostAkurasi()">⚡ BOOST AKURASI (60s)</button><button class="btn2" onclick="simpanRiwayatManual()">💾 Lihat Riwayat</button></div>
+<p class="kecil" id="statusLiveData">Live Data: Belum jalan. Tekan LIVE DATA untuk baca 0.3s x 60 detik, buat sinkron video.</p>
+<p class="kecil" id="statusTandai">Tanda Video: Belum ada.</p>
+<p class="kecil" id="statusSimpanAuto">STOP = Otomatis masuk Riwayat, tidak perlu pencet Simpan lagi.</p>
+</div>
+
+</div>
+<!-- ===== [1] SELESAI ===== -->
+
+<!-- ===== [2] RIWAYAT + LOGIN + IMPORT GPX ===== -->
+<div class="page" id="pageRiwayat">
+<div class="card"><div class="judul">🔐 Login</div>
+<p class="kecil">1 HP bisa dipakai rame-rame. 1 Username = 1 orang, tidak boleh sama. PIN buat kunci riwayat kamu.</p>
+<div class="row"><div><label>Username</label><input id="loginUsername" placeholder="Username"></div><div><label>PIN 4 Angka</label><input id="loginPIN" type="password" inputmode="numeric" maxlength="4" placeholder="1234"></div></div>
+<div class="row" style="margin-top:10px"><button class="btn" onclick="loginUser()">🔓 Login / Daftar</button><button class="btn2" onclick="logoutUser()">Keluar</button></div>
+<p class="kecil" id="statusLogin">Belum login. Login dulu biar riwayat-nya tidak kecampur.</p>
+</div>
+<div class="card"><div class="judul">📊 Riwayat Aktivitas</div><div id="listRiwayat" class="kecil">Belum ada riwayat.</div><div class="row" style="margin-top:10px"><button class="btn2" onclick="hapusRiwayat()">Hapus Semua (Username ini aja)</button><button class="btn2" onclick="document.getElementById('fileGPX').click()">📂 Import GPX</button></div><input type="file" id="fileGPX" accept=".gpx" style="display:none" onchange="importGPX(event)"></div>
+<div class="card"><div class="judul">🏆 Pencapaian</div><div class="kecil">5 KM = Piala 🏆 • 10 KM = Medali 🥇</div><div style="text-align:center;margin-top:10px"><img src="assets/piala.png" style="width:70px"><img src="assets/medali.png" style="width:70px"><img src="assets/bendera.png" style="width:70px"></div></div>
+</div>
+<!-- ===== [2] SELESAI ===== -->
 
 <!-- ===== [3] STUDIO FOTO - SEMUA BISA DI-INPUT ===== -->
 <div class="page" id="pageFoto">
