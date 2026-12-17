@@ -200,12 +200,19 @@ function importGPX(e) {
   r.readAsText(f);
 }
 
-// ===== [3] FOTO - TEMPLATE RAPI TIDAK NUMPUK =====
+// ===== [3] FOTO - SEMUA BISA DI-INPUT - 2 TEMPLATE =====
 let fotoImg = null;
 let fotoPutar = 0;
-let overlay = {logo: true, piala: true, teks: true, confetti: false};
+let templateFoto = 'minimal';
+let overlay = {logo: true, piala: true, teks: true, rute: true, confetti: false};
+function setTemplateFoto(t, el) {
+  templateFoto = t;
+  document.querySelectorAll('#pageFoto .chip').forEach(function(c){ if(c.innerText.includes('Template')) c.classList.remove('on'); });
+  if (el) el.classList.add('on');
+  buatFoto();
+}
 function toggleOverlay(k, el) { overlay[k] = !overlay[k]; el.classList.toggle('on'); buatFoto(); }
-function putarFoto(d) { fotoPutar = d; buatFoto(); alert('Putar foto jadi ' + d + '°'); }
+function putarFoto(d) { fotoPutar = d; buatFoto(); }
 function previewFoto(e) {
   let f = e.target.files[0]; if (!f) return;
   let r = new FileReader();
@@ -213,75 +220,113 @@ function previewFoto(e) {
   r.readAsDataURL(f);
 }
 function pakaiHasilTerakhir() {
-  let list = JSON.parse(localStorage.getItem('gerak364') || '[]');
-  document.getElementById('fotoNama').value = document.getElementById('inNama').value || 'Atlet 364';
-  if (list.length) { document.getElementById('fotoJarak').value = list[0].jarak + ' KM'; document.getElementById('fotoMode').value = list[0].mode.toUpperCase(); }
-  else { document.getElementById('fotoJarak').value = totalJarak.toFixed(2) + ' KM'; }
-  document.getElementById('fotoWaktu').value = document.getElementById('hWaktu').innerText + ' • ' + document.getElementById('hPace').innerText;
-  buatFoto();
+  let nama = document.getElementById('inNama').value || 'Atlet 364';
+  document.getElementById('fotoNama').value = nama;
+  document.getElementById('fotoJarak').value = totalJarak.toFixed(2);
+  document.getElementById('fotoTime').value = document.getElementById('hWaktu').innerText;
+  document.getElementById('fotoPace').value = document.getElementById('hPace').innerText.replace('Pace ','');
+  document.getElementById('inDist').value = totalJarak.toFixed(2);
+  document.getElementById('inSpeed').value = document.getElementById('hSpeed').innerText;
+  buatFoto(); updateHUDVideo();
+  alert('Data GPS dimasukkan ke Foto + Video! Masih bisa diubah manual!');
 }
 function buatFoto() {
-  let c = document.getElementById('fotoCanvas');
-  if (!c) return;
+  let c = document.getElementById('fotoCanvas'); if (!c) return;
   let ctx = c.getContext('2d');
+  let judul = document.getElementById('fotoJudul').value || 'RUN • MORNING RUN';
+  let tanggal = document.getElementById('fotoTanggal').value || '12 APR 2025';
+  let nama = document.getElementById('fotoNama').value || 'Atlet 364';
+  let rute = document.getElementById('fotoRute').value || 'RIVERSIDE LOOP';
+  let jarak = document.getElementById('fotoJarak').value || '10.24';
+  let satuan = document.getElementById('fotoSatuan').value || 'km';
+  let time = document.getElementById('fotoTime').value || '48:37';
+  let pace = document.getElementById('fotoPace').value || "4'44";
+  let jam = document.getElementById('fotoJam').value || '06:12 AM';
+  let suhu = document.getElementById('fotoSuhu').value || '12.4°C';
   ctx.save();
   ctx.translate(540, 675); ctx.rotate(fotoPutar * Math.PI / 180); ctx.translate(-540, -675);
-  ctx.fillStyle = '#0C3626'; ctx.fillRect(0, 0, 1080, 1350);
-  if (fotoImg) {
-    let scale = Math.max(1080 / fotoImg.width, 1080 / fotoImg.height);
+  if (templateFoto === 'foto' && fotoImg) {
+    let scale = Math.max(1080 / fotoImg.width, 1350 / fotoImg.height);
     let w = fotoImg.width * scale; let h = fotoImg.height * scale;
     ctx.drawImage(fotoImg, (1080 - w) / 2, (1350 - h) / 2, w, h);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(0, 0, 1080, 1350);
+    if (overlay.rute) {
+      ctx.strokeStyle = '#FF6B00'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(750, 400); ctx.quadraticCurveTo(850, 550, 780, 700); ctx.quadraticCurveTo(700, 850, 850, 950); ctx.stroke();
+      ctx.fillStyle = '#FF6B00'; ctx.beginPath(); ctx.arc(750, 400, 16, 0, 2*Math.PI); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(850, 950, 16, 0, 2*Math.PI); ctx.fill();
+    }
+  } else {
+    ctx.fillStyle = '#0A0A0A'; ctx.fillRect(0, 0, 1080, 1350);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 32px Arial'; ctx.textAlign = 'left'; ctx.fillText(judul, 60, 80);
+    ctx.textAlign = 'right'; ctx.fillText(tanggal, 1020, 80);
+    ctx.fillStyle = '#FF6B00'; ctx.font = 'bold 180px Arial'; ctx.textAlign = 'left'; ctx.fillText(jarak, 60, 320);
+    ctx.fillStyle = '#888'; ctx.font = '32px Arial'; ctx.fillText(satuan, 60 + ctx.measureText(jarak).width + 20, 320);
+    ctx.fillStyle = '#aaa'; ctx.font = '28px Arial'; ctx.fillText('Distance', 60, 370);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 36px Arial'; ctx.fillText(rute + ' •', 60, 430);
+    if (overlay.rute) {
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(100, 520); ctx.quadraticCurveTo(300, 480, 450, 560); ctx.quadraticCurveTo(600, 640, 900, 540); ctx.stroke();
+      ctx.fillStyle = '#FF6B00'; ctx.beginPath(); ctx.arc(100, 520, 10, 0, 2*Math.PI); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(900, 540, 10, 0, 2*Math.PI); ctx.fill();
+    }
+    ctx.fillStyle = '#333'; ctx.fillRect(60, 680, 960, 2);
+    ctx.fillStyle = '#888'; ctx.font = '22px Arial'; ctx.textAlign = 'left';
+    ctx.fillText('DISTANCE', 60, 730); ctx.fillText('TIME', 400, 730); ctx.fillText('PACE', 700, 730);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 42px Arial';
+    ctx.fillText(jarak + ' ' + satuan, 60, 790); ctx.fillText(time, 400, 790); ctx.fillText(pace + ' /km', 700, 790);
+    ctx.fillStyle = '#666'; ctx.font = '24px Arial'; ctx.fillText('• ' + jam + '  |  ' + suhu + '  |  TEMPLATE', 60, 880);
+    ctx.restore();
+    document.getElementById('fotoStatus').innerText = 'Preview Minimal dibuat! Semua bisa di-input ✅';
+    return;
   }
-  ctx.fillStyle = 'rgba(12,54,38,0.92)'; ctx.fillRect(0, 980, 1080, 370);
-  ctx.fillStyle = '#FFD700'; ctx.fillRect(0, 980, 1080, 8);
-  if (overlay.teks) {
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#FFD700'; ctx.font = 'bold 42px Arial';
-    ctx.fillText(document.getElementById('fotoNama').value || 'Atlet 364', 60, 1045);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 110px Arial';
-    ctx.fillText(document.getElementById('fotoJarak').value || '0.00 KM', 60, 1170);
-    ctx.fillStyle = '#D6FFE9'; ctx.font = '30px Arial';
-    ctx.fillText((document.getElementById('fotoMode').value || 'LARI') + ' • ' + (document.getElementById('fotoWaktu').value || ''), 60, 1225);
-    ctx.fillStyle = '#FFD700'; ctx.font = 'bold 28px Arial';
-    ctx.fillText('MOVE OFFLINE 364 • v45 PISAH', 60, 1280);
-  }
-  if (overlay.logo) { let img = new Image(); img.onload = function() { ctx.drawImage(img, 870, 1020, 150, 150); }; img.src = 'assets/logo.png'; }
-  if (overlay.piala) {
-    let i1 = new Image(); i1.onload = function() { ctx.drawImage(i1, 870, 1190, 70, 70); }; i1.src = 'assets/piala.png';
-    let i2 = new Image(); i2.onload = function() { ctx.drawImage(i2, 950, 1190, 70, 70); }; i2.src = 'assets/medali.png';
-  }
+  ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, 1020, 1080, 330);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
+  ctx.font = 'bold 42px Arial'; ctx.fillText(jarak + ' ' + satuan, 60, 1100);
+  ctx.font = '24px Arial'; ctx.fillStyle = '#ccc'; ctx.fillText('DISTANCE', 60, 1135);
+  ctx.font = 'bold 42px Arial'; ctx.fillStyle = '#fff'; ctx.fillText(pace + ' /km', 400, 1100);
+  ctx.font = '24px Arial'; ctx.fillStyle = '#ccc'; ctx.fillText('PACE', 400, 1135);
+  ctx.font = 'bold 42px Arial'; ctx.fillStyle = '#fff'; ctx.fillText(time, 700, 1100);
+  ctx.font = '24px Arial'; ctx.fillStyle = '#ccc'; ctx.fillText('TIME', 700, 1135);
+  ctx.font = 'bold 28px Arial'; ctx.fillStyle = '#FFD700'; ctx.fillText(nama + ' • ' + rute, 60, 1210);
+  ctx.font = '22px Arial'; ctx.fillStyle = '#aaa'; ctx.fillText(judul + ' • ' + tanggal + ' • ' + jam + ' • ' + suhu, 60, 1250);
   ctx.restore();
-  document.getElementById('fotoStatus').innerText = 'Preview dibuat! Template RAPI ✅';
+  document.getElementById('fotoStatus').innerText = 'Preview Foto dibuat! Semua bisa di-input ✅';
 }
 function downloadFoto() {
   buatFoto();
-  setTimeout(function() {
-    let a = document.createElement('a'); a.download = 'move-364-foto.png'; a.href = document.getElementById('fotoCanvas').toDataURL('image/png'); a.click(); alert('Foto berhasil didownload!');
-  }, 400);
+  setTimeout(function() { let a = document.createElement('a'); a.download = 'move-364-foto.png'; a.href = document.getElementById('fotoCanvas').toDataURL('image/png'); a.click(); alert('Foto berhasil didownload!'); }, 400);
 }
 
-// ===== [4] VIDEO + TEMPLATE =====
+// ===== [4] VIDEO - HUD TELEMETRI - SEMUA BISA DI-INPUT =====
 let tandaVideo = [];
-let templateVideo = 'simple';
+let templateVideo = 'hud';
 function setTemplateVideo(t, el) {
   templateVideo = t;
-  document.querySelectorAll('#pageVideo .chip').forEach(function(c){ c.classList.remove('on'); });
+  document.querySelectorAll('#pageVideo .chip').forEach(function(c){ if(c.innerText.includes('Template')) c.classList.remove('on'); });
   if (el) el.classList.add('on');
-  let ov = document.getElementById('videoOverlay');
-  let badge = document.getElementById('videoBadge');
-  if (!ov || !badge) return;
-  if (t === 'simple') { ov.style.background = 'rgba(12,54,38,0.85)'; badge.innerText = '● LIVE • MOVE 364'; badge.style.background = '#FFD700'; }
-  if (t === 'race') { ov.style.background = 'linear-gradient(90deg,#FF6B00,#FFD700)'; badge.innerText = '🏆 RACE MODE • 364'; badge.style.background = '#fff'; }
-  if (t === 'full') { ov.style.background = 'rgba(0,0,0,0.85)'; badge.innerText = '🎥 FULL DATA • MOVE 364'; badge.style.background = '#00E5FF'; }
-  updateOverlayVideo();
+  let hud = document.getElementById('videoHUD');
+  if (hud) hud.style.display = t === 'hud' ? 'block' : 'none';
 }
-function updateOverlayVideo() {
-  let ovNama = document.getElementById('ovNama');
-  if (!ovNama) return;
-  ovNama.innerText = document.getElementById('inNama') ? document.getElementById('inNama').value : 'Atlet 364';
-  document.getElementById('ovJarak').innerText = totalJarak.toFixed(2) + ' KM';
-  document.getElementById('ovInfo').innerText = mode.toUpperCase() + ' • ' + document.getElementById('hWaktu').innerText + ' • ' + document.getElementById('hPace').innerText;
+function updateHUDVideo() {
+  let elev = document.getElementById('inElev') ? document.getElementById('inElev').value : '32';
+  let grad = document.getElementById('inGrad') ? document.getElementById('inGrad').value : '0';
+  let dist = document.getElementById('inDist') ? document.getElementById('inDist').value : '38.53';
+  let speed = document.getElementById('inSpeed') ? document.getElementById('inSpeed').value : '35';
+  let cad = document.getElementById('inCad') ? document.getElementById('inCad').value : '90';
+  let hr = document.getElementById('inHR') ? document.getElementById('inHR').value : '150';
+  let ruteV = document.getElementById('inRuteVideo') ? document.getElementById('inRuteVideo').value : 'RIVERSIDE LOOP';
+  let der = document.getElementById('inDerajat') ? document.getElementById('inDerajat').value : '2° • 06:12 AM';
+  if (document.getElementById('hudElev')) document.getElementById('hudElev').innerText = elev + ' M';
+  if (document.getElementById('hudGrad')) document.getElementById('hudGrad').innerText = grad + ' %';
+  if (document.getElementById('hudDist')) document.getElementById('hudDist').innerText = dist + ' KM';
+  if (document.getElementById('hudCad')) document.getElementById('hudCad').innerText = cad + ' RPM';
+  if (document.getElementById('hudCadFill')) document.getElementById('hudCadFill').style.width = Math.min(100, cad) + '%';
+  if (document.getElementById('hudHR')) document.getElementById('hudHR').innerText = hr + ' BPM';
+  if (document.getElementById('hudSpeed')) document.getElementById('hudSpeed').innerText = speed;
+  if (document.getElementById('hudRute')) document.getElementById('hudRute').innerText = ruteV;
+  if (document.getElementById('hudDerajat')) document.getElementById('hudDerajat').innerText = der;
 }
+function updateOverlayVideo() { updateHUDVideo(); }
 function tandaiVideo() {
   let waktuLari = startTime ? Date.now() - startTime : 0;
   let v = document.getElementById('videoPlayer');
@@ -305,7 +350,6 @@ function downloadTandaVideo() {
   let a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'tanda-video-364.json'; a.click();
 }
 function hapusTandaVideo() { tandaVideo = []; document.getElementById('listTandaVideo').innerText = 'Belum ada tanda video.'; document.getElementById('videoTanda').value = 'Belum ada tanda'; }
-
 // ===== MULAI =====
 tampilRiwayat();
 pakaiHasilTerakhir();
