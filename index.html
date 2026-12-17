@@ -3,99 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE OFFLINE 364 - v39</title>
-<link rel="manifest" href="manifest.json">
+<title>MOVE OFFLINE 364 - v40</title>
 <meta name="theme-color" content="#0C3626">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#0C3626;color:#fff;padding-bottom:90px}
 .head{background:#0C3626;padding:14px 14px 10px;position:sticky;top:0;z-index:10}
-.topRow{display:flex;align-items:center;gap:10px}
-.topRow img{width:44px;height:44px;object-fit:contain}
+.topRow{display:flex;align-items:center;gap:10px}.topRow img{width:44px;height:44px;object-fit:contain}
 .topRow h1{font-size:19px;margin:0;line-height:1}.topRow p{font-size:12px;opacity:.8;margin:2px 0 0}
 .badge{background:#FFD700;color:#000;font-size:11px;font-weight:800;padding:3px 8px;border-radius:20px;margin-left:auto}
 .page{display:none;padding:12px}.page.active{display:block}
 .card{background:#fff;color:#111;border-radius:16px;padding:12px;margin-bottom:12px}
-.judul{font-weight:800;font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
-.judul img{width:26px;height:26px;object-fit:contain}
+.judul{font-weight:800;font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:8px}.judul img{width:26px;height:26px;object-fit:contain}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
 input,select{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;font-size:14px;background:#f9f9f9}
 label{font-size:12px;font-weight:700;color:#444}
 button{border:0;border-radius:12px;padding:12px;font-weight:800;cursor:pointer}
-.btn{flex:1;background:#0C3626;color:#fff}.btn2{background:#eee;color:#111}
-.btnGold{background:#FFD700;color:#000}.btnRed{background:#E53935;color:#fff}
+.btn{flex:1;background:#0C3626;color:#fff}.btn2{background:#eee;color:#111}.btnGold{background:#FFD700;color:#000}.btnRed{background:#E53935;color:#fff}
 .modeBtn{display:flex;flex-direction:column;align-items:center;gap:4px;background:#f1f1f1;color:#111;padding:10px 4px;border-radius:14px;border:2px solid transparent;font-size:12px}
 .modeBtn img{width:38px;height:38px;object-fit:contain}.modeBtn.on{border-color:#0C3626;background:#DFF5E3}
 #map{height:52vh;border-radius:14px;overflow:hidden;background:#ddd}
-.hud{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;text-align:center}
-.hud b{font-size:20px;display:block}.hud span{font-size:11px;color:#666}
-.speedBox{background:#111;color:#fff;border-radius:14px;padding:12px;text-align:center;margin-top:10px}
-.speedBox b{font-size:42px}.speedBox span{font-size:13px;opacity:.8}
-.iconRow{display:flex;gap:8px;justify-content:center;margin:8px 0}
-.iconRow img{width:30px;height:30px;object-fit:contain}
-canvas{width:100%;border-radius:12px;background:#fff;display:block}
+.hud{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;text-align:center}.hud b{font-size:20px;display:block}.hud span{font-size:11px;color:#666}
+.speedBox{background:#111;color:#fff;border-radius:14px;padding:12px;text-align:center;margin-top:10px}.speedBox b{font-size:42px}.speedBox span{font-size:13px;opacity:.8}
+.iconRow{display:flex;gap:8px;justify-content:center;margin:8px 0}.iconRow img{width:30px;height:30px;object-fit:contain}
 .navBottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;padding:8px;gap:8px;box-shadow:0 -2px 12px rgba(0,0,0,.2);z-index:20}
 .navBottom button{flex:1;background:#eee;color:#111;padding:10px;font-size:12px}.navBottom button.on{background:#0C3626;color:#fff}
-.kecil{font-size:12px;color:#666}.kecilW{font-size:12px;opacity:.8}
-.previewBox{background:#f5f5f5;border-radius:12px;padding:8px;text-align:center}
-.previewBox img{max-width:100%;border-radius:10px}
-.flexCenter{display:flex;align-items:center;gap:8px}
+.kecil{font-size:12px;color:#666}.previewBox{background:#f5f5f5;border-radius:12px;padding:8px;text-align:center}.previewBox img{max-width:100%;border-radius:10px}
 </style>
 </head>
 <body>
 <div class="head">
-<div class="topRow">
-<img src="assets/logo.png" alt="logo">
-<div><h1>MOVE OFFLINE 364</h1><p>Gerak Tanpa Internet • v39 Transparan</p></div>
-<span class="badge">v39 • PNG</span>
-</div>
+<div class="topRow"><img src="assets/logo.png"><div><h1>MOVE OFFLINE 364</h1><p>Gerak Tanpa Internet • v40 + Peta Offline</p></div><span class="badge">v40</span></div>
 <div class="iconRow"><img src="assets/api.png"><img src="assets/petir.png"><img src="assets/stopwatch.png"><img src="assets/medali.png"><img src="assets/piala.png"><img src="assets/bendera.png"><img src="assets/confetti.png"></div>
 </div>
-
 <div class="page active" id="pageBeranda">
-<div class="card">
-<div class="judul"><img src="assets/logo.png"> Profil Atlet</div>
-<div class="row"><div><label>Nama</label><input id="inNama" value="Atlet 364"></div><div><label>Berat (kg)</label><input id="inBerat" type="number" value="65"></div></div>
-<div class="row" style="margin-top:8px"><div><label>Target Jarak (KM)</label><input id="inTarget" type="number" value="5"></div><div><label>Target Waktu (Menit)</label><input id="inTargetWaktu" type="number" value="30"></div></div>
+<div class="card"><div class="judul"><img src="assets/logo.png"> Profil Atlet</div><div class="row"><div><label>Nama</label><input id="inNama" value="Atlet 364"></div><div><label>Berat (kg)</label><input id="inBerat" type="number" value="65"></div></div><div class="row" style="margin-top:8px"><div><label>Target Jarak (KM)</label><input id="inTarget" type="number" value="5"></div><div><label>Target Waktu (Menit)</label><input id="inTargetWaktu" type="number" value="30"></div></div></div>
+<div class="card"><div class="judul"><img src="assets/lari.png"> Pilih Mode Gerak</div><div class="row"><button class="modeBtn on" onclick="setMode('lari',this)"><img src="assets/lari.png">Lari</button><button class="modeBtn" onclick="setMode('jalan',this)"><img src="assets/jalan.png">Jalan</button><button class="modeBtn" onclick="setMode('sepeda',this)"><img src="assets/sepeda.png">Sepeda</button></div><div class="row" style="margin-top:10px"><button class="btn" id="btnMulai" onclick="mulai()">▶ MULAI</button><button class="btnRed" onclick="berhenti()">■ STOP</button></div><p class="kecil" id="statusGPS">GPS: Menunggu...</p></div>
+<div class="card"><div class="judul"><img src="assets/pin-start.png"> Peta Live • <img src="assets/pin-finish.png" style="width:20px;height:20px"> Finish</div><div id="map"></div><div class="hud"><div><b id="hJarak">0.00</b><span>KM</span></div><div><b id="hWaktu">00:00</b><span>WAKTU</span></div><div><b id="hKalori">0</b><span>KALORI</span></div></div><div class="speedBox"><span>KECEPATAN SAAT INI</span><br><b id="hSpeed">0.0</b> <span>km/jam</span><br><span id="hPace">Pace -</span></div><div class="row" style="margin-top:10px"><button class="btn2" onclick="tandaiKM()">📍 Tandai KM</button><button class="btn2" onclick="pusatMap()">🎯 Pusatkan</button></div><div class="row" style="margin-top:8px"><button class="btnGold" style="flex:1" onclick="downloadPeta()">⬇ Download Peta Offline</button><button class="btn2" onclick="hapusPeta()">🗑 Hapus Peta</button></div><p class="kecil" id="statusPeta">Peta Offline: Belum didownload. Download pas ada WiFi, biar bisa lari tanpa internet!</p></div>
+<div class="card"><div class="judul"><img src="assets/piala.png"> Hasil & Medali</div><div id="hasilBox" class="kecil">Belum ada aktivitas. Tekan MULAI untuk mulai merekam.</div><div class="row" style="margin-top:10px"><button class="btnGold" onclick="simpanRiwayat()">💾 Simpan ke Riwayat</button><button class="btn2" onclick="downloadData()">⬇ Download Data</button></div></div>
 </div>
-
-<div class="card">
-<div class="judul"><img src="assets/lari.png"> Pilih Mode Gerak</div>
-<div class="row">
-<button class="modeBtn on" data-mode="lari" onclick="setMode('lari',this)"><img src="assets/lari.png">Lari</button>
-<button class="modeBtn" data-mode="jalan" onclick="setMode('jalan',this)"><img src="assets/jalan.png">Jalan</button>
-</div>
-
-<div class="card">
-<div class="judul"><img src="assets/piala.png"> Hasil & Medali</div>
-<div id="hasilBox" class="kecil">Belum ada aktivitas. Tekan MULAI untuk mulai merekam.</div>
-<div class="row" style="margin-top:10px"><button class="btnGold" onclick="simpanRiwayat()">💾 Simpan ke Riwayat</button><button class="btn2" onclick="downloadData()">⬇ Download Data</button></div>
-</div>
-</div>
-
-<div class="page" id="pageRiwayat">
-<div class="card"><div class="judul"><img src="assets/medali.png"> Riwayat Aktivitas</div><div id="listRiwayat" class="kecil">Belum ada riwayat.</div><div class="row" style="margin-top:10px"><button class="btn2" onclick="hapusRiwayat()">Hapus Semua</button></div></div>
-<div class="row" style="margin-top:10px"><button class="btn2" onclick="tandaiKM()">📍 Tandai KM</button><button class="btn2" onclick="pusatMap()">🎯 Pusatkan</button></div>
-<div class="row" style="margin-top:8px"><button class="btnGold" style="flex:1" onclick="downloadPeta()">⬇ Download Peta Offline</button><button class="btn2" onclick="hapusPeta()">🗑 Hapus Peta</button></div>
-<p class="kecil" id="statusPeta">Peta Offline: Belum didownload. Download pas ada WiFi!</p>
-  <div class="card"><div class="judul"><img src="assets/confetti.png"> Pencapaian</div><div class="kecil">Selesaikan 5 KM untuk dapat Piala 🏆 • 10 KM untuk Medali 🥇</div><div style="text-align:center;margin-top:10px"><img src="assets/piala.png" style="width:70px"><img src="assets/medali.png" style="width:70px"><img src="assets/bendera.png" style="width:70px"></div></div>
-</div>
-
-<div class="page" id="pageFoto">
-<div class="card"><div class="judul"><img src="assets/stopwatch.png"> Foto / Studio</div>
-<div class="previewBox"><img src="assets/icon.png" id="fotoPreview" style="width:120px"><p class="kecil">Preview akan muncul di sini. Gunakan gambar dari galeri untuk overlay.</p></div>
-<div class="row" style="margin-top:10px"><button class="btn2" onclick="document.getElementById('fileFoto').click()">📷 Pilih Foto</button><button class="btn" onclick="alert('Foto siap dibagikan!')">Bagikan</button></div>
-<input type="file" id="fileFoto" accept="image/*" style="display:none" onchange="previewFoto(event)">
-<div class="row" style="margin-top:10px"><label><input type="checkbox" checked> Tampilkan Logo</label><label><input type="checkbox" checked> Tampilkan Rute</label><label><input type="checkbox" checked> Tampilkan Pace</label></div>
-</div>
-</div>
-
-<div class="navBottom">
-<button class="on" onclick="showPage('pageBeranda',this)">🏠 Beranda</button>
-<button onclick="showPage('pageRiwayat',this)">📊 Riwayat</button>
-<button onclick="showPage('pageFoto',this)">📷 Foto</button>
-</div>
-
+<div class="page" id="pageRiwayat"><div class="card"><div class="judul"><img src="assets/medali.png"> Riwayat Aktivitas</div><div id="listRiwayat" class="kecil">Belum ada riwayat.</div><div class="row" style="margin-top:10px"><button class="btn2" onclick="hapusRiwayat()">Hapus Semua</button></div></div><div class="card"><div class="judul"><img src="assets/confetti.png"> Pencapaian</div><div class="kecil">Selesaikan 5 KM untuk dapat Piala 🏆 • 10 KM untuk Medali 🥇</div><div style="text-align:center;margin-top:10px"><img src="assets/piala.png" style="width:70px"><img src="assets/medali.png" style="width:70px"><img src="assets/bendera.png" style="width:70px"></div></div></div>
+<div class="page" id="pageFoto"><div class="card"><div class="judul"><img src="assets/stopwatch.png"> Foto / Studio</div><div class="previewBox"><img src="assets/icon.png" id="fotoPreview" style="width:120px"><p class="kecil">Preview akan muncul di sini.</p></div><div class="row" style="margin-top:10px"><button class="btn2" onclick="document.getElementById('fileFoto').click()">📷 Pilih Foto</button><button class="btn" onclick="alert('Foto siap dibagikan!')">Bagikan</button></div><input type="file" id="fileFoto" accept="image/*" style="display:none" onchange="previewFoto(event)"></div></div>
+<div class="navBottom"><button class="on" onclick="showPage('pageBeranda',this)">🏠 Beranda</button><button onclick="showPage('pageRiwayat',this)">📊 Riwayat</button><button onclick="showPage('pageFoto',this)">📷 Foto</button></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 let map=L.map('map').setView([-6.9175,107.6191],13);
@@ -115,33 +64,13 @@ function mulai(){if(!navigator.geolocation){alert('GPS tidak didukung');return}i
 function berhenti(){if(watchId)navigator.geolocation.clearWatch(watchId);watchId=null;clearInterval(timerInt);document.getElementById('statusGPS').innerText='GPS: Berhenti. Total '+totalJarak.toFixed(2)+' KM';document.getElementById('btnMulai').innerText='▶ MULAI';if(lastPos){if(finishMarker)map.removeLayer(finishMarker);finishMarker=L.marker([lastPos.lat,lastPos.lng],{icon:finishIcon}).addTo(map).bindPopup('FINISH')}let nama=document.getElementById('inNama').value||'Atlet 364';document.getElementById('hasilBox').innerHTML='<b>'+nama+' - '+mode.toUpperCase()+'</b><br>Jarak: '+totalJarak.toFixed(2)+' KM • Waktu: '+fmtWaktu(Date.now()-(startTime||Date.now()))+'<br><img src="assets/piala.png" style="width:40px"> <img src="assets/medali.png" style="width:40px"> <img src="assets/confetti.png" style="width:40px">';}
 function tandaiKM(){if(!lastPos){alert('Belum ada posisi GPS');return}L.marker([lastPos.lat,lastPos.lng],{icon:kmIcon}).addTo(map).bindPopup(totalJarak.toFixed(2)+' KM').openPopup()}
 function pusatMap(){if(lastPos)map.setView([lastPos.lat,lastPos.lng],16);else map.locate({setView:true,maxZoom:16})}
-async function downloadPeta(){
-let c=map.getCenter();let z=map.getZoom();
-document.getElementById('statusPeta').innerText='Mendownload peta... Jangan tutup aplikasi, tunggu sampai 100%...';
-try{
-let cache=await caches.open('peta-364-v40');
-let total=0;
-for(let zoom=12;zoom<=16;zoom++){
-let n=Math.pow(2,zoom);
-let xt=Math.floor((c.lng+180)/360*n);
-let yt=Math.floor((1-Math.log(Math.tan(c.lat*Math.PI/180)+1/Math.cos(c.lat*Math.PI/180))/Math.PI)/2*n);
-for(let dx=-2;dx<=2;dx++){for(let dy=-2;dy<=2;dy++){
-let url='https://tile.openstreetmap.org/'+zoom+'/'+(xt+dx)+'/'+(yt+dy)+'.png';
-try{await cache.add(url);total++;}catch(e){}
-}}
-document.getElementById('statusPeta').innerText='Mendownload... Zoom '+zoom+' beres, total '+total+' potong peta...';
-}
-localStorage.setItem('peta364','sudah');
-document.getElementById('statusPeta').innerText='✅ Peta Offline BERHASIL didownload! '+total+' potong peta. Sekarang bisa lari tanpa internet di sekitar sini!';
-alert('Peta Offline Berhasil! Sekarang bisa lari tanpa internet!');
-}catch(e){document.getElementById('statusPeta').innerText='Gagal download peta: '+e.message+' Coba pas ada WiFi!'}
-}
+async function downloadPeta(){let c=map.getCenter();document.getElementById('statusPeta').innerText='Mendownload peta... Jangan tutup aplikasi, tunggu sampai 100%...';try{let cache=await caches.open('peta-364-v40');let total=0;for(let zoom=12;zoom<=16;zoom++){let n=Math.pow(2,zoom);let xt=Math.floor((c.lng+180)/360*n);let yt=Math.floor((1-Math.log(Math.tan(c.lat*Math.PI/180)+1/Math.cos(c.lat*Math.PI/180))/Math.PI)/2*n);for(let dx=-2;dx<=2;dx++){for(let dy=-2;dy<=2;dy++){let url='https://tile.openstreetmap.org/'+zoom+'/'+(xt+dx)+'/'+(yt+dy)+'.png';try{await cache.add(url);total++;}catch(e){}}}document.getElementById('statusPeta').innerText='Mendownload... Zoom '+zoom+' beres, total '+total+' potong peta...';}localStorage.setItem('peta364','sudah');document.getElementById('statusPeta').innerText='✅ Peta Offline BERHASIL! '+total+' potong peta. Sekarang bisa lari tanpa internet!';alert('Peta Offline Berhasil!');}catch(e){document.getElementById('statusPeta').innerText='Gagal: '+e.message+' Coba pas ada WiFi!';}}
 async function hapusPeta(){await caches.delete('peta-364-v40');localStorage.removeItem('peta364');document.getElementById('statusPeta').innerText='Peta Offline dihapus.';alert('Peta Offline dihapus');}
 if(localStorage.getItem('peta364')){document.getElementById('statusPeta').innerText='✅ Peta Offline: SUDAH ADA, siap dipakai tanpa internet!'}
-  functionunction simpanRiwayat(){let list=JSON.parse(localStorage.getItem('gerak364')||'[]');list.unshift({tgl:new Date().toLocaleString('id-ID'),mode:mode,jarak:totalJarak.toFixed(2),nama:document.getElementById('inNama').value});localStorage.setItem('gerak364',JSON.stringify(list));tampilRiwayat();alert('Tersimpan!');showPage('pageRiwayat',document.querySelectorAll('.navBottom button')[1])}
+function simpanRiwayat(){let list=JSON.parse(localStorage.getItem('gerak364')||'[]');list.unshift({tgl:new Date().toLocaleString('id-ID'),mode:mode,jarak:totalJarak.toFixed(2),nama:document.getElementById('inNama').value});localStorage.setItem('gerak364',JSON.stringify(list));tampilRiwayat();alert('Tersimpan!');showPage('pageRiwayat',document.querySelectorAll('.navBottom button')[1])}
 function tampilRiwayat(){let list=JSON.parse(localStorage.getItem('gerak364')||'[]');document.getElementById('listRiwayat').innerHTML=list.length?list.map(x=>'<div style="background:#f5f5f5;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+x.mode.toUpperCase()+' • '+x.jarak+' KM</b><br>'+x.nama+' • '+x.tgl+'</div>').join(''):'Belum ada riwayat.'}
 function hapusRiwayat(){if(confirm('Hapus semua riwayat?')){localStorage.removeItem('gerak364');tampilRiwayat()}}
-function downloadData(){let data={app:'MOVE OFFLINE 364 v39',mode:mode,jarak:totalJarak,path:path,waktu:new Date().toISOString()};let b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='gerak-364-v39.json';a.click()}
+function downloadData(){let data={app:'MOVE OFFLINE 364 v40',mode:mode,jarak:totalJarak,path:path,waktu:new Date().toISOString()};let b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='gerak-364-v40.json';a.click()}
 function previewFoto(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>document.getElementById('fotoPreview').src=ev.target.result;r.readAsDataURL(f)}
 tampilRiwayat();setTimeout(()=>map.invalidateSize(),500);
 </script>
