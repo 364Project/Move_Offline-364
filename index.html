@@ -64,18 +64,6 @@ canvas{width:100%;border-radius:12px;background:#fff;display:block}
 <div class="row">
 <button class="modeBtn on" data-mode="lari" onclick="setMode('lari',this)"><img src="assets/lari.png">Lari</button>
 <button class="modeBtn" data-mode="jalan" onclick="setMode('jalan',this)"><img src="assets/jalan.png">Jalan</button>
-<button class="modeBtn" data-mode="sepeda" onclick="setMode('sepeda',this)"><img src="assets/sepeda.png">Sepeda</button>
-</div>
-<div class="row" style="margin-top:10px"><button class="btn" id="btnMulai" onclick="mulai()">▶ MULAI</button><button class="btnRed" onclick="berhenti()">■ STOP</button></div>
-<p class="kecil" id="statusGPS">GPS: Menunggu...</p>
-</div>
-
-<div class="card">
-<div class="judul"><img src="assets/pin-start.png"> Peta Live • <img src="assets/pin-finish.png" style="width:20px;height:20px"> Finish</div>
-<div id="map"></div>
-<div class="hud"><div><b id="hJarak">0.00</b><span>KM</span></div><div><b id="hWaktu">00:00</b><span>WAKTU</span></div><div><b id="hKalori">0</b><span>KALORI</span></div></div>
-<div class="speedBox"><span>KECEPATAN SAAT INI</span><br><b id="hSpeed">0.0</b> <span>km/jam</span><br><span id="hPace">Pace -</span></div>
-<div class="row" style="margin-top:10px"><button class="btn2" onclick="tandaiKM()">📍 <img src="assets/pin-km.png" style="width:18px;vertical-align:middle"> Tandai KM</button><button class="btn2" onclick="pusatMap()">🎯 Pusatkan</button></div>
 </div>
 
 <div class="card">
@@ -87,7 +75,10 @@ canvas{width:100%;border-radius:12px;background:#fff;display:block}
 
 <div class="page" id="pageRiwayat">
 <div class="card"><div class="judul"><img src="assets/medali.png"> Riwayat Aktivitas</div><div id="listRiwayat" class="kecil">Belum ada riwayat.</div><div class="row" style="margin-top:10px"><button class="btn2" onclick="hapusRiwayat()">Hapus Semua</button></div></div>
-<div class="card"><div class="judul"><img src="assets/confetti.png"> Pencapaian</div><div class="kecil">Selesaikan 5 KM untuk dapat Piala 🏆 • 10 KM untuk Medali 🥇</div><div style="text-align:center;margin-top:10px"><img src="assets/piala.png" style="width:70px"><img src="assets/medali.png" style="width:70px"><img src="assets/bendera.png" style="width:70px"></div></div>
+<div class="row" style="margin-top:10px"><button class="btn2" onclick="tandaiKM()">📍 Tandai KM</button><button class="btn2" onclick="pusatMap()">🎯 Pusatkan</button></div>
+<div class="row" style="margin-top:8px"><button class="btnGold" style="flex:1" onclick="downloadPeta()">⬇ Download Peta Offline</button><button class="btn2" onclick="hapusPeta()">🗑 Hapus Peta</button></div>
+<p class="kecil" id="statusPeta">Peta Offline: Belum didownload. Download pas ada WiFi!</p>
+  <div class="card"><div class="judul"><img src="assets/confetti.png"> Pencapaian</div><div class="kecil">Selesaikan 5 KM untuk dapat Piala 🏆 • 10 KM untuk Medali 🥇</div><div style="text-align:center;margin-top:10px"><img src="assets/piala.png" style="width:70px"><img src="assets/medali.png" style="width:70px"><img src="assets/bendera.png" style="width:70px"></div></div>
 </div>
 
 <div class="page" id="pageFoto">
@@ -124,7 +115,30 @@ function mulai(){if(!navigator.geolocation){alert('GPS tidak didukung');return}i
 function berhenti(){if(watchId)navigator.geolocation.clearWatch(watchId);watchId=null;clearInterval(timerInt);document.getElementById('statusGPS').innerText='GPS: Berhenti. Total '+totalJarak.toFixed(2)+' KM';document.getElementById('btnMulai').innerText='▶ MULAI';if(lastPos){if(finishMarker)map.removeLayer(finishMarker);finishMarker=L.marker([lastPos.lat,lastPos.lng],{icon:finishIcon}).addTo(map).bindPopup('FINISH')}let nama=document.getElementById('inNama').value||'Atlet 364';document.getElementById('hasilBox').innerHTML='<b>'+nama+' - '+mode.toUpperCase()+'</b><br>Jarak: '+totalJarak.toFixed(2)+' KM • Waktu: '+fmtWaktu(Date.now()-(startTime||Date.now()))+'<br><img src="assets/piala.png" style="width:40px"> <img src="assets/medali.png" style="width:40px"> <img src="assets/confetti.png" style="width:40px">';}
 function tandaiKM(){if(!lastPos){alert('Belum ada posisi GPS');return}L.marker([lastPos.lat,lastPos.lng],{icon:kmIcon}).addTo(map).bindPopup(totalJarak.toFixed(2)+' KM').openPopup()}
 function pusatMap(){if(lastPos)map.setView([lastPos.lat,lastPos.lng],16);else map.locate({setView:true,maxZoom:16})}
-function simpanRiwayat(){let list=JSON.parse(localStorage.getItem('gerak364')||'[]');list.unshift({tgl:new Date().toLocaleString('id-ID'),mode:mode,jarak:totalJarak.toFixed(2),nama:document.getElementById('inNama').value});localStorage.setItem('gerak364',JSON.stringify(list));tampilRiwayat();alert('Tersimpan!');showPage('pageRiwayat',document.querySelectorAll('.navBottom button')[1])}
+async function downloadPeta(){
+let c=map.getCenter();let z=map.getZoom();
+document.getElementById('statusPeta').innerText='Mendownload peta... Jangan tutup aplikasi, tunggu sampai 100%...';
+try{
+let cache=await caches.open('peta-364-v40');
+let total=0;
+for(let zoom=12;zoom<=16;zoom++){
+let n=Math.pow(2,zoom);
+let xt=Math.floor((c.lng+180)/360*n);
+let yt=Math.floor((1-Math.log(Math.tan(c.lat*Math.PI/180)+1/Math.cos(c.lat*Math.PI/180))/Math.PI)/2*n);
+for(let dx=-2;dx<=2;dx++){for(let dy=-2;dy<=2;dy++){
+let url='https://tile.openstreetmap.org/'+zoom+'/'+(xt+dx)+'/'+(yt+dy)+'.png';
+try{await cache.add(url);total++;}catch(e){}
+}}
+document.getElementById('statusPeta').innerText='Mendownload... Zoom '+zoom+' beres, total '+total+' potong peta...';
+}
+localStorage.setItem('peta364','sudah');
+document.getElementById('statusPeta').innerText='✅ Peta Offline BERHASIL didownload! '+total+' potong peta. Sekarang bisa lari tanpa internet di sekitar sini!';
+alert('Peta Offline Berhasil! Sekarang bisa lari tanpa internet!');
+}catch(e){document.getElementById('statusPeta').innerText='Gagal download peta: '+e.message+' Coba pas ada WiFi!'}
+}
+async function hapusPeta(){await caches.delete('peta-364-v40');localStorage.removeItem('peta364');document.getElementById('statusPeta').innerText='Peta Offline dihapus.';alert('Peta Offline dihapus');}
+if(localStorage.getItem('peta364')){document.getElementById('statusPeta').innerText='✅ Peta Offline: SUDAH ADA, siap dipakai tanpa internet!'}
+  functionunction simpanRiwayat(){let list=JSON.parse(localStorage.getItem('gerak364')||'[]');list.unshift({tgl:new Date().toLocaleString('id-ID'),mode:mode,jarak:totalJarak.toFixed(2),nama:document.getElementById('inNama').value});localStorage.setItem('gerak364',JSON.stringify(list));tampilRiwayat();alert('Tersimpan!');showPage('pageRiwayat',document.querySelectorAll('.navBottom button')[1])}
 function tampilRiwayat(){let list=JSON.parse(localStorage.getItem('gerak364')||'[]');document.getElementById('listRiwayat').innerHTML=list.length?list.map(x=>'<div style="background:#f5f5f5;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+x.mode.toUpperCase()+' • '+x.jarak+' KM</b><br>'+x.nama+' • '+x.tgl+'</div>').join(''):'Belum ada riwayat.'}
 function hapusRiwayat(){if(confirm('Hapus semua riwayat?')){localStorage.removeItem('gerak364');tampilRiwayat()}}
 function downloadData(){let data={app:'MOVE OFFLINE 364 v39',mode:mode,jarak:totalJarak,path:path,waktu:new Date().toISOString()};let b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='gerak-364-v39.json';a.click()}
