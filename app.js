@@ -270,11 +270,13 @@ function simpanRiwayat() {
 }
 function tampilRiwayat() {
   let list = JSON.parse(localStorage.getItem('gerak364') || '[]');
-  if (!list.length) { document.getElementById('listRiwayat').innerHTML = 'Belum ada riwayat.'; return; }
   let u = currentUser || document.getElementById('inUsername').value.trim();
   if (u) list = list.filter(function(x){ return (x.username||x.nama||'').toLowerCase() === u.toLowerCase(); });
+  if (!list.length) { document.getElementById('listRiwayat').innerHTML = 'Belum ada riwayat untuk ' + (u||'Username ini') + '.'; return; }
   let html = '';
-  list.forEach(function(x) { html += '<div style="background:#f5f5f5;padding:10px;border-radius:10px;margin-bottom:8px"><b>' + x.mode.toUpperCase() + ' • ' + x.jarak + ' KM</b><br>' + x.nama + ' • ' + x.tgl + '</div>'; });
+  list.forEach(function(x) { html += '<div style="background:#f5f5f5;padding:10px;border-radius:10px;margin-bottom:8px"><b>' + x.mode.toUpperCase() + ' • ' + x.jarak + ' KM</b><br>' + (x.username||x.nama) + ' • ' + x.tgl + '</div>'; });
+  document.getElementById('listRiwayat').innerHTML = html;
+}
   document.getElementById('listRiwayat').innerHTML = html;
 }
 function hapusRiwayat() { if (confirm('Hapus semua riwayat?')) { localStorage.removeItem('gerak364'); tampilRiwayat(); } }
