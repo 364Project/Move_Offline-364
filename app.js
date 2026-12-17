@@ -261,13 +261,6 @@ async function hapusPeta() { await caches.delete('peta-364-v40'); localStorage.r
 if (localStorage.getItem('peta364')) document.getElementById('statusPeta').innerText = '✅ Peta Offline: SUDAH ADA!';
 
 // ===== [2] RIWAYAT =====
-function simpanRiwayat() {
-  let list = JSON.parse(localStorage.getItem('gerak364') || '[]');
-  list.unshift({tgl: new Date().toLocaleString('id-ID'), mode: mode, jarak: totalJarak.toFixed(2), nama: document.getElementById('inNama').value});
-  localStorage.setItem('gerak364', JSON.stringify(list));
-  tampilRiwayat(); alert('Tersimpan!');
-  showPage('pageRiwayat', document.querySelectorAll('.navBottom button')[1]);
-}
 function tampilRiwayat() {
   let list = JSON.parse(localStorage.getItem('gerak364') || '[]');
   let u = currentUser || document.getElementById('inUsername').value.trim();
