@@ -15,7 +15,99 @@ function boostAkurasi() {
     document.getElementById('statusGPS').innerText = 'GPS: Kembali Normal (0.5s)';
   }, AKURASI.BOOST_DURASI_MS);
 }
+// ===== USERNAME UNIK + LOGIN - BARU V36 =====
+let currentUser = localStorage.getItem('move364_user') || '';
+let radiusDownload = 2000;
+let radiusCircle = null;
+let liveDataAktif = false;
+let liveDataTimer = null;
+let liveDataDetik = 0;
+let liveDataList = [];
 
+function cekUsername() {
+  let u = document.getElementById('inUsername').value.trim().toLowerCase();
+  if (!u) { document.getElementById('statusUsername').innerText = 'Isi Username dulu.'; document.getElementById('lastDataBox').style.display = 'none'; return; }
+  let all = JSON.parse(localStorage.getItem('gerak364') || '[]');
+  let punya = all.filter(function(x){ return (x.username||'').toLowerCase() === u; });
+  if (punya.length) {
+    document.getElementById('statusUsername').innerText = '⚠️ Username sudah dipakai! Data terakhir-nya muncul di bawah.';
+    let last = punya[0];
+    document.getElementById('lastDataBox').style.display = 'block';
+    document.getElementById('lastDataBox').innerHTML = '<b>Terakhir: ' + last.jarak + ' KM • ' + last.mode.toUpperCase() + ' • ' + last.tgl + '</b><br>Klik untuk pakai Username ini: <button onclick="pakaiUsernameTerakhir()">Pakai ' + last.username + '</button>';
+  } else {
+    document.getElementById('statusUsername').innerText = '✅ Username baru, boleh dipakai!';
+    document.getElementById('lastDataBox').style.display = 'none';
+  }
+}
+function pakaiUsernameTerakhir() {
+  let u = document.getElementById('inUsername').value.trim();
+  currentUser = u;
+  localStorage.setItem('move364_user', u);
+  document.getElementById('loginUsername').value = u;
+  tampilRiwayat();
+  alert('Username ' + u + ' dipakai! Riwayat-nya langsung ke-load!');
+}
+function loginUser() {
+  let u = document.getElementById('loginUsername').value.trim();
+  let pin = document.getElementById('loginPIN').value.trim();
+  if (!u || pin.length < 4) { alert('Isi Username + PIN 4 angka!'); return; }
+  let users = JSON.parse(localStorage.getItem('move364_users') || '{}');
+  if (!users[u]) {
+    users[u] = pin;
+    localStorage.setItem('move364_users', JSON.stringify(users));
+    currentUser = u; localStorage.setItem('move364_user', u);
+    document.getElementById('inUsername').value = u;
+    document.getElementById('statusLogin').innerText = '✅ Daftar baru berhasil! Selamat datang, ' + u;
+  } else {
+    if (users[u] !== pin) { alert('PIN salah!'); return; }
+    currentUser = u; localStorage.setItem('move364_user', u);
+    document.getElementById('inUsername').value = u;
+    document.getElementById('statusLogin').innerText = '✅ Login berhasil! Halo, ' + u;
+  }
+  tampilRiwayat();
+}
+function logoutUser() {
+  currentUser = ''; localStorage.removeItem('move364_user');
+  document.getElementById('statusLogin').innerText = 'Sudah keluar. Login lagi untuk liat riwayat.';
+  document.getElementById('listRiwayat').innerHTML = 'Belum login.';
+}
+// ===== RADIUS + LIVE DATA =====
+function setRadius(m, el) {
+  radiusDownload = m;
+  document.querySelectorAll('#pageBeranda .chip').forEach(function(c){ if(c.innerText.includes('m') || c.innerText.includes('KM')) c.classList.remove('on'); });
+  if (el) el.classList.add('on');
+  document.getElementById('statusRadius').innerText = 'Radius: ' + (m >= 1000 ? (m/1000) + ' KM' : m + 'm') + ' • Lingkaran hijau di peta = area yang akan di-download.';
+  gambarRadius();
+}
+function gambarRadius() {
+  let center = lastPos ? [lastPos.lat, lastPos.lng] : map.getCenter();
+  if (radiusCircle) map.removeLayer(radiusCircle);
+  radiusCircle = L.circle(center, {radius: radiusDownload, color: '#00E676', fillColor: '#00E676', fillOpacity: 0.15, weight: 2});
+  radiusCircle.addTo(map);
+}
+function mulaiLiveData() {
+  if (liveDataAktif) { alert('Live Data sudah jalan!'); return; }
+  if (!navigator.geolocation) { alert('GPS tidak didukung'); return; }
+  liveDataAktif = true; liveDataDetik = 0; liveDataList = [];
+  document.getElementById('statusLiveData').innerText = '⚡ LIVE DATA JALAN! 60... Sisa 60 detik, baca tiap 0.3 detik!';
+  let id = navigator.geolocation.watchPosition(function(pos){
+    liveDataList.push({t: (liveDataDetik/10).toFixed(1), lat: pos.coords.latitude, lng: pos.coords.longitude, speed: (pos.coords.speed||0)*3.6, alt: pos.coords.altitude||0, waktu: new Date().toISOString()});
+  }, function(){}, {enableHighAccuracy: true, maximumAge: 0, timeout: 5000});
+  liveDataTimer = setInterval(function(){
+    liveDataDetik++;
+    let sisa = 60 - Math.floor(liveDataDetik/10);
+    if (sisa <= 0) {
+      clearInterval(liveDataTimer); navigator.geolocation.clearWatch(id);
+      liveDataAktif = false;
+      document.getElementById('statusLiveData').innerText = '✅ LIVE DATA SELESAI! Total ' + liveDataList.length + ' data (0.3s x 60s). Sudah tersimpan, siap sinkron video!';
+      localStorage.setItem('liveData364', JSON.stringify(liveDataList));
+      alert('LIVE DATA selesai! ' + liveDataList.length + ' data tersimpan, siap sinkron video!');
+      return;
+    }
+    document.getElementById('statusLiveData').innerText = '⚡ LIVE DATA JALAN! Sisa ' + sisa + ' detik • Data: ' + liveDataList.length + ' • Baca tiap 0.3 detik';
+  }, 300);
+}
+function simpanRiwayatManual() { showPage('pageRiwayat', document.querySelectorAll('.navBottom button')[1]); }
 // ===== PETA =====
 let map = L.map('map', {zoomControl: true});
 map.setView([-6.945, 107.63], 15);
