@@ -62,25 +62,31 @@
 </div>
 <!-- ===== [3] SELESAI ===== -->
 
-<!-- ===== [4] STUDIO VIDEO ===== -->
-<!-- ===== [4] STUDIO VIDEO - ADA TEMPLATE SEKARANG ===== -->
+<!-- ===== [4] STUDIO VIDEO - SEMUA BISA DI-INPUT - HUD TELEMETRI ===== -->
 <div class="page" id="pageVideo">
-<div class="card"><div class="judul"><img src="assets/pin-km.png"> [4] Studio Video + Template</div>
-<p class="kecil">Pilih template, video-nya langsung ada tulisan KM / Pace / Logo-nya di atas video.</p>
+<div class="card"><div class="judul"><img src="assets/pin-km.png"> [4] Studio Video - HUD Telemetry - Semua Bisa Di-Input</div>
+<p class="kecil">Semua angka di HUD video bisa diubah manual di bawah ini. Ubah, langsung berubah di video.</p>
 <div style="margin-bottom:10px">
-<span class="chip on" onclick="setTemplateVideo('simple',this)">Template 1: Simple</span>
-<span class="chip" onclick="setTemplateVideo('race',this)">Template 2: Race</span>
-<span class="chip" onclick="setTemplateVideo('full',this)">Template 3: Full</span>
+<span class="chip on" onclick="setTemplateVideo('hud',this)">Template: HUD Telemetry</span>
+<span class="chip" onclick="setTemplateVideo('simple',this)">Template: Simple Bawah</span>
 </div>
 <div style="position:relative;background:#000;border-radius:14px;overflow:hidden">
-<video id="videoPlayer" controls playsinline style="width:100%;display:block"></video>
-<!-- TEMPLATE VIDEO - Nempel di atas video -->
-<div id="videoOverlay" style="position:absolute;left:0;right:0;bottom:0;background:rgba(12,54,38,0.85);color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center">
-<div><div id="ovNama" style="color:#FFD700;font-weight:800;font-size:13px">Atlet 364</div><div id="ovJarak" style="font-weight:900;font-size:22px">0.05 KM</div><div id="ovInfo" style="font-size:11px;opacity:0.9">LARI • 00:01:09 • Pace -</div></div>
-<img src="assets/logo.png" style="width:52px;height:52px;border-radius:10px">
+<video id="videoPlayer" controls playsinline style="width:100%;display:block;min-height:220px;background:#111"></video>
+<!-- HUD VIDEO - SEMUA DARI INPUT DI BAWAH -->
+<div id="videoHUD" style="position:absolute;inset:0;pointer-events:none;color:#fff;font-family:Arial">
+<div style="position:absolute;top:10px;left:12px"><div style="font-size:10px;color:#7CFFB2;font-weight:700">Elevation</div><div id="hudElev" style="font-size:20px;font-weight:900">32 M</div><div style="font-size:10px;color:#7CFFB2;font-weight:700;margin-top:8px">Gradient</div><div id="hudGrad" style="font-size:20px;font-weight:900">0 %</div><div style="font-size:10px;color:#7CFFB2;font-weight:700;margin-top:8px">Total Distance</div><div id="hudDist" style="font-size:22px;font-weight:900">38.53 KM</div></div>
+<div style="position:absolute;top:10px;right:12px;text-align:right"><div style="font-size:10px;color:#7CFFB2;font-weight:700">Cadence</div><div id="hudCad" style="font-size:20px;font-weight:900">90 RPM</div><div id="hudCadBar" style="height:6px;background:#1a3d2a;border-radius:10px;margin-top:4px;overflow:hidden"><div id="hudCadFill" style="width:75%;height:100%;background:#00E676"></div></div><div style="font-size:10px;color:#7CFFB2;font-weight:700;margin-top:8px">Heart Rate</div><div id="hudHR" style="font-size:20px;font-weight:900">150 BPM</div></div>
+<div style="position:absolute;bottom:12px;left:12px;background:rgba(0,0,0,0.45);padding:6px 8px;border-radius:10px"><div style="font-size:11px;font-weight:800">N ↑</div><div style="font-size:10px;opacity:0.9">RUTE • <span id="hudRute">RIVERSIDE LOOP</span></div></div>
+<div style="position:absolute;bottom:12px;right:12px;text-align:center"><div style="width:86px;height:86px;border-radius:50%;border:6px solid rgba(255,255,255,0.25);border-top:6px solid #00E676;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.35)"><div id="hudSpeed" style="font-size:22px;font-weight:900;line-height:1">35</div><div style="font-size:9px;font-weight:800">KM/H</div></div></div>
+<div style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;background:rgba(0,0,0,0.45);padding:4px 10px;border-radius:20px"><span id="hudDerajat">2°</span> • <span id="hudJamVideo">06:12 AM</span></div>
 </div>
-<div id="videoBadge" style="position:absolute;top:10px;left:10px;background:#FFD700;color:#0C3626;font-weight:900;font-size:12px;padding:5px 10px;border-radius:20px">● LIVE • MOVE 364</div>
+<div id="videoBadge" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#FFD700;color:#0C3626;font-weight:900;font-size:11px;padding:4px 10px;border-radius:20px">● LIVE • MOVE 364</div>
 </div>
+<!-- INPUT SEMUA DATA VIDEO -->
+<div class="row" style="margin-top:12px"><div><label>Elevation (M)</label><input id="inElev" type="number" value="32" oninput="updateHUDVideo()"></div><div><label>Gradient (%)</label><input id="inGrad" type="number" value="0" oninput="updateHUDVideo()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Total Distance (KM)</label><input id="inDist" type="number" step="0.01" value="38.53" oninput="updateHUDVideo()"></div><div><label>Speed (KM/H)</label><input id="inSpeed" type="number" value="35" oninput="updateHUDVideo()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Cadence (RPM)</label><input id="inCad" type="number" value="90" oninput="updateHUDVideo()"></div><div><label>Heart Rate (BPM)</label><input id="inHR" type="number" value="150" oninput="updateHUDVideo()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Nama Rute Video</label><input id="inRuteVideo" value="RIVERSIDE LOOP" oninput="updateHUDVideo()"></div><div><label>Derajat / Jam</label><input id="inDerajat" value="2° • 06:12 AM" oninput="updateHUDVideo()"></div></div>
 <div class="row" style="margin-top:10px"><button class="btn2" onclick="document.getElementById('fileVideo').click()">🎥 Unggah Video</button><button class="btnGold" onclick="tandaiVideo()">● TANDAI VIDEO</button></div>
 <input type="file" id="fileVideo" accept="video/*" style="display:none" onchange="previewVideo(event)">
 <div class="row" style="margin-top:10px"><div><label>Offset Sinkron (detik)</label><input id="videoOffset" type="number" value="0"></div><div><label>Tanda Terakhir</label><input id="videoTanda" value="Belum ada tanda" readonly></div></div>
