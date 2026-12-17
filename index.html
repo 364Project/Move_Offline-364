@@ -1,34 +1,26 @@
-<!-- ===================================================== -->
-<!-- MOVE 364 - index.html - KERANGKA DOANG, PENDEK -->
-<!-- Sudah PISAH: -->
-<!-- - Warna & Bentuk ada di style.css -->
-<!-- - Otak / Logika ada di app.js + MARK [1][2][3][4][5] -->
-<!-- Kalau mau revisi, bilang aja: -->
-<!-- "Ubah style.css aja" / "Ubah app.js [3] aja" -->
-<!-- JANGAN ubah file ini kecuali mau ubah kerangka -->
-<!-- ===================================================== -->
+<!-- MOVE 364 - index.html FINAL v46 - PICK AREA 10KM - SUDAH BENER -->
+<!-- Urutan Beranda: 1-Header, 2-Username, 6-Peta Offline Pick 10KM, 5-Peta Live, 4-Mode+Mulai, 8-Nav -->
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE OFFLINE 364 - PISAH v45</title>
+<title>MOVE OFFLINE 364 - PISAH v46</title>
 <meta name="theme-color" content="#0C3626">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?=v45">
+<link rel="stylesheet" href="style.css?=v46">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
 <div class="head">
-<div class="topRow"><img src="assets/logo.png"><div><h1>MOVE OFFLINE 364</h1><p>Gerak Tanpa Internet • v45 PISAH</p></div><span class="badge">v45 PISAH</span></div>
+<div class="topRow"><img src="assets/logo.png"><div><h1>MOVE OFFLINE 364</h1><p>Gerak Tanpa Internet • v46 PICK 10KM</p></div><span class="badge">v46 PICK 10KM</span></div>
 <div class="iconRow"><img src="assets/api.png"><img src="assets/petir.png"><img src="assets/stopwatch.png"><img src="assets/medali.png"><img src="assets/piala.png"><img src="assets/bendera.png"><img src="assets/confetti.png"></div>
 </div>
 
-<!-- ===== [1] BERANDA - V36 BARU - URUTAN 1-2-6-5-4-8 ===== -->
-<!-- 1 = Header sudah di atas, 2 = Username, 6 = Download Peta, 5 = Peta, 4 = Mode + Tombol, 8 = Nav Bawah -->
+<!-- ===== [1] BERANDA - V46 - URUTAN 1-2-6-5-4-8 ===== -->
 <div class="page active" id="pageBeranda">
 
-<!-- 2 - USERNAME ONLY - TIDAK ADA KATA ATLET, TIDAK ADA BERAT / TARGET -->
+<!-- 2 - USERNAME ONLY -->
 <div class="card"><div class="judul">👤 Username</div>
 <input id="inUsername" placeholder="Isi Username kamu, ex: 364project" oninput="cekUsername()" autocomplete="off">
 <p class="kecil" id="statusUsername">Isi Username dulu, tidak boleh sama dengan yang sudah ada.</p>
@@ -59,7 +51,7 @@
 <p class="kecil" id="debugPeta">Debug: Memuat peta...</p>
 </div>
 
-<!-- 4 - MODE + TOMBOL - DI BAWAH PETA, GAMPANG DIJANGKAU JEMPOL -->
+<!-- 4 - MODE + TOMBOL -->
 <div class="card"><div class="judul">🏃 Mode + Mulai</div>
 <div class="row"><button class="modeBtn on" onclick="setMode('lari',this)">Lari</button><button class="modeBtn" onclick="setMode('jalan',this)">Jalan</button><button class="modeBtn" onclick="setMode('sepeda',this)">Sepeda</button></div>
 <div class="row" style="margin-top:10px"><button class="btn" id="btnMulai" onclick="mulai()">▶ MULAI</button><button class="btnRed" onclick="berhenti()">■ STOP • Auto Simpan</button></div>
@@ -86,7 +78,7 @@
 </div>
 <!-- ===== [2] SELESAI ===== -->
 
-<!-- ===== [3] STUDIO FOTO - SEMUA BISA DI-INPUT ===== -->
+<!-- ===== [3] STUDIO FOTO ===== -->
 <div class="page" id="pageFoto">
 <div class="card"><div class="judul"><img src="assets/stopwatch.png"> [3] Studio Foto - Semua Bisa Di-Input</div>
 <p class="kecil">Semua angka di bawah ini BISA diubah, tidak dipatenin. Ubah di sini, preview langsung berubah.</p>
@@ -109,7 +101,7 @@
 </div>
 <!-- ===== [3] SELESAI ===== -->
 
-<!-- ===== [4] STUDIO VIDEO - SEMUA BISA DI-INPUT - HUD TELEMETRI ===== -->
+<!-- ===== [4] STUDIO VIDEO ===== -->
 <div class="page" id="pageVideo">
 <div class="card"><div class="judul"><img src="assets/pin-km.png"> [4] Studio Video - HUD Telemetry - Semua Bisa Di-Input</div>
 <p class="kecil">Semua angka di HUD video bisa diubah manual di bawah ini. Ubah, langsung berubah di video.</p>
@@ -119,7 +111,6 @@
 </div>
 <div style="position:relative;background:#000;border-radius:14px;overflow:hidden">
 <video id="videoPlayer" controls playsinline style="width:100%;display:block;min-height:220px;background:#111"></video>
-<!-- HUD VIDEO - SEMUA DARI INPUT DI BAWAH -->
 <div id="videoHUD" style="position:absolute;inset:0;pointer-events:none;color:#fff;font-family:Arial">
 <div style="position:absolute;top:10px;left:12px"><div style="font-size:10px;color:#7CFFB2;font-weight:700">Elevation</div><div id="hudElev" style="font-size:20px;font-weight:900">32 M</div><div style="font-size:10px;color:#7CFFB2;font-weight:700;margin-top:8px">Gradient</div><div id="hudGrad" style="font-size:20px;font-weight:900">0 %</div><div style="font-size:10px;color:#7CFFB2;font-weight:700;margin-top:8px">Total Distance</div><div id="hudDist" style="font-size:22px;font-weight:900">38.53 KM</div></div>
 <div style="position:absolute;top:10px;right:12px;text-align:right"><div style="font-size:10px;color:#7CFFB2;font-weight:700">Cadence</div><div id="hudCad" style="font-size:20px;font-weight:900">90 RPM</div><div id="hudCadBar" style="height:6px;background:#1a3d2a;border-radius:10px;margin-top:4px;overflow:hidden"><div id="hudCadFill" style="width:75%;height:100%;background:#00E676"></div></div><div style="font-size:10px;color:#7CFFB2;font-weight:700;margin-top:8px">Heart Rate</div><div id="hudHR" style="font-size:20px;font-weight:900">150 BPM</div></div>
@@ -129,7 +120,6 @@
 </div>
 <div id="videoBadge" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#FFD700;color:#0C3626;font-weight:900;font-size:11px;padding:4px 10px;border-radius:20px">● LIVE • MOVE 364</div>
 </div>
-<!-- INPUT SEMUA DATA VIDEO -->
 <div class="row" style="margin-top:12px"><div><label>Elevation (M)</label><input id="inElev" type="number" value="32" oninput="updateHUDVideo()"></div><div><label>Gradient (%)</label><input id="inGrad" type="number" value="0" oninput="updateHUDVideo()"></div></div>
 <div class="row" style="margin-top:8px"><div><label>Total Distance (KM)</label><input id="inDist" type="number" step="0.01" value="38.53" oninput="updateHUDVideo()"></div><div><label>Speed (KM/H)</label><input id="inSpeed" type="number" value="35" oninput="updateHUDVideo()"></div></div>
 <div class="row" style="margin-top:8px"><div><label>Cadence (RPM)</label><input id="inCad" type="number" value="90" oninput="updateHUDVideo()"></div><div><label>Heart Rate (BPM)</label><input id="inHR" type="number" value="150" oninput="updateHUDVideo()"></div></div>
@@ -144,8 +134,12 @@
 <!-- ===== [4] SELESAI ===== -->
 <div class="navBottom"><button class="on" onclick="showPage('pageBeranda',this)">🏠 Beranda</button><button onclick="showPage('pageRiwayat',this)">📊 Riwayat</button><button onclick="showPage('pageFoto',this)">📷 Foto</button><button onclick="showPage('pageVideo',this)">🎥 Video</button></div>
 
+<!-- INPUT SEMBUNYI BIAR app.js TIDAK ERROR - JANGAN DIHAPUS -->
+<input type="hidden" id="inBerat" value="65">
+<input type="hidden" id="inNama" value="Atlet 364">
+<input type="hidden" id="fotoMode" value="LARI">
 <!-- Sambung ke file pisah - JANGAN DIUBAH -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?=v45"></script>
+<script src="app.js?=v46"></script>
 </body>
 </html>
