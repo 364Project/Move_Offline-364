@@ -58,11 +58,24 @@
 <!-- ===== [3] STUDIO FOTO - SELESAI ===== -->
 
 <!-- ===== [4] STUDIO VIDEO ===== -->
-<!-- [4] STUDIO VIDEO - Unggah Video, TANDAI VIDEO ada di sini -->
+<!-- ===== [4] STUDIO VIDEO - ADA TEMPLATE SEKARANG ===== -->
 <div class="page" id="pageVideo">
-<div class="card"><div class="judul"><img src="assets/pin-km.png"> [4] Studio Video</div>
-<p class="kecil">Upload video lari, sinkronin sama GPS, tandai momen-nya.</p>
-<video id="videoPlayer" controls playsinline></video>
+<div class="card"><div class="judul"><img src="assets/pin-km.png"> [4] Studio Video + Template</div>
+<p class="kecil">Pilih template, video-nya langsung ada tulisan KM / Pace / Logo-nya di atas video.</p>
+<div style="margin-bottom:10px">
+<span class="chip on" onclick="setTemplateVideo('simple',this)">Template 1: Simple</span>
+<span class="chip" onclick="setTemplateVideo('race',this)">Template 2: Race</span>
+<span class="chip" onclick="setTemplateVideo('full',this)">Template 3: Full</span>
+</div>
+<div style="position:relative;background:#000;border-radius:14px;overflow:hidden">
+<video id="videoPlayer" controls playsinline style="width:100%;display:block"></video>
+<!-- TEMPLATE VIDEO - Nempel di atas video -->
+<div id="videoOverlay" style="position:absolute;left:0;right:0;bottom:0;background:rgba(12,54,38,0.85);color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center">
+<div><div id="ovNama" style="color:#FFD700;font-weight:800;font-size:13px">Atlet 364</div><div id="ovJarak" style="font-weight:900;font-size:22px">0.05 KM</div><div id="ovInfo" style="font-size:11px;opacity:0.9">LARI • 00:01:09 • Pace -</div></div>
+<img src="assets/logo.png" style="width:52px;height:52px;border-radius:10px">
+</div>
+<div id="videoBadge" style="position:absolute;top:10px;left:10px;background:#FFD700;color:#0C3626;font-weight:900;font-size:12px;padding:5px 10px;border-radius:20px">● LIVE • MOVE 364</div>
+</div>
 <div class="row" style="margin-top:10px"><button class="btn2" onclick="document.getElementById('fileVideo').click()">🎥 Unggah Video</button><button class="btnGold" onclick="tandaiVideo()">● TANDAI VIDEO</button></div>
 <input type="file" id="fileVideo" accept="video/*" style="display:none" onchange="previewVideo(event)">
 <div class="row" style="margin-top:10px"><div><label>Offset Sinkron (detik)</label><input id="videoOffset" type="number" value="0"></div><div><label>Tanda Terakhir</label><input id="videoTanda" value="Belum ada tanda" readonly></div></div>
@@ -70,8 +83,7 @@
 <div class="row" style="margin-top:10px"><button class="btn" onclick="downloadTandaVideo()">⬇ Download Tanda Video</button><button class="btn2" onclick="hapusTandaVideo()">Hapus Tanda</button></div>
 </div>
 </div>
-<!-- ===== [4] STUDIO VIDEO - SELESAI ===== -->
-
+<!-- ===== [4] SELESAI ===== -->
 <div class="navBottom"><button class="on" onclick="showPage('pageBeranda',this)">🏠 Beranda</button><button onclick="showPage('pageRiwayat',this)">📊 Riwayat</button><button onclick="showPage('pageFoto',this)">📷 Foto</button><button onclick="showPage('pageVideo',this)">🎥 Video</button></div>
 
 <!-- Sambung ke file pisah - JANGAN DIUBAH -->
