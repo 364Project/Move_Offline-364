@@ -35,13 +35,19 @@
 <div id="lastDataBox" class="kecil" style="display:none;background:#E8F5E9;padding:10px;border-radius:10px;margin-top:8px"></div>
 </div>
 
-<!-- 6 - DOWNLOAD PETA + RADIUS - NAIK KE ATAS -->
-<div class="card"><div class="judul">🗺️ Download Peta Offline</div>
-<p class="kecil">Pilih radius dulu, lingkaran-nya langsung keliatan di peta. Download cuma area di dalam lingkaran itu aja.</p>
-<div style="margin-top:8px"><span class="chip" onclick="setRadius(500,this)">500m</span><span class="chip" onclick="setRadius(1000,this)">1 KM</span><span class="chip on" onclick="setRadius(2000,this)">2 KM</span><span class="chip" onclick="setRadius(5000,this)">5 KM</span></div>
-<p class="kecil" id="statusRadius">Radius: 2 KM • Lingkaran hijau di peta = area yang akan di-download.</p>
-<div class="row" style="margin-top:8px"><button class="btnGold" style="flex:1" onclick="downloadPeta()">⬇ Download Peta Offline</button><button class="btn2" onclick="hapusPeta()">🗑 Hapus Peta</button></div>
-<p class="kecil" id="statusPeta">Peta Offline: Belum didownload.</p>
+<!-- 6 - DOWNLOAD PETA OFFLINE - MODE KEMARIN - PICK + SLIDER 10KM -->
+<div class="card"><div class="judul">🗺️ Download Peta Offline - Pick Area</div>
+<p class="kecil">Cari tempat / Tap peta untuk pilih tempat start. Geser slider sampai 10 KM. Simpan, besok bisa start di situ tanpa internet!</p>
+<label>Lokasi - Cari Tempat</label>
+<div class="row"><input id="inCariLokasi" placeholder="Ketik Alun-alun Tasik..." style="flex:1"><button class="btn2" onclick="cariLokasi()">🔍</button></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="btnPickArea" style="flex:1" onclick="togglePickArea()">◎ Pilih Area</button></div>
+<p class="kecil" id="statusPick">📍 <span id="txtPickKoordinat">Belum dipilih</span></p>
+<label>Radius: <b id="txtRadius">2 KM</b></label>
+<input type="range" id="sliderRadius" min="1" max="10" step="1" value="2" oninput="gantiRadiusSlider()" style="width:100%">
+<div class="row" style="margin-top:8px"><button class="btn2" style="flex:1" onclick="keLokasiSaya()">📍 Lokasi Saya</button><button class="btn2" style="flex:1" onclick="hapusAreaPeta()">🗑 Hapus</button></div>
+<div class="row" style="margin-top:8px"><button class="btnGold" style="flex:1" onclick="simpanPetaOffline()">💾 Simpan Peta</button></div>
+<p class="kecil" id="statusPeta">Peta Offline: Belum disimpan.</p>
+<p class="kecil" id="statusPetaDetail">Pilih area dulu, baru Simpan Peta.</p>
 </div>
 
 <!-- 5 - PETA LIVE + HUD -->
