@@ -238,7 +238,8 @@ function pusatMap() {
   }
 }
 async function downloadPeta() {
-  let c = map.getCenter();
+    let c = lastPos ? {lat: lastPos.lat, lng: lastPos.lng} : map.getCenter();
+  gambarRadius();
   document.getElementById('statusPeta').innerText = 'Mendownload peta...';
   try {
     let cache = await caches.open('peta-364-v40');
