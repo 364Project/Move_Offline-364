@@ -212,9 +212,15 @@ function berhenti() {
     finishMarker = L.marker([lastPos.lat, lastPos.lng], {icon: finishIcon});
     finishMarker.addTo(map); finishMarker.bindPopup('FINISH');
   }
-  let nama = document.getElementById('inNama').value || 'Atlet 364';
-  document.getElementById('hasilBox').innerHTML = '<b>' + nama + ' - ' + mode.toUpperCase() + '</b><br>Jarak: ' + totalJarak.toFixed(2) + ' KM • Waktu: ' + fmtWaktu(Date.now() - (startTime || Date.now()));
-  pakaiHasilTerakhir();
+    // AUTO SIMPAN - BARU! STOP langsung masuk Riwayat
+  let usernameAuto = document.getElementById('inUsername').value.trim() || currentUser || 'user364';
+  let listAuto = JSON.parse(localStorage.getItem('gerak364') || '[]');
+  listAuto.unshift({tgl: new Date().toLocaleString('id-ID'), mode: mode, jarak: totalJarak.toFixed(2), username: usernameAuto, nama: usernameAuto});
+  localStorage.setItem('gerak364', JSON.stringify(listAuto));
+  currentUser = usernameAuto;
+  localStorage.setItem('move364_user', usernameAuto);
+  tampilRiwayat();
+  alert('✅ STOP! Otomatis Tersimpan! ' + totalJarak.toFixed(2) + ' KM • ' + mode.toUpperCase() + ' • ' + usernameAuto);
 }
 function tandaiKM() {
   if (!lastPos) { alert('Belum ada posisi GPS'); return; }
