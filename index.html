@@ -39,23 +39,28 @@
 <div class="page" id="pageRiwayat"><div class="card"><div class="judul"><img src="assets/medali.png"> Riwayat Aktivitas</div><div id="listRiwayat" class="kecil">Belum ada riwayat.</div><div class="row" style="margin-top:10px"><button class="btn2" onclick="hapusRiwayat()">Hapus Semua</button><button class="btn2" onclick="document.getElementById('fileGPX').click()">📂 Import GPX</button></div><input type="file" id="fileGPX" accept=".gpx" style="display:none" onchange="importGPX(event)"></div><div class="card"><div class="judul"><img src="assets/confetti.png"> Pencapaian</div><div class="kecil">5 KM = Piala 🏆 • 10 KM = Medali 🥇</div><div style="text-align:center;margin-top:10px"><img src="assets/piala.png" style="width:70px"><img src="assets/medali.png" style="width:70px"><img src="assets/bendera.png" style="width:70px"></div></div></div>
 <!-- ===== [2] RIWAYAT - SELESAI ===== -->
 
-<!-- ===== [3] STUDIO FOTO ===== -->
-<!-- [3] STUDIO FOTO - Logo, Data, Putar Derajat ada di sini -->
-<!-- Data foto TIDAK dipatenin, bisa diubah di kolom input -->
+<!-- ===== [3] STUDIO FOTO - SEMUA BISA DI-INPUT ===== -->
 <div class="page" id="pageFoto">
-<div class="card"><div class="judul"><img src="assets/stopwatch.png"> [3] Studio Foto</div>
-<p class="kecil">Data di bawah ini TIDAK dipatenin, bisa diubah kapan aja.</p>
-<div class="row"><div><label>Teks Atas (Nama)</label><input id="fotoNama" value="Atlet 364" oninput="buatFoto()"></div><div><label>Teks Tengah (Jarak)</label><input id="fotoJarak" value="0.07 KM" oninput="buatFoto()"></div></div>
-<div class="row" style="margin-top:8px"><div><label>Teks Bawah (Waktu / Pace)</label><input id="fotoWaktu" value="00:02:43 • Pace 54.64" oninput="buatFoto()"></div><div><label>Mode</label><input id="fotoMode" value="LARI" oninput="buatFoto()"></div></div>
-<div style="margin-top:10px"><span class="chip on" onclick="toggleOverlay('logo',this)">✅ Logo 364</span><span class="chip on" onclick="toggleOverlay('piala',this)">✅ Piala + Medali</span><span class="chip on" onclick="toggleOverlay('teks',this)">✅ Teks Hasil</span><span class="chip" onclick="toggleOverlay('confetti',this)">🎉 Confetti</span></div>
-<div style="margin-top:10px"><label>Putar Foto (Derajat)</label><div class="row"><button class="btn2" onclick="putarFoto(-90)">↩ -90°</button><button class="btn2" onclick="putarFoto(0)">0° Reset</button><button class="btn2" onclick="putarFoto(90)">↪ +90°</button></div></div>
+<div class="card"><div class="judul"><img src="assets/stopwatch.png"> [3] Studio Foto - Semua Bisa Di-Input</div>
+<p class="kecil">Semua angka di bawah ini BISA diubah, tidak dipatenin. Ubah di sini, preview langsung berubah.</p>
+<div style="margin-bottom:10px">
+<span class="chip on" onclick="setTemplateFoto('minimal',this)">Template 1: Minimal Hitam</span>
+<span class="chip" onclick="setTemplateFoto('foto',this)">Template 2: Nempel di Foto</span>
+</div>
+<div class="row"><div><label>Judul Atas (ex: RUN • MORNING RUN)</label><input id="fotoJudul" value="RUN • MORNING RUN" oninput="buatFoto()"></div><div><label>Tanggal (ex: 12 APR 2025)</label><input id="fotoTanggal" value="12 APR 2025" oninput="buatFoto()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Nama / Atlet</label><input id="fotoNama" value="Atlet 364" oninput="buatFoto()"></div><div><label>Nama Rute (ex: RIVERSIDE LOOP)</label><input id="fotoRute" value="RIVERSIDE LOOP" oninput="buatFoto()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Jarak (ex: 10.24)</label><input id="fotoJarak" value="10.24" oninput="buatFoto()"></div><div><label>Satuan Jarak</label><input id="fotoSatuan" value="km" oninput="buatFoto()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Time (ex: 48:37)</label><input id="fotoTime" value="48:37" oninput="buatFoto()"></div><div><label>Pace (ex: 4'44)</label><input id="fotoPace" value="4'44" oninput="buatFoto()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Jam (ex: 06:12 AM)</label><input id="fotoJam" value="06:12 AM" oninput="buatFoto()"></div><div><label>Suhu (ex: 12.4°C)</label><input id="fotoSuhu" value="12.4°C" oninput="buatFoto()"></div></div>
+<div style="margin-top:10px"><span class="chip on" onclick="toggleOverlay('logo',this)">✅ Logo 364</span><span class="chip on" onclick="toggleOverlay('piala',this)">✅ Piala + Medali</span><span class="chip on" onclick="toggleOverlay('rute',this)">✅ Rute / Map</span><span class="chip" onclick="toggleOverlay('confetti',this)">🎉 Confetti</span></div>
+<div style="margin-top:10px"><label>Putar Foto</label><div class="row"><button class="btn2" onclick="putarFoto(-90)">↩ -90°</button><button class="btn2" onclick="putarFoto(0)">0° Reset</button><button class="btn2" onclick="putarFoto(90)">↪ +90°</button></div></div>
 <div class="previewBox" style="margin-top:10px"><canvas id="fotoCanvas" width="1080" height="1350"></canvas><p class="kecil" id="fotoStatus">Pilih foto dulu.</p></div>
 <div class="row" style="margin-top:10px"><button class="btn2" onclick="document.getElementById('fileFoto').click()">📷 Pilih Foto</button><button class="btn" onclick="buatFoto()">✨ Buat Foto</button></div>
-<div class="row" style="margin-top:8px"><button class="btnGold" onclick="downloadFoto()">⬇ Download Foto Jadi</button><button class="btn2" onclick="pakaiHasilTerakhir()">🔄 Pakai Hasil Terakhir</button></div>
+<div class="row" style="margin-top:8px"><button class="btnGold" onclick="downloadFoto()">⬇ Download Foto Jadi</button><button class="btn2" onclick="pakaiHasilTerakhir()">🔄 Pakai Hasil Terakhir (GPS)</button></div>
 <input type="file" id="fileFoto" accept="image/*" style="display:none" onchange="previewFoto(event)">
 </div>
 </div>
-<!-- ===== [3] STUDIO FOTO - SELESAI ===== -->
+<!-- ===== [3] SELESAI ===== -->
 
 <!-- ===== [4] STUDIO VIDEO ===== -->
 <!-- ===== [4] STUDIO VIDEO - ADA TEMPLATE SEKARANG ===== -->
