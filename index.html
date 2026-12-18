@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE 364 - v50 FRESH</title>
+<title>MOVE 364 - v51 ASSET + REKAM</title>
 <meta name="theme-color" content="#0C3626">
-<link rel="stylesheet" href="style.css?=v50">
+<link rel="stylesheet" href="style.css?=v51">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
-<div class="head"><div class="topRow"><div class="logoBox">🏃</div><div><h1>MOVE OFFLINE 364</h1><p>Gerak Tanpa Internet • v50 FRESH</p></div><span class="badge">v50 FRESH</span></div></div>
+<div class="head"><div class="topRow"><img src="assets/logo.png" style="width:44px;height:44px;border-radius:10px;background:#fff;object-fit:cover"><div><h1>MOVE OFFLINE 364</h1><p>Gerak Tanpa Internet • v51 ASSET</p></div><span class="badge">v51 ASSET</span></div></div>
 
 <div class="page active" id="pageBeranda">
 <div class="card"><div class="judul">👤 Username</div>
@@ -35,10 +35,10 @@
 <p class="kecil" id="statusGPS">GPS: Mencari lokasi...</p>
 </div>
 <div class="card"><div class="judul">🏃 Mode + Mulai</div>
-<div class="row"><button class="modeBtn on" onclick="setMode('lari',this)">Lari</button><button class="modeBtn" onclick="setMode('jalan',this)">Jalan</button><button class="modeBtn" onclick="setMode('sepeda',this)">Sepeda</button></div>
+<div class="row"><button class="modeBtn on" onclick="setMode('lari',this)"><img src="assets/lari.png" style="width:20px;height:20px;vertical-align:middle"> Lari</button><button class="modeBtn" onclick="setMode('jalan',this)"><img src="assets/jalan.png" style="width:20px;height:20px;vertical-align:middle"> Jalan</button><button class="modeBtn" onclick="setMode('sepeda',this)"><img src="assets/sepeda.png" style="width:20px;height:20px;vertical-align:middle"> Sepeda</button></div>
 <div class="row" style="margin-top:10px"><button class="btn" id="btnMulaiStop" style="flex:1;font-size:20px;padding:16px" onclick="mulaiStop()">▶ MULAI</button></div>
 <div class="row" style="margin-top:8px"><button class="btnGold" onclick="rekamVideo()">● REKAM VIDEO</button></div>
-<p class="kecil" id="statusLiveData">Rekam Video: Belum jalan. Pencet REKAM VIDEO, langsung loncat ke Studio, kamera nyala di web, GPS tidak loncat.</p>
+<p class="kecil" id="statusLiveData">Rekam Video: Pencet, langsung ke Studio, kamera fullscreen.</p>
 <p class="kecil" id="statusTandai">Tanda Video: Belum ada.</p>
 <p class="kecil">STOP = Auto masuk Riwayat.</p>
 </div>
@@ -55,6 +55,6 @@
 
 <div class="navBottom"><button class="on" onclick="showPage('pageBeranda',this)">🏠 Beranda</button><button onclick="showPage('pageRiwayat',this)">📊 Riwayat</button><button onclick="location.href='studio.html'">📷 Studio</button></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?=v50"></script>
+<script src="app.js?=v51"></script>
 </body>
 </html>
