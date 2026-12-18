@@ -1,16 +1,16 @@
-// MOVE 364 - studio.js v50 FRESH - TEMPLATE FOTO + VIDEO AJA, JANGAN CAMPUR BERANDA!
-// MAU NAMBAH TEMPLATE BARU? TAMBAH DI templateFotoList / templateVideoList DI BAWAH INI AJA!
+// MOVE 364 - studio.js v51 ASSET + REKAM FULLSCREEN - TEMPLATE FOTO + VIDEO AJA!
 let templateFotoList = [
   {id:'minimal', nama:'Template 1: Minimal Hitam'},
   {id:'foto', nama:'Template 2: Nempel di Foto'},
-  // TEMPLATE 3, 4, dst TAMBAH DI SINI, ex: {id:'neon', nama:'Template 3: Neon'},
 ];
 let templateVideoList = [
   {id:'hud', nama:'Template: HUD Telemetry'},
   {id:'simple', nama:'Template: Simple Bawah'},
-  // TEMPLATE VIDEO BARU TAMBAH DI SINI!
 ];
-let templateFoto='minimal', templateVideo='hud', fotoImg=null, streamKamera=null, mediaRecorder=null, chunkVideo=[];
+let templateFoto='minimal', templateVideo='hud', fotoImg=null, streamKamera=null, mediaRecorder=null, chunkVideo=[], timerRekamInt=null, detikRekam=0;
+let logoImg=new Image(); logoImg.src='assets/logo.png';
+let pialaImg=new Image(); pialaImg.src='assets/piala.png';
+let medaliImg=new Image(); medaliImg.src='assets/medali.png';
 
 function renderTemplateButtons(){
   document.getElementById('listTemplateFoto').innerHTML = templateFotoList.map(t=>`<span class="chip ${t.id===templateFoto?'on':''}" onclick="setTemplateFoto('${t.id}',this)">${t.nama}</span>`).join('');
@@ -19,7 +19,6 @@ function renderTemplateButtons(){
 function setTemplateFoto(id,el){ templateFoto=id; renderTemplateButtons(); buatFoto(); }
 function setTemplateVideo(id,el){ templateVideo=id; renderTemplateButtons(); updateHUDVideo(); }
 
-// FOTO
 function previewFoto(e){ let f=e.target.files[0]; if(!f)return; let r=new FileReader(); r.onload=()=>{ fotoImg=new Image(); fotoImg.onload=()=>buatFoto(); fotoImg.src=r.result; }; r.readAsDataURL(f); }
 function buatFoto(){
   let c=document.getElementById('fotoCanvas'); if(!c)return; let x=c.getContext('2d');
@@ -32,36 +31,54 @@ function buatFoto(){
   x.fillStyle='#fff'; x.font='900 110px Arial'; x.fillText(jarak,60,300); x.font='900 40px Arial'; x.fillText('km',60+320,300);
   x.font='700 30px Arial'; x.fillStyle='#ccc'; x.fillText('TIME '+time+' | PACE '+pace,60,380);
   x.fillText('RUTE '+rute,60,430); x.fillText('ATLET '+nama,60,480);
-  x.fillStyle='#FFD700'; x.font='900 28px Arial'; x.fillText('MOVE 364 • '+templateFoto.toUpperCase(),60,1290);
-  document.getElementById('fotoStatus').textContent='Preview: '+templateFoto;
+  // LOGO + PIALA + MEDALI PAKAI ASSET KITA!
+  try{ x.drawImage(logoImg,60,1220,70,70); }catch(e){}
+  try{ x.drawImage(pialaImg,900,1220,70,70); x.drawImage(medaliImg,980,1220,70,70); }catch(e){}
+  x.fillStyle='#FFD700'; x.font='900 28px Arial'; x.fillText('MOVE 364 • '+templateFoto.toUpperCase(),150,1265);
+  document.getElementById('fotoStatus').textContent='Preview: '+templateFoto+' • Logo Asset!';
 }
 function downloadFoto(){ let a=document.createElement('a'); a.download='MOVE364-'+Date.now()+'.png'; a.href=document.getElementById('fotoCanvas').toDataURL('image/png'); a.click(); }
 function pakaiHasilTerakhir(){ let d=JSON.parse(localStorage.getItem('last364')||'null'); if(!d){alert('Belum ada hasil GPS. Lari dulu di Beranda!');return;} document.getElementById('fotoJarak').value=Number(d.jarak).toFixed(2); document.getElementById('fotoTime').value=d.waktu; document.getElementById('fotoNama').value=d.nama; buatFoto(); }
 
-// VIDEO - REKAM DI DALAM WEB, TIDAK PINDAH APLIKASI!
+// VIDEO - REKAM FULLSCREEN BENERAN!
 async function rekamVideoLive(){
   try{
-    streamKamera = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1280}, height:{ideal:720}}, audio:false});
-    let v=document.getElementById('videoPlayer'); v.srcObject=streamKamera; v.muted=true; v.play();
-    document.getElementById('statusRekam').textContent='● REKAM: Kamera Live jalan! Resolusi ringan biar tidak ngelag.';
-    // Simpan tanda sinkron
-    localStorage.setItem('tandaVideo364', JSON.stringify([{waktu:0, tgl:new Date().toISOString()}]));
-  }catch(e){ alert('Kamera tidak bisa dibuka: '+e.message+' - Coba izinkan kamera di Chrome.'); }
+    streamKamera = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment', width:{ideal:1280}, height:{ideal:720}}, audio:true});
+    let v=document.getElementById('videoFull'); v.srcObject=streamKamera; v.play();
+    document.getElementById('layarRekam').style.display='block';
+    // Update HUD Fullscreen dari input
+    updateHUDVideo();
+    // Mulai ngerekam beneran!
+    chunkVideo=[]; mediaRecorder=new MediaRecorder(streamKamera, {mimeType:'video/webm'});
+    mediaRecorder.ondataavailable=e=>{ if(e.data.size>0) chunkVideo.push(e.data); };
+    mediaRecorder.onstop=()=>{
+      let blob=new Blob(chunkVideo,{type:'video/webm'});
+      let url=URL.createObjectURL(blob);
+      let v2=document.getElementById('videoPlayer'); v2.srcObject=null; v2.src=url; v2.controls=true;
+      let a=document.createElement('a'); a.href=url; a.download='MOVE364-'+Date.now()+'.webm'; a.textContent='Download Video Rekaman';
+      document.getElementById('statusRekam').innerHTML='✅ Video tersimpan! <a href="'+url+'" download="MOVE364-'+Date.now()+'.webm">⬇ Download Video</a>';
+    };
+    mediaRecorder.start();
+    detikRekam=0; clearInterval(timerRekamInt);
+    timerRekamInt=setInterval(()=>{ detikRekam++; let m=String(Math.floor(detikRekam/60)).padStart(2,'0'), s=String(detikRekam%60).padStart(2,'0'); document.getElementById('timerRekam').textContent=m+':'+s; },1000);
+    document.getElementById('statusRekam').textContent='● REC: Ngerekam fullscreen jalan! Pencet STOP REKAM kalau selesai.';
+  }catch(e){ alert('Kamera tidak bisa dibuka: '+e.message+' - Izinkan kamera di Chrome.'); }
 }
 function stopRekamVideo(){
+  clearInterval(timerRekamInt);
+  if(mediaRecorder && mediaRecorder.state!=='inactive') mediaRecorder.stop();
   if(streamKamera){ streamKamera.getTracks().forEach(t=>t.stop()); streamKamera=null; }
-  document.getElementById('statusRekam').textContent='■ STOP REKAM: Kamera berhenti.';
+  document.getElementById('layarRekam').style.display='none';
+  document.getElementById('statusRekam').textContent='■ STOP REKAM: Video disimpan, scroll ke bawah untuk download.';
 }
 function updateHUDVideo(){
-  document.getElementById('hudDist').textContent=(document.getElementById('inDist').value||0)+' KM';
-  document.getElementById('hudSpeed').textContent=document.getElementById('inSpeed').value||0;
-  document.getElementById('hudHR').textContent=(document.getElementById('inHR').value||0)+' BPM';
+  let d=document.getElementById('inDist').value||0, s=document.getElementById('inSpeed').value||0, hr=document.getElementById('inHR').value||0, rute=document.getElementById('inRuteVideo').value||'';
+  document.getElementById('hudDist').textContent=d+' KM'; document.getElementById('hudSpeed').textContent=s; document.getElementById('hudHR').textContent=hr+' BPM';
+  let f1=document.getElementById('hudDistFull'); if(f1){ f1.textContent=d+' KM'; document.getElementById('hudSpeedFull').textContent=s; document.getElementById('hudHRFull').textContent=hr+' BPM'; document.getElementById('hudRuteFull').textContent=rute; }
 }
 function previewVideo(e){ let f=e.target.files[0]; if(!f)return; let v=document.getElementById('videoPlayer'); v.srcObject=null; v.src=URL.createObjectURL(f); v.play(); }
 function tandaiVideo(){ let v=document.getElementById('videoPlayer'); let t=v?v.currentTime||0:0; document.getElementById('statusRekam').textContent='📌 Tanda Video: '+t.toFixed(2)+' detik'; }
-
 window.onload=()=>{
   renderTemplateButtons(); buatFoto(); updateHUDVideo();
-  // Kalau dari Beranda pencet REKAM VIDEO, langsung nyalain kamera!
   if(localStorage.getItem('bukaKamera364')==='1'){ localStorage.removeItem('bukaKamera364'); setTimeout(rekamVideoLive,500); }
 };
