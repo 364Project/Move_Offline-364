@@ -1,4 +1,4 @@
-// MOVE 364 - video.js v4 FINAL ACC - Baris 1 Template, Baris 2 Rasio Dropdown, Baris 3 Play+Download+Live, Template 3 Overlay A+B+C + Speedometer Busur Cycling!
+// MOVE 364 - video.js v5 - Speedometer BUSUR + JARUM, Preview TIDAK GEPENG, Data TIDAK DOUBLE!
 let DATA = {jarak:10.87, waktu:'51:22', pace:"4'44", elev:192, mode:'lari', kecepatan:12.7};
 let idxV = 0;
 let listV = [{id:'timelapse', nama:'1. Timelapse - Dari Atas'}, {id:'flyover', nama:'2. Flyover 3D - Ngikutin Dari Belakang'}, {id:'live', nama:'3. Live - Overlay Atur Sendiri'}];
@@ -7,7 +7,7 @@ let emoticonMode = {lari:'🏃', jalan:'🚶', sepeda:'🚴', hiking:'🥾'};
 let playing = false, t = 0, raf = null, videoEl = null, recorder = null, chunks = [];
 let modeLiveTipe = 'kamera';
 let ovAktif = 'map';
-let ovPos = {map:{x:78,y:18,w:32}, speed:{x:18,y:78,w:42}, data:{x:62,y:78,w:36}, logo:{x:50,y:92,w:16}};
+let ovPos = {map:{x:68,y:4,w:28}, speed:{x:6,y:74,w:46}, data:{x:56,y:78,w:40}, logo:{x:42,y:93,w:16}};
 let RUTE = [{x:0.12,y:0.82},{x:0.20,y:0.68},{x:0.28,y:0.72},{x:0.35,y:0.55},{x:0.42,y:0.60},{x:0.50,y:0.42},{x:0.58,y:0.48},{x:0.65,y:0.30},{x:0.73,y:0.35},{x:0.82,y:0.18},{x:0.90,y:0.25}];
 try{
   let tRaw = JSON.parse(localStorage.getItem('track364')||'null');
@@ -25,24 +25,30 @@ function loadDataV(){
   document.getElementById('statusVideo').textContent='Mode otomatis: '+DATA.mode+' '+emoticonMode[DATA.mode]+' • Jarak '+DATA.jarak+' km • Durasi ikut data Beranda!';
 }
 function isOv(id){ let e=document.getElementById(id); return e ? e.checked : true; }
-function setRasio(r){ rasio=r; document.getElementById('previewVideo').style.aspectRatio=r; document.getElementById('selectRasio').value=r; }
+function setRasio(r){
+  rasio=r;
+  document.getElementById('previewVideo').style.aspectRatio=r;
+  document.getElementById('selectRasio').value=r;
+  // FIX GEPENG: Canvas harus ikut rasio preview, jangan dipaksa 1080x1350 terus!
+  drawFrame();
+}
 function nextTemplateVideo(){ idxV=(idxV+1)%listV.length; updateVideoInfo(); }
 function prevTemplateVideo(){ idxV=(idxV-1+listV.length)%listV.length; updateVideoInfo(); }
 function updateVideoInfo(){
   document.getElementById('txtTemplateVideo').textContent=(idxV+1)+' / '+listV.length;
   document.getElementById('txtNamaVideo').textContent=listV[idxV].nama;
   document.getElementById('labelVideo').textContent=listV[idxV].nama.toUpperCase();
-  // Panel overlay HANYA muncul di Template 3 Live!
   document.getElementById('panelOverlayLive').style.display = (listV[idxV].id==='live') ? 'block' : 'none';
   updateOverlay();
+  drawFrame();
 }
 function updateOverlay(){
   let show = listV[idxV].id==='live';
+  // Map: flex karena bulat, Speed/Data/Logo: block
   document.getElementById('ovMap').style.display = (show && isOv('tglOvMap')) ? 'flex' : 'none';
   document.getElementById('ovSpeed').style.display = (show && isOv('tglOvSpeed')) ? 'block' : 'none';
   document.getElementById('ovData').style.display = (show && isOv('tglOvData')) ? 'block' : 'none';
   document.getElementById('ovLogo').style.display = (show && isOv('tglOvLogo')) ? 'block' : 'none';
-  // Update posisi + ukuran dari ovPos!
   let m={map:'ovMap', speed:'ovSpeed', data:'ovData', logo:'ovLogo'};
   Object.keys(m).forEach(function(k){ let el=document.getElementById(m[k]); el.style.left=ovPos[k].x+'%'; el.style.top=ovPos[k].y+'%'; el.style.width=ovPos[k].w+'%'; el.style.outline = (k===ovAktif && show) ? '2px dashed #00E676' : 'none'; });
   if(show) document.getElementById('txtOvAktif').textContent=ovAktif.toUpperCase();
@@ -59,34 +65,65 @@ function gambarPetaDark(ctx, w, h, camX, camY, zoom){
   ctx.restore();
 }
 function drawFrame(){
-  let cv=document.getElementById('canvasVideo'); let ctx=cv.getContext('2d');
-  let w=cv.width=1080, h=cv.height=1350;
-  if(rasio==='9/16') h=1920; if(rasio==='1/1') h=1080; if(rasio==='16/9') h=608;
+  let cv=document.getElementById('canvasVideo'); if(!cv) return; let ctx=cv.getContext('2d');
+  // FIX GEPENG: w/h canvas harus SAMA dengan rasio yang dipilih, jangan 1080x1350 terus!
+  let w=1080, h=1350;
+  if(rasio==='9/16') h=1920;
+  if(rasio==='1/1') h=1080;
+  if(rasio==='16/9') h=608;
+  if(rasio==='4/5') h=1350;
+  if(cv.width!==w || cv.height!==h){ cv.width=w; cv.height=h; }
+  cv.style.aspectRatio=rasio;
   let prog = listV[idxV].id==='live' ? 1 : (t % 400)/400;
   let n = Math.max(2, Math.floor(RUTE.length * prog));
   let titik = RUTE[Math.min(n-1, RUTE.length-1)];
   let jarakNow = (DATA.jarak * prog).toFixed(2);
   if(listV[idxV].id==='live'){
+    // LIVE: Canvas CUMA gambar background video / peta, TIDAK gambar data lagi! Data-nya di HTML Overlay, biar TIDAK DOUBLE!
     if(videoEl){
-      if(modeLiveTipe==='kamera'){ try{ ctx.drawImage(videoEl,0,0,w,h); }catch(e){} }
-      else { gambarPetaDark(ctx, w, h, 0, 0, 1); try{ ctx.drawImage(videoEl, w*0.55, 60, w*0.38, h*0.22); }catch(e){} ctx.strokeStyle='#00E676'; ctx.lineWidth=4; ctx.strokeRect(w*0.55, 60, w*0.38, h*0.22); }
+      if(modeLiveTipe==='kamera'){
+        // Cover, biar tidak gepeng: potong tengah, bukan tarik!
+        let vw=videoEl.videoWidth||w, vh=videoEl.videoHeight||h;
+        let s=Math.max(w/vw, h/vh);
+        let dw=vw*s, dh=vh*s;
+        ctx.drawImage(videoEl, (w-dw)/2, (h-dh)/2, dw, dh);
+      } else {
+        gambarPetaDark(ctx, w, h, 0, 0, 1);
+        try{
+          let vw=videoEl.videoWidth||300, vh=videoEl.videoHeight||300;
+          let bw=w*0.38, bh=h*0.22;
+          let s=Math.max(bw/vw, bh/vh);
+          let dw=vw*s, dh=vh*s;
+          ctx.save(); ctx.beginPath(); ctx.rect(w*0.55, 60, bw, bh); ctx.clip();
+          ctx.drawImage(videoEl, w*0.55+(bw-dw)/2, 60+(bh-dh)/2, dw, dh);
+          ctx.restore();
+        }catch(e){}
+        ctx.strokeStyle='#00E676'; ctx.lineWidth=4; ctx.strokeRect(w*0.55, 60, w*0.38, h*0.22);
+      }
     } else {
       gambarPetaDark(ctx, w, h, 0, 0, 1);
       ctx.fillStyle='rgba(0,0,0,0.3)'; ctx.fillRect(0,0,w,h);
       ctx.font='120px Arial'; ctx.textAlign='center'; ctx.fillText('🎥', w/2, h/2);
       ctx.font='700 36px Arial'; ctx.fillText('LIVE - UPLOAD VIDEO / LIVE KAMERA', w/2, h/2+80);
     }
-    // SPEEDOMETER BUSUR TREN CYCLING - Warna hijau->kuning->merah ikut speed!
-    let speedNow = DATA.mode==='sepeda' ? Math.round(8+22*prog) : Math.round(8+8*prog);
+    // SPEEDOMETER BUSUR + JARUM - Tren cycling! Update HTML Overlay aja!
+    let speedNow = DATA.mode==='sepeda' ? Math.round(8+22*((t%100)/100)) : Math.round(8+8*((t%100)/100));
+    if(!playing) speedNow = DATA.mode==='sepeda' ? 22 : 12;
     let persen = Math.min(100, speedNow/40*100);
     let warnaSpeed = persen<50 ? '#00E676' : persen<80 ? '#FFD700' : '#FF5252';
-    document.getElementById('txtSpeedLive').textContent = DATA.mode==='sepeda' ? speedNow : DATA.pace;
-    document.getElementById('txtSpeedLive').parentElement.previousElementSibling.textContent = DATA.mode==='sepeda' ? 'SPEED' : 'PACE';
-    document.getElementById('barSpeed').style.width = persen+'%';
-    document.getElementById('barSpeed').style.background = warnaSpeed;
-    document.getElementById('txtDistLive').textContent = jarakNow+' km';
-    document.getElementById('txtPaceLive').textContent = DATA.pace+' /km';
+    let jarum = document.getElementById('jarumSpeed');
+    let arc = document.getElementById('arcSpeed');
+    if(jarum){ jarum.style.transform = 'rotate('+(-90 + persen*1.8)+'deg)'; }
+    if(arc){ arc.style.stroke = warnaSpeed; arc.style.strokeDashoffset = 173 - (173*persen/100); }
+    let elSpeed=document.getElementById('txtSpeedLive');
+    if(elSpeed){ elSpeed.textContent = DATA.mode==='sepeda' ? speedNow : DATA.pace; }
+    let elLabel=document.getElementById('labelSpeedLive');
+    if(elLabel){ elLabel.textContent = DATA.mode==='sepeda' ? 'SPEED' : 'PACE'; }
+    let elDist=document.getElementById('txtDistLive'); if(elDist) elDist.textContent = DATA.jarak+' km';
+    let elPace=document.getElementById('txtPaceLive'); if(elPace) elPace.textContent = DATA.pace+' /km';
+    return; // STOP! Jangan gambar data di canvas lagi buat Live!
   } else {
+    // Timelapse / Flyover: Data-nya di canvas, karena HTML Overlay disembunyikan!
     let camX=0, camY=0, zoom=1;
     if(listV[idxV].id==='flyover'){ camX = titik.x - 0.5/1.8; camY = titik.y - 0.55/1.8; zoom=1.8; }
     gambarPetaDark(ctx, w, h, camX, camY, zoom);
@@ -144,7 +181,6 @@ document.getElementById('fileVideo').addEventListener('change', function(e){
   idxV=2; updateVideoInfo(); if(!playing) togglePlay();
   document.getElementById('statusVideo').textContent='Video live kamu jadi background! Overlay bisa diatur!';
 });
-// DRAG + RESIZE OVERLAY LIVE - A+B+C!
 function initOvDrag(){
   let prev=document.getElementById('previewVideo');
   let mode=null, startX=0, startY=0, startOv=null;
@@ -168,7 +204,7 @@ function initOvDrag(){
     });
     el.addEventListener('pointerup', function(){ mode=null; });
     let h=el.querySelector('.ovHandle');
-    h.addEventListener('pointerdown', function(e){ e.stopPropagation(); ovAktif=k; mode='resize'; startX=e.clientX; startOv={w:ovPos[k].w}; try{h.setPointerCapture(e.pointerId);}catch(err){} });
+    h.addEventListener('pointerdown', function(e){ e.stopPropagation(); ovAktif=k; updateOverlay(); mode='resize'; startX=e.clientX; startOv={w:ovPos[k].w}; try{h.setPointerCapture(e.pointerId);}catch(err){} });
     h.addEventListener('pointermove', function(e){ if(mode==='resize' && ovAktif===k){ ovPos[k].w=Math.max(12,Math.min(60, startOv.w+(e.clientX-startX)/3)); updateOverlay(); } });
     h.addEventListener('pointerup', function(){ mode=null; });
   });
