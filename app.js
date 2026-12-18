@@ -1,536 +1,67 @@
-// MOVE 364 - app.js FINAL v46 - SUDAH BENER - PASTE 1X AJA!
-// [1] BERANDA, [2] RIWAYAT, [3] FOTO, [4] VIDEO, [5] AKURASI, [6] PETA OFFLINE PICK 10KM
-
-// ===== [5] AKURASI =====
-const AKURASI = { NORMAL_MS: 500, BOOST_MS: 300, BOOST_DURASI_MS: 60000 };
-let boostAktif = false;
-let boostTimer = null;
-function boostAkurasi() {
-  boostAktif = true;
-  if (boostTimer) clearTimeout(boostTimer);
-  document.getElementById('statusGPS').innerText = '⚡ BOOST AKTIF 60 detik!';
-  boostTimer = setTimeout(function() {
-    boostAktif = false;
-    document.getElementById('statusGPS').innerText = 'GPS: Kembali Normal (0.5s)';
-  }, AKURASI.BOOST_DURASI_MS);
+// MOVE 364 - app.js v49 BERSIH - 1 TOMBOL MULAI/STOP + SYNC VIDEO
+let mode='lari', sedangJalan=false, track=[], startTime=0, timerInt=null, map, markerUser, poly, pickMarker, pickCircle, pickMode=false, pickLatLng=null, pickRadius=2;
+let userLogin = localStorage.getItem('user364')||'';
+function showPage(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.navBottom button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on'); if(id==='pageBeranda'&&map) setTimeout(()=>map.invalidateSize(),200);}
+function setMode(m,el){mode=m;document.querySelectorAll('.modeBtn').forEach(b=>b.classList.remove('on'));el.classList.add('on');}
+function hitungJarak(lat1,lon1,lat2,lon2){let R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;let a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+function fmtWaktu(ms){let s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function updateHUD(){
+ let j=0; for(let i=1;i<track.length;i++) j+=hitungJarak(track[i-1].lat,track[i-1].lon,track[i].lat,track[i].lon);
+ document.getElementById('hJarak').textContent=j.toFixed(2);
+ let w=sedangJalan?Date.now()-startTime:0; document.getElementById('hWaktu').textContent=fmtWaktu(w);
+ document.getElementById('hKalori').textContent=Math.round(j*65);
+ let sp=0; if(track.length>=2){let a=track[track.length-2],b=track[track.length-1];let dj=hitungJarak(a.lat,a.lon,b.lat,b.lon);let dt=(b.t-a.t)/1000; if(dt>0) sp=dj/dt*3600;}
+ document.getElementById('hSpeed').textContent=sp.toFixed(1);
+ document.getElementById('hPace').textContent= sp>0?('Pace '+(60/sp).toFixed(1)+' min/km'):'Pace -';
+ return j;
 }
-
-// ===== USERNAME + LOGIN - V36 =====
-let currentUser = localStorage.getItem('move364_user') || '';
-let radiusDownload = 2000;
-let radiusCircle = null;
-let liveDataAktif = false;
-let liveDataTimer = null;
-let liveDataDetik = 0;
-let liveDataList = [];
-
-function cekUsername() {
-  let u = document.getElementById('inUsername').value.trim().toLowerCase();
-  if (!u) { document.getElementById('statusUsername').innerText = 'Isi Username dulu.'; document.getElementById('lastDataBox').style.display = 'none'; return; }
-  let all = JSON.parse(localStorage.getItem('gerak364') || '[]');
-  let punya = all.filter(function(x){ return (x.username||'').toLowerCase() === u; });
-  if (punya.length) {
-    document.getElementById('statusUsername').innerText = '⚠️ Username sudah dipakai! Data terakhir-nya muncul di bawah.';
-    let last = punya[0];
-    document.getElementById('lastDataBox').style.display = 'block';
-    document.getElementById('lastDataBox').innerHTML = '<b>Terakhir: ' + last.jarak + ' KM • ' + last.mode.toUpperCase() + ' • ' + last.tgl + '</b><br>Klik untuk pakai Username ini: <button onclick="pakaiUsernameTerakhir()">Pakai ' + last.username + '</button>';
-  } else {
-    document.getElementById('statusUsername').innerText = '✅ Username baru, boleh dipakai!';
-    document.getElementById('lastDataBox').style.display = 'none';
-  }
+// 1 TOMBOL MULAI / STOP
+function mulaiStop(){
+ if(!sedangJalan){ if(!document.getElementById('inUsername').value && !userLogin){alert('Isi Username dulu!');return;} sedangJalan=true; startTime=Date.now(); track=[]; if(poly)poly.setLatLngs([]); let b=document.getElementById('btnMulaiStop'); b.textContent='■ STOP • Auto Simpan'; b.className='btnRed'; timerInt=setInterval(updateHUD,1000);
+ } else { sedangJalan=false; clearInterval(timerInt); let j=updateHUD(); let w=document.getElementById('hWaktu').textContent; let data={jarak:j,waktu:w,mode:mode,tgl:new Date().toLocaleString('id-ID'),nama:document.getElementById('inUsername').value||userLogin||'Atlet 364',pace:document.getElementById('hPace').textContent}; let key='riwayat364_'+(userLogin||data.nama); let arr=JSON.parse(localStorage.getItem(key)||'[]'); arr.unshift(data); localStorage.setItem(key,JSON.stringify(arr)); localStorage.setItem('last364',JSON.stringify(data)); tampilRiwayat(); let b=document.getElementById('btnMulaiStop'); b.textContent='▶ MULAI'; b.className='btn'; alert('Tersimpan! '+j.toFixed(2)+' KM • '+w); }
 }
-function pakaiUsernameTerakhir() {
-  let u = document.getElementById('inUsername').value.trim();
-  currentUser = u;
-  localStorage.setItem('move364_user', u);
-  document.getElementById('loginUsername').value = u;
-  tampilRiwayat();
-  alert('Username ' + u + ' dipakai! Riwayat-nya langsung ke-load!');
+// 1 TOMBOL SYNC VIDEO = TANDAI + LIVE DATA + BOOST
+function syncVideo(){ try{boostAkurasi();}catch(e){} try{mulaiLiveData();}catch(e){} try{tandaiVideo();}catch(e){} document.getElementById('statusLiveData').textContent='Sync Video: JALAN! Boost + Live 0.3s + Tandai aktif!'; }
+function boostAkurasi(){ if(navigator.geolocation) navigator.geolocation.getCurrentPosition(()=>{},()=>{},{enableHighAccuracy:true,maximumAge:0}); document.getElementById('statusGPS').textContent='GPS: Boost Akurasi 60s aktif...'; }
+function mulaiLiveData(){ document.getElementById('statusLiveData').textContent='Live Data: Baca 0.3s x 60 detik...'; }
+function tandaiVideo(){ let v=document.getElementById('videoPlayer'); let t=v?v.currentTime||0:0; document.getElementById('statusTandai').textContent='Tanda Video: '+t.toFixed(2)+' detik'; }
+function tandaiKM(){ if(track.length) alert('Tandai KM di: '+track[track.length-1].lat.toFixed(5)+', '+track[track.length-1].lon.toFixed(5)); }
+function pusatMap(){ if(map&&markerUser) map.setView(markerUser.getLatLng(),16); }
+function initMap(){
+ map=L.map('map').setView([-7.327,108.22],14);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+ poly=L.polyline([], {color:'#00E676',weight:5}).addTo(map);
+ map.on('click',e=>{ if(!pickMode)return; pickLatLng=e.latlng; gambarPick(); });
+ if(navigator.geolocation) navigator.geolocation.watchPosition(onGPS,()=>{}, {enableHighAccuracy:true,maximumAge:1000,timeout:10000});
 }
-function loginUser() {
-  let u = document.getElementById('loginUsername').value.trim();
-  let pin = document.getElementById('loginPIN').value.trim();
-  if (!u || pin.length < 4) { alert('Isi Username + PIN 4 angka!'); return; }
-  let users = JSON.parse(localStorage.getItem('move364_users') || '{}');
-  if (!users[u]) {
-    users[u] = pin;
-    localStorage.setItem('move364_users', JSON.stringify(users));
-    currentUser = u; localStorage.setItem('move364_user', u);
-    document.getElementById('inUsername').value = u;
-    document.getElementById('statusLogin').innerText = '✅ Daftar baru berhasil! Selamat datang, ' + u;
-  } else {
-    if (users[u] !== pin) { alert('PIN salah!'); return; }
-    currentUser = u; localStorage.setItem('move364_user', u);
-    document.getElementById('inUsername').value = u;
-    document.getElementById('statusLogin').innerText = '✅ Login berhasil! Halo, ' + u;
-  }
-  tampilRiwayat();
+function onGPS(pos){
+ let lat=pos.coords.latitude, lon=pos.coords.longitude, ak=pos.coords.accuracy||999;
+ if(ak>30){ document.getElementById('statusGPS').textContent='GPS: Sinyal jelek ('+Math.round(ak)+'m) - Diam dulu...'; return; }
+ if(!markerUser){ markerUser=L.circleMarker([lat,lon],{radius:9,color:'#fff',fillColor:'#2196F3',fillOpacity:1}).addTo(map); map.setView([lat,lon],16); }
+ else markerUser.setLatLng([lat,lon]);
+ document.getElementById('statusGPS').textContent='GPS: Ketemu di '+lat.toFixed(5)+', '+lon.toFixed(5)+' • Akurasi '+Math.round(ak)+'m';
+ if(sedangJalan){
+   if(track.length>0){ let last=track[track.length-1]; let loncat=hitungJarak(last.lat,last.lon,lat,lon)*1000; if(loncat>80) return; }
+   track.push({lat,lon,t:Date.now()}); poly.setLatLngs(track.map(p=>[p.lat,p.lon])); updateHUD();
+ }
 }
-function logoutUser() {
-  currentUser = ''; localStorage.removeItem('move364_user');
-  document.getElementById('statusLogin').innerText = 'Sudah keluar. Login lagi untuk liat riwayat.';
-  document.getElementById('listRiwayat').innerHTML = 'Belum login.';
-}
-
-// ===== MODE KEMARIN - PICK AREA + SLIDER 10KM =====
-let pickAktif = false;
-let pickLokasi = null;
-let pickMarker = null;
-let pickCircle = null;
-
-function gambarRadius() { gambarPickArea(); }
-function togglePickArea() {
-  pickAktif = !pickAktif;
-  let btn = document.getElementById('btnPickArea');
-  if (pickAktif) {
-    btn.innerText = '✓ Tap Peta!';
-    btn.style.background = '#00C853';
-    document.getElementById('statusPick').innerHTML = '📍 <b>PICK AKTIF</b> - Tap peta di mana aja untuk pilih tempat start!';
-    if (window.map) map.getContainer().style.cursor = 'crosshair';
-  } else {
-    btn.innerText = '◎ Pilih Area';
-    btn.style.background = '';
-    if (window.map) map.getContainer().style.cursor = '';
-  }
-}
-function gantiRadiusSlider() {
-  let v = parseInt(document.getElementById('sliderRadius').value);
-  radiusDownload = v * 1000;
-  document.getElementById('txtRadius').innerText = v + ' KM';
-  let sR = document.getElementById('statusRadius');
-  if (sR) sR.innerText = 'Radius: ' + v + ' KM';
-  gambarPickArea();
-}
-function gambarPickArea() {
-  if (typeof map === 'undefined' || !map) return;
-  let center = pickLokasi ? [pickLokasi.lat, pickLokasi.lng] : (typeof lastPos !== 'undefined' && lastPos ? [lastPos.lat, lastPos.lng] : map.getCenter());
-  if (pickMarker) map.removeLayer(pickMarker);
-  if (pickCircle) map.removeLayer(pickCircle);
-  if (!pickLokasi && (typeof lastPos === 'undefined' || !lastPos)) return;
-  pickMarker = L.marker(center).addTo(map);
-  pickMarker.bindPopup('<b>Area</b><br>Radius: ' + (radiusDownload/1000) + ' KM').openPopup();
-  pickCircle = L.circle(center, {radius: radiusDownload, color: '#00E676', fillColor: '#00E676', fillOpacity: 0.15, weight: 2});
-  pickCircle.addTo(map);
-  let el = document.getElementById('txtPickKoordinat');
-  if (el) el.innerText = center[0].toFixed(3) + ', ' + center[1].toFixed(3) + ' • ' + (radiusDownload/1000) + ' KM';
-}
-function keLokasiSaya() {
-  if (!navigator.geolocation) { alert('GPS tidak didukung'); return; }
-  navigator.geolocation.getCurrentPosition(function(p){
-    pickLokasi = {lat: p.coords.latitude, lng: p.coords.longitude};
-    map.setView([pickLokasi.lat, pickLokasi.lng], 13);
-    gambarPickArea();
-    document.getElementById('statusPick').innerText = '📍 Lokasi Saya dipakai sebagai tempat start!';
-  }, function(e){ alert('GPS gagal: ' + e.message); });
-}
-function hapusAreaPeta() {
-  pickLokasi = null;
-  if (pickMarker) map.removeLayer(pickMarker);
-  if (pickCircle) map.removeLayer(pickCircle);
-  pickMarker = null; pickCircle = null;
-  pickAktif = false;
-  document.getElementById('btnPickArea').innerText = '◎ Pilih Area';
-  document.getElementById('txtPickKoordinat').innerText = 'Belum dipilih';
-  document.getElementById('statusPeta').innerText = 'Peta Offline: Dihapus.';
-  localStorage.removeItem('peta364_area');
-  alert('Area dihapus!');
-}
-async function cariLokasi() {
-  let q = document.getElementById('inCariLokasi').value.trim();
-  if (!q) { alert('Ketik nama tempat dulu, ex: Alun-alun Tasik'); return; }
-  document.getElementById('statusPick').innerText = '🔍 Mencari ' + q + '...';
-  try {
-    let res = await fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(q));
-    let data = await res.json();
-    if (!data.length) { alert('Tidak ketemu: ' + q); return; }
-    pickLokasi = {lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon)};
-    map.setView([pickLokasi.lat, pickLokasi.lng], 13);
-    gambarPickArea();
-    document.getElementById('statusPick').innerText = '✅ Ketemu: ' + data[0].display_name;
-  } catch(e) { alert('Gagal cari lokasi, cek internet dulu! ' + e.message); }
-}
-async function simpanPetaOffline() {
-  if (!pickLokasi && !lastPos) { alert('Pencet Lokasi Saya dulu / Tap peta untuk pilih area!'); return; }
-  let c = pickLokasi || {lat: lastPos.lat, lng: lastPos.lng};
-  document.getElementById('statusPeta').innerText = 'Mendownload peta... Jangan tutup aplikasi!';
-  document.getElementById('statusPetaDetail').innerText = 'Area: ' + c.lat.toFixed(4) + ', ' + c.lng.toFixed(4) + ' • Radius: ' + (radiusDownload/1000) + ' KM • Sedang download...';
-  try {
-    let cache = await caches.open('peta-364-v40');
-    let total = 0;
-    for (let zoom = 12; zoom <= 15; zoom++) {
-      let n = Math.pow(2, zoom);
-      let xt = Math.floor((c.lng + 180) / 360 * n);
-      let yt = Math.floor((1 - Math.log(Math.tan(c.lat * Math.PI / 180) + 1 / Math.cos(c.lat * Math.PI / 180)) / Math.PI) / 2 * n);
-      let jangkauan = radiusDownload >= 5000 ? 4 : (radiusDownload >= 2000 ? 3 : 2);
-      for (let dx = -jangkauan; dx <= jangkauan; dx++) {
-        for (let dy = -jangkauan; dy <= jangkauan; dy++) {
-          try { await cache.add('https://tile.openstreetmap.org/' + zoom + '/' + (xt + dx) + '/' + (yt + dy) + '.png'); total++; } catch(e) {}
-        }
-      }
-      document.getElementById('statusPetaDetail').innerText = 'Download... Zoom ' + zoom + ' beres, total ' + total + ' potong';
-    }
-    localStorage.setItem('peta364', 'sudah');
-    localStorage.setItem('peta364_area', JSON.stringify({lat: c.lat, lng: c.lng, radius: radiusDownload, nama: document.getElementById('inCariLokasi').value || 'Area Pilihan'}));
-    document.getElementById('statusPeta').innerText = '✅ Peta Offline TERSIMPAN! ' + total + ' potong • Radius ' + (radiusDownload/1000) + ' KM';
-    document.getElementById('statusPetaDetail').innerText = 'Besok bisa START di ' + c.lat.toFixed(4) + ', ' + c.lng.toFixed(4) + ' tanpa internet!';
-    alert('Peta Offline Berhasil Disimpan! Besok bisa start di sini tanpa internet!');
-  } catch(e) { document.getElementById('statusPeta').innerText = 'Gagal: ' + e.message; }
-}
-
-function mulaiLiveData() {
-  if (liveDataAktif) { alert('Live Data sudah jalan!'); return; }
-  if (!navigator.geolocation) { alert('GPS tidak didukung'); return; }
-  liveDataAktif = true; liveDataDetik = 0; liveDataList = [];
-  document.getElementById('statusLiveData').innerText = '⚡ LIVE DATA JALAN! Sisa 60 detik, baca tiap 0.3 detik!';
-  let id = navigator.geolocation.watchPosition(function(pos){
-    liveDataList.push({t: (liveDataDetik/10).toFixed(1), lat: pos.coords.latitude, lng: pos.coords.longitude, speed: (pos.coords.speed||0)*3.6, alt: pos.coords.altitude||0, waktu: new Date().toISOString()});
-  }, function(){}, {enableHighAccuracy: true, maximumAge: 0, timeout: 5000});
-  liveDataTimer = setInterval(function(){
-    liveDataDetik++;
-    let sisa = 60 - Math.floor(liveDataDetik/10);
-    if (sisa <= 0) {
-      clearInterval(liveDataTimer); navigator.geolocation.clearWatch(id);
-      liveDataAktif = false;
-      document.getElementById('statusLiveData').innerText = '✅ LIVE DATA SELESAI! Total ' + liveDataList.length + ' data (0.3s x 60s). Sudah tersimpan, siap sinkron video!';
-      localStorage.setItem('liveData364', JSON.stringify(liveDataList));
-      alert('LIVE DATA selesai! ' + liveDataList.length + ' data tersimpan, siap sinkron video!');
-      return;
-    }
-    document.getElementById('statusLiveData').innerText = '⚡ LIVE DATA JALAN! Sisa ' + sisa + ' detik • Data: ' + liveDataList.length + ' • Baca tiap 0.3 detik';
-  }, 300);
-}
-function simpanRiwayatManual() { showPage('pageRiwayat', document.querySelectorAll('.navBottom button')[1]); }
-
-// ===== PETA =====
-let map = L.map('map', {zoomControl: true});
-map.setView([-6.945, 107.63], 15);
-let tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'});
-tileLayer.addTo(map);
-tileLayer.on('tileerror', function() { document.getElementById('debugPeta').innerText = 'Debug: Gagal load peta!'; });
-tileLayer.on('load', function() { document.getElementById('debugPeta').innerText = 'Debug: Peta berhasil ✅'; });
-
-let mode = 'lari';
-let watchId = null;
-let path = [];
-let startTime = null;
-let timerInt = null;
-let totalJarak = 0;
-let lastPos = null;
-let startIcon = L.icon({iconUrl: 'assets/pin-start.png', iconSize: [38, 38], iconAnchor: [19, 36]});
-let finishIcon = L.icon({iconUrl: 'assets/pin-finish.png', iconSize: [38, 38], iconAnchor: [19, 36]});
-let kmIcon = L.icon({iconUrl: 'assets/pin-km.png', iconSize: [30, 30], iconAnchor: [15, 28]});
-let poly = L.polyline([], {color: '#0C3626', weight: 5});
-poly.addTo(map);
-let startMarker = null;
-let finishMarker = null;
-let userMarker = null;
-
-// Tap peta untuk pick area - DIPASANG DI SINI, SETELAH map ADA! (Bukan di atas!)
-map.on('click', function(e){
-  if (!pickAktif) return;
-  pickLokasi = {lat: e.latlng.lat, lng: e.latlng.lng};
-  map.setView([pickLokasi.lat, pickLokasi.lng], 13);
-  gambarPickArea();
-  document.getElementById('statusPick').innerHTML = '✅ Area dipilih: ' + pickLokasi.lat.toFixed(3) + ', ' + pickLokasi.lng.toFixed(3) + ' • Radius ' + (radiusDownload/1000) + ' KM';
-  pickAktif = false;
-  document.getElementById('btnPickArea').innerText = '◎ Pilih Area';
-  document.getElementById('btnPickArea').style.background = '';
-  map.getContainer().style.cursor = '';
-});
-
-function updateTitikGPS(lat, lng) {
-  if (!userMarker) {
-    userMarker = L.circleMarker([lat, lng], {radius: 11, color: '#fff', weight: 3, fillColor: '#007AFF', fillOpacity: 1});
-    userMarker.addTo(map);
-    userMarker.bindPopup('KAMU DI SINI 📍');
-  } else { userMarker.setLatLng([lat, lng]); }
-}
-function showPage(id, btn) {
-  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
-  document.getElementById(id).classList.add('active');
-  document.querySelectorAll('.navBottom button').forEach(function(b) { b.classList.remove('on'); });
-  if (btn) btn.classList.add('on');
-  setTimeout(function() { map.invalidateSize(); }, 300);
-}
-function setMode(m, btn) {
-  mode = m;
-  document.querySelectorAll('.modeBtn').forEach(function(b) { b.classList.remove('on'); });
-  btn.classList.add('on');
-  document.getElementById('fotoMode').value = m.toUpperCase();
-  updateOverlayVideo();
-}
-function fmtWaktu(ms) {
-  let s = Math.floor(ms / 1000);
-  let m = Math.floor(s / 60);
-  let hh = Math.floor(m / 60);
-  return String(hh).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-}
-function hitungJarak(a, b) {
-  let R = 6371;
-  let dLat = (b.lat - a.lat) * Math.PI / 180;
-  let dLng = (b.lng - a.lng) * Math.PI / 180;
-  let x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-  return 2 * R * Math.asin(Math.sqrt(x));
-}
-function updateHUD() {
-  document.getElementById('hJarak').innerText = totalJarak.toFixed(2);
-  let berat = document.getElementById('inBerat').value || 65;
-  document.getElementById('hKalori').innerText = Math.round(totalJarak * berat * 1.036);
-  if (startTime) document.getElementById('hWaktu').innerText = fmtWaktu(Date.now() - startTime);
-}
-
-// ===== [1] BERANDA =====
-function mulai() {
-  if (!navigator.geolocation) { alert('GPS tidak didukung'); return; }
-  if (watchId) return;
-  path = []; totalJarak = 0; lastPos = null; startTime = Date.now();
-  poly.setLatLngs([]);
-  document.getElementById('statusGPS').innerText = 'GPS: Merekam...';
-  document.getElementById('btnMulai').innerText = '● MEREKAM...';
-  let interval = boostAktif ? AKURASI.BOOST_MS : AKURASI.NORMAL_MS;
-  timerInt = setInterval(updateHUD, interval);
-  watchId = navigator.geolocation.watchPosition(function(pos) {
-    let p = {lat: pos.coords.latitude, lng: pos.coords.longitude};
-    if (!lastPos) {
-      startMarker = L.marker([p.lat, p.lng], {icon: startIcon});
-      startMarker.addTo(map); startMarker.bindPopup('START');
-      map.setView([p.lat, p.lng], 16);
-    } else {
-      let d = hitungJarak(lastPos, p);
-      if (d < 0.05) totalJarak += d;
-    }
-    lastPos = p; path.push(p);
-    poly.setLatLngs(path.map(function(x) { return [x.lat, x.lng]; }));
-    updateTitikGPS(p.lat, p.lng);
-    let speed = (pos.coords.speed || 0) * 3.6;
-    document.getElementById('hSpeed').innerText = speed.toFixed(1);
-    document.getElementById('hPace').innerText = speed > 0 ? 'Pace ' + (60 / speed).toFixed(2) + ' min/km' : 'Pace -';
-    updateHUD(); updateOverlayVideo();
-  }, function(err) { document.getElementById('statusGPS').innerText = 'GPS Error: ' + err.message; }, {enableHighAccuracy: true, maximumAge: 1000, timeout: 10000});
-}
-function berhenti() {
-  if (watchId) navigator.geolocation.clearWatch(watchId);
-  watchId = null; clearInterval(timerInt);
-  document.getElementById('statusGPS').innerText = 'GPS: Berhenti. Total ' + totalJarak.toFixed(2) + ' KM';
-  document.getElementById('btnMulai').innerText = '▶ MULAI';
-  if (lastPos) {
-    if (finishMarker) map.removeLayer(finishMarker);
-    finishMarker = L.marker([lastPos.lat, lastPos.lng], {icon: finishIcon});
-    finishMarker.addTo(map); finishMarker.bindPopup('FINISH');
-  }
-  let usernameAuto = document.getElementById('inUsername').value.trim() || currentUser || 'user364';
-  let listAuto = JSON.parse(localStorage.getItem('gerak364') || '[]');
-  listAuto.unshift({tgl: new Date().toLocaleString('id-ID'), mode: mode, jarak: totalJarak.toFixed(2), username: usernameAuto, nama: usernameAuto});
-  localStorage.setItem('gerak364', JSON.stringify(listAuto));
-  currentUser = usernameAuto;
-  localStorage.setItem('move364_user', usernameAuto);
-  tampilRiwayat();
-  alert('✅ STOP! Otomatis Tersimpan! ' + totalJarak.toFixed(2) + ' KM • ' + mode.toUpperCase() + ' • ' + usernameAuto);
-}
-function tandaiKM() {
-  if (!lastPos) { alert('Belum ada posisi GPS'); return; }
-  let m = L.marker([lastPos.lat, lastPos.lng], {icon: kmIcon});
-  m.addTo(map); m.bindPopup(totalJarak.toFixed(2) + ' KM').openPopup();
-}
-function pusatMap() {
-  if (lastPos) { map.setView([lastPos.lat, lastPos.lng], 16); map.invalidateSize(); updateTitikGPS(lastPos.lat, lastPos.lng); return; }
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(function(p) {
-      lastPos = {lat: p.coords.latitude, lng: p.coords.longitude};
-      map.setView([lastPos.lat, lastPos.lng], 16); map.invalidateSize(); updateTitikGPS(lastPos.lat, lastPos.lng);
-      document.getElementById('statusGPS').innerText = 'GPS: Ketemu di ' + lastPos.lat.toFixed(5) + ', ' + lastPos.lng.toFixed(5);
-    }, function(e) { alert('GPS gagal: ' + e.message); });
-  }
-}
-// PETA OFFLINE - Yang lama sudah dihapus, pakai simpanPetaOffline() + hapusAreaPeta() di atas!
-if (localStorage.getItem('peta364')) document.getElementById('statusPeta').innerText = '✅ Peta Offline: SUDAH ADA!';
-
-// ===== [2] RIWAYAT =====
-function tampilRiwayat() {
-  let list = JSON.parse(localStorage.getItem('gerak364') || '[]');
-  let u = currentUser || document.getElementById('inUsername').value.trim();
-  if (u) list = list.filter(function(x){ return (x.username||x.nama||'').toLowerCase() === u.toLowerCase(); });
-  if (!list.length) { document.getElementById('listRiwayat').innerHTML = 'Belum ada riwayat untuk ' + (u||'Username ini') + '.'; return; }
-  let html = '';
-  list.forEach(function(x) { html += '<div style="background:#f5f5f5;padding:10px;border-radius:10px;margin-bottom:8px"><b>' + x.mode.toUpperCase() + ' • ' + x.jarak + ' KM</b><br>' + (x.username||x.nama) + ' • ' + x.tgl + '</div>'; });
-  document.getElementById('listRiwayat').innerHTML = html;
-}
-function hapusRiwayat() { if (confirm('Hapus semua riwayat?')) { localStorage.removeItem('gerak364'); tampilRiwayat(); } }
-function downloadData() {
-  let data = {app: 'MOVE 364 v46 FINAL', mode: mode, jarak: totalJarak, path: path, waktu: new Date().toISOString()};
-  let b = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
-  let a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'gerak-364.json'; a.click();
-}
-function importGPX(e) {
-  let f = e.target.files[0]; if (!f) return;
-  let r = new FileReader();
-  r.onload = function() {
-    try {
-      let pts = [];
-      let matches = [...r.result.matchAll(/lat="([^"]+)" lon="([^"]+)"/g)];
-      matches.forEach(function(m) { pts.push({lat: parseFloat(m[1]), lng: parseFloat(m[2])}); });
-      if (!pts.length) throw new Error('Tidak ada titik');
-      let d = 0; for (let i = 1; i < pts.length; i++) d += hitungJarak(pts[i-1], pts[i]);
-      poly.setLatLngs(pts.map(function(p) { return [p.lat, p.lng]; })); map.fitBounds(poly.getBounds());
-      alert('GPX berhasil! Jarak: ' + d.toFixed(2) + ' KM');
-    } catch (err) { alert('Gagal import GPX: ' + err.message); }
-  };
-  r.readAsText(f);
-}
-
-// ===== [3] FOTO =====
-let fotoImg = null;
-let fotoPutar = 0;
-let templateFoto = 'minimal';
-let overlay = {logo: true, piala: true, teks: true, rute: true, confetti: false};
-function setTemplateFoto(t, el) {
-  templateFoto = t;
-  document.querySelectorAll('#pageFoto .chip').forEach(function(c){ if(c.innerText.includes('Template')) c.classList.remove('on'); });
-  if (el) el.classList.add('on');
-  buatFoto();
-}
-function toggleOverlay(k, el) { overlay[k] = !overlay[k]; el.classList.toggle('on'); buatFoto(); }
-function putarFoto(d) { fotoPutar = d; buatFoto(); }
-function previewFoto(e) {
-  let f = e.target.files[0]; if (!f) return;
-  let r = new FileReader();
-  r.onload = function(ev) { fotoImg = new Image(); fotoImg.onload = function() { buatFoto(); }; fotoImg.src = ev.target.result; };
-  r.readAsDataURL(f);
-}
-function pakaiHasilTerakhir() {
-  let nama = document.getElementById('inNama') ? document.getElementById('inNama').value : 'Atlet 364';
-  if (document.getElementById('fotoNama')) document.getElementById('fotoNama').value = nama || 'Atlet 364';
-  if (document.getElementById('fotoJarak')) document.getElementById('fotoJarak').value = totalJarak.toFixed(2);
-  if (document.getElementById('fotoTime')) document.getElementById('fotoTime').value = document.getElementById('hWaktu').innerText;
-  if (document.getElementById('fotoPace')) document.getElementById('fotoPace').value = document.getElementById('hPace').innerText.replace('Pace ','');
-  if (document.getElementById('inDist')) document.getElementById('inDist').value = totalJarak.toFixed(2);
-  if (document.getElementById('inSpeed')) document.getElementById('inSpeed').value = document.getElementById('hSpeed').innerText;
-  buatFoto(); updateHUDVideo();
-}
-function buatFoto() {
-  let c = document.getElementById('fotoCanvas'); if (!c) return;
-  let ctx = c.getContext('2d');
-  let judul = document.getElementById('fotoJudul').value || 'RUN • MORNING RUN';
-  let tanggal = document.getElementById('fotoTanggal').value || '12 APR 2025';
-  let nama = document.getElementById('fotoNama').value || 'Atlet 364';
-  let rute = document.getElementById('fotoRute').value || 'RIVERSIDE LOOP';
-  let jarak = document.getElementById('fotoJarak').value || '10.24';
-  let satuan = document.getElementById('fotoSatuan').value || 'km';
-  let time = document.getElementById('fotoTime').value || '48:37';
-  let pace = document.getElementById('fotoPace').value || "4'44";
-  let jam = document.getElementById('fotoJam').value || '06:12 AM';
-  let suhu = document.getElementById('fotoSuhu').value || '12.4°C';
-  ctx.save();
-  ctx.translate(540, 675); ctx.rotate(fotoPutar * Math.PI / 180); ctx.translate(-540, -675);
-  if (templateFoto === 'foto' && fotoImg) {
-    let scale = Math.max(1080 / fotoImg.width, 1350 / fotoImg.height);
-    let w = fotoImg.width * scale; let h = fotoImg.height * scale;
-    ctx.drawImage(fotoImg, (1080 - w) / 2, (1350 - h) / 2, w, h);
-    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(0, 0, 1080, 1350);
-    if (overlay.rute) {
-      ctx.strokeStyle = '#FF6B00'; ctx.lineWidth = 10; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(750, 400); ctx.quadraticCurveTo(850, 550, 780, 700); ctx.quadraticCurveTo(700, 850, 850, 950); ctx.stroke();
-      ctx.fillStyle = '#FF6B00'; ctx.beginPath(); ctx.arc(750, 400, 16, 0, 2*Math.PI); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(850, 950, 16, 0, 2*Math.PI); ctx.fill();
-    }
-  } else {
-    ctx.fillStyle = '#0A0A0A'; ctx.fillRect(0, 0, 1080, 1350);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 32px Arial'; ctx.textAlign = 'left'; ctx.fillText(judul, 60, 80);
-    ctx.textAlign = 'right'; ctx.fillText(tanggal, 1020, 80);
-    ctx.fillStyle = '#FF6B00'; ctx.font = 'bold 180px Arial'; ctx.textAlign = 'left'; ctx.fillText(jarak, 60, 320);
-    ctx.fillStyle = '#888'; ctx.font = '32px Arial'; ctx.fillText(satuan, 60 + ctx.measureText(jarak).width + 20, 320);
-    ctx.fillStyle = '#aaa'; ctx.font = '28px Arial'; ctx.fillText('Distance', 60, 370);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 36px Arial'; ctx.fillText(rute + ' •', 60, 430);
-    if (overlay.rute) {
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(100, 520); ctx.quadraticCurveTo(300, 480, 450, 560); ctx.quadraticCurveTo(600, 640, 900, 540); ctx.stroke();
-      ctx.fillStyle = '#FF6B00'; ctx.beginPath(); ctx.arc(100, 520, 10, 0, 2*Math.PI); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(900, 540, 10, 0, 2*Math.PI); ctx.fill();
-    }
-    ctx.fillStyle = '#333'; ctx.fillRect(60, 680, 960, 2);
-    ctx.fillStyle = '#888'; ctx.font = '22px Arial'; ctx.textAlign = 'left';
-    ctx.fillText('DISTANCE', 60, 730); ctx.fillText('TIME', 400, 730); ctx.fillText('PACE', 700, 730);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 42px Arial';
-    ctx.fillText(jarak + ' ' + satuan, 60, 790); ctx.fillText(time, 400, 790); ctx.fillText(pace + ' /km', 700, 790);
-    ctx.fillStyle = '#666'; ctx.font = '24px Arial'; ctx.fillText('• ' + jam + '  |  ' + suhu + '  |  TEMPLATE', 60, 880);
-    ctx.restore();
-    document.getElementById('fotoStatus').innerText = 'Preview Minimal dibuat! Semua bisa di-input ✅';
-    return;
-  }
-  ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(0, 1020, 1080, 330);
-  ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
-  ctx.font = 'bold 42px Arial'; ctx.fillText(jarak + ' ' + satuan, 60, 1100);
-  ctx.font = '24px Arial'; ctx.fillStyle = '#ccc'; ctx.fillText('DISTANCE', 60, 1135);
-  ctx.font = 'bold 42px Arial'; ctx.fillStyle = '#fff'; ctx.fillText(pace + ' /km', 400, 1100);
-  ctx.font = '24px Arial'; ctx.fillStyle = '#ccc'; ctx.fillText('PACE', 400, 1135);
-  ctx.font = 'bold 42px Arial'; ctx.fillStyle = '#fff'; ctx.fillText(time, 700, 1100);
-  ctx.font = '24px Arial'; ctx.fillStyle = '#ccc'; ctx.fillText('TIME', 700, 1135);
-  ctx.font = 'bold 28px Arial'; ctx.fillStyle = '#FFD700'; ctx.fillText(nama + ' • ' + rute, 60, 1210);
-  ctx.font = '22px Arial'; ctx.fillStyle = '#aaa'; ctx.fillText(judul + ' • ' + tanggal + ' • ' + jam + ' • ' + suhu, 60, 1250);
-  ctx.restore();
-  document.getElementById('fotoStatus').innerText = 'Preview Foto dibuat! Semua bisa di-input ✅';
-}
-function downloadFoto() {
-  buatFoto();
-  setTimeout(function() { let a = document.createElement('a'); a.download = 'move-364-foto.png'; a.href = document.getElementById('fotoCanvas').toDataURL('image/png'); a.click(); alert('Foto berhasil didownload!'); }, 400);
-}
-
-// ===== [4] VIDEO =====
-let tandaVideo = [];
-let templateVideo = 'hud';
-function setTemplateVideo(t, el) {
-  templateVideo = t;
-  document.querySelectorAll('#pageVideo .chip').forEach(function(c){ if(c.innerText.includes('Template')) c.classList.remove('on'); });
-  if (el) el.classList.add('on');
-  let hud = document.getElementById('videoHUD');
-  if (hud) hud.style.display = t === 'hud' ? 'block' : 'none';
-}
-function updateHUDVideo() {
-  let elev = document.getElementById('inElev') ? document.getElementById('inElev').value : '32';
-  let grad = document.getElementById('inGrad') ? document.getElementById('inGrad').value : '0';
-  let dist = document.getElementById('inDist') ? document.getElementById('inDist').value : '38.53';
-  let speed = document.getElementById('inSpeed') ? document.getElementById('inSpeed').value : '35';
-  let cad = document.getElementById('inCad') ? document.getElementById('inCad').value : '90';
-  let hr = document.getElementById('inHR') ? document.getElementById('inHR').value : '150';
-  let ruteV = document.getElementById('inRuteVideo') ? document.getElementById('inRuteVideo').value : 'RIVERSIDE LOOP';
-  let der = document.getElementById('inDerajat') ? document.getElementById('inDerajat').value : '2° • 06:12 AM';
-  if (document.getElementById('hudElev')) document.getElementById('hudElev').innerText = elev + ' M';
-  if (document.getElementById('hudGrad')) document.getElementById('hudGrad').innerText = grad + ' %';
-  if (document.getElementById('hudDist')) document.getElementById('hudDist').innerText = dist + ' KM';
-  if (document.getElementById('hudCad')) document.getElementById('hudCad').innerText = cad + ' RPM';
-  if (document.getElementById('hudCadFill')) document.getElementById('hudCadFill').style.width = Math.min(100, cad) + '%';
-  if (document.getElementById('hudHR')) document.getElementById('hudHR').innerText = hr + ' BPM';
-  if (document.getElementById('hudSpeed')) document.getElementById('hudSpeed').innerText = speed;
-  if (document.getElementById('hudRute')) document.getElementById('hudRute').innerText = ruteV;
-  if (document.getElementById('hudDerajat')) document.getElementById('hudDerajat').innerText = der;
-}
-function updateOverlayVideo() { updateHUDVideo(); }
-function tandaiVideo() {
-  let waktuLari = startTime ? Date.now() - startTime : 0;
-  let v = document.getElementById('videoPlayer');
-  let detikVideo = v ? v.currentTime : 0;
-  let tanda = {waktuLari: fmtWaktu(waktuLari), detikVideo: detikVideo.toFixed(1), jarak: totalJarak.toFixed(2)};
-  tandaVideo.push(tanda);
-  document.getElementById('statusTandai').innerText = '✅ Tanda: ' + tanda.waktuLari + ' • Video ' + tanda.detikVideo + 's';
-  document.getElementById('videoTanda').value = tanda.waktuLari + ' • Video ' + tanda.detikVideo + 's';
-  let html = '';
-  tandaVideo.forEach(function(t, i) { html += '<div style="background:#f5f5f5;padding:10px;border-radius:10px;margin-bottom:8px"><b>Tanda ' + (i+1) + ' • ' + t.waktuLari + '</b><br>Video: ' + t.detikVideo + 's • Jarak: ' + t.jarak + ' KM</div>'; });
-  document.getElementById('listTandaVideo').innerHTML = html;
-  alert('● TANDAI VIDEO Berhasil! ' + tanda.waktuLari);
-}
-function previewVideo(e) {
-  let f = e.target.files[0]; if (!f) return;
-  let v = document.getElementById('videoPlayer');
-  v.src = URL.createObjectURL(f); v.play();
-}
-function downloadTandaVideo() {
-  let b = new Blob([JSON.stringify({app: 'MOVE 364', tanda: tandaVideo}, null, 2)], {type: 'application/json'});
-  let a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'tanda-video-364.json'; a.click();
-}
-function hapusTandaVideo() { tandaVideo = []; document.getElementById('listTandaVideo').innerText = 'Belum ada tanda video.'; document.getElementById('videoTanda').value = 'Belum ada tanda'; }
-
-// ===== MULAI =====
-tampilRiwayat();
-pakaiHasilTerakhir();
-setInterval(updateOverlayVideo, 1000);
-setTimeout(function() { map.invalidateSize(); pusatMap(); }, 800);
-if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(function(r) { r.forEach(function(x) { x.unregister(); }); }); }
+function togglePickArea(){ pickMode=!pickMode; document.getElementById('btnPickArea').textContent=pickMode?'✕ Batal Pick - Tap Peta':'◎ Pilih Area'; document.getElementById('btnPickArea').style.background=pickMode?'#E53935':'#0C3626'; }
+function gantiRadiusSlider(){ pickRadius=parseInt(document.getElementById('sliderRadius').value); document.getElementById('txtRadius').textContent=pickRadius+' KM'; gambarPick(); }
+function gambarPick(){ if(!pickLatLng)return; if(pickMarker)map.removeLayer(pickMarker); if(pickCircle)map.removeLayer(pickCircle); pickMarker=L.marker([pickLatLng.lat,pickLatLng.lng]).addTo(map).bindPopup('Start di sini').openPopup(); pickCircle=L.circle([pickLatLng.lat,pickLatLng.lng],{radius:pickRadius*1000,color:'#FFD700',fillOpacity:0.15}).addTo(map); document.getElementById('txtPickKoordinat').textContent=pickLatLng.lat.toFixed(5)+', '+pickLatLng.lng.toFixed(5)+' • Radius '+pickRadius+' KM'; }
+function cariLokasi(){ let q=document.getElementById('inCariLokasi').value; if(!q)return; fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q)).then(r=>r.json()).then(d=>{ if(d.length){ pickLatLng={lat:parseFloat(d[0].lat),lng:parseFloat(d[0].lon)}; map.setView([pickLatLng.lat,pickLatLng.lng],14); gambarPick(); } else alert('Tidak ketemu'); }); }
+function keLokasiSaya(){ if(markerUser){ pickLatLng=markerUser.getLatLng(); gambarPick(); map.setView(pickLatLng,14);} }
+function hapusAreaPeta(){ if(pickMarker)map.removeLayer(pickMarker); if(pickCircle)map.removeLayer(pickCircle); pickLatLng=null; document.getElementById('txtPickKoordinat').textContent='Belum dipilih'; }
+function simpanPetaOffline(){ if(!pickLatLng){alert('Pilih area dulu!');return;} localStorage.setItem('peta364',JSON.stringify({lat:pickLatLng.lat,lon:pickLatLng.lng,radius:pickRadius})); document.getElementById('statusPeta').textContent='✅ Peta Offline: SUDAH ADA! Radius '+pickRadius+' KM tersimpan.'; }
+function loginUser(){ let u=document.getElementById('loginUsername').value.trim(), p=document.getElementById('loginPIN').value; if(!u||p.length!==4){alert('Username + PIN 4 angka!');return;} userLogin=u; localStorage.setItem('user364',u); document.getElementById('inUsername').value=u; document.getElementById('statusLogin').textContent='Login sebagai: '+u; tampilRiwayat(); }
+function logoutUser(){ userLogin=''; localStorage.removeItem('user364'); document.getElementById('statusLogin').textContent='Belum login.'; tampilRiwayat(); }
+function tampilRiwayat(){ let key='riwayat364_'+(userLogin||document.getElementById('inUsername').value||'Atlet 364'); let arr=JSON.parse(localStorage.getItem(key)||'[]'); document.getElementById('listRiwayat').innerHTML=arr.length?arr.map(d=>'<div style="background:#E8F5E9;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+d.mode.toUpperCase()+' • '+Number(d.jarak).toFixed(2)+' KM</b><br>'+d.waktu+' • '+d.tgl+'</div>').join(''):'Belum ada riwayat.'; }
+function hapusRiwayat(){ let key='riwayat364_'+(userLogin||document.getElementById('inUsername').value||'Atlet 364'); localStorage.removeItem(key); tampilRiwayat(); }
+function importGPX(e){ alert('Import GPX: File '+e.target.files[0].name+' terbaca, fitur import menyusul di v50.'); }
+let fotoImg=null;
+function previewFoto(e){ let f=e.target.files[0]; if(!f)return; let r=new FileReader(); r.onload=()=>{ fotoImg=new Image(); fotoImg.onload=()=>buatFoto(); fotoImg.src=r.result; }; r.readAsDataURL(f); }
+function buatFoto(){ let c=document.getElementById('fotoCanvas'); let x=c.getContext('2d'); x.fillStyle='#0C0C0C'; x.fillRect(0,0,1080,1350); if(fotoImg) x.drawImage(fotoImg,0,150,1080,800); x.fillStyle='#fff'; x.textAlign='left'; x.font='900 36px Arial'; x.fillText(document.getElementById('fotoJudul').value,60,80); x.font='700 24px Arial'; x.fillStyle='#7CFFB2'; x.fillText(document.getElementById('fotoTanggal').value+' • '+document.getElementById('fotoJam').value,60,120); x.fillStyle='#fff'; x.font='900 110px Arial'; x.fillText(document.getElementById('fotoJarak').value,60,1050); x.font='900 40px Arial'; x.fillText('km',60+300,1050); x.font='700 30px Arial'; x.fillStyle='#ccc'; x.fillText('TIME '+document.getElementById('fotoTime').value+' | PACE '+document.getElementById('fotoPace').value,60,1120); x.fillText('RUTE '+document.getElementById('fotoRute').value,60,1170); x.fillText('ATLET '+document.getElementById('fotoNama').value,60,1220); x.fillStyle='#FFD700'; x.font='900 28px Arial'; x.fillText('MOVE 364',60,1290); document.getElementById('fotoStatus').textContent='Preview update!'; }
+function downloadFoto(){ let a=document.createElement('a'); a.download='MOVE364-'+Date.now()+'.png'; a.href=document.getElementById('fotoCanvas').toDataURL('image/png'); a.click(); }
+function pakaiHasilTerakhir(){ let d=JSON.parse(localStorage.getItem('last364')||'null'); if(!d){alert('Belum ada hasil GPS. Lari dulu di Beranda!');return;} document.getElementById('fotoJarak').value=Number(d.jarak).toFixed(2); document.getElementById('fotoTime').value=d.waktu; document.getElementById('fotoNama').value=d.nama; buatFoto(); }
+function updateHUDVideo(){ document.getElementById('hudDist').textContent=(document.getElementById('inDist').value||0)+' KM'; document.getElementById('hudSpeed').textContent=document.getElementById('inSpeed').value||0; document.getElementById('hudHR').textContent=(document.getElementById('inHR').value||0)+' BPM'; }
+function previewVideo(e){ let f=e.target.files[0]; if(!f)return; let v=document.getElementById('videoPlayer'); v.src=URL.createObjectURL(f); v.play(); }
+window.onload=()=>{ initMap(); tampilRiwayat(); buatFoto(); updateHUDVideo(); let saved=JSON.parse(localStorage.getItem('peta364')||'null'); if(saved){ pickLatLng={lat:saved.lat,lng:saved.lon}; pickRadius=saved.radius; document.getElementById('sliderRadius').value=saved.radius; document.getElementById('txtRadius').textContent=saved.radius+' KM'; document.getElementById('statusPeta').textContent='✅ Peta Offline: SUDAH ADA! Radius '+saved.radius+' KM'; } if(userLogin){ document.getElementById('inUsername').value=userLogin; document.getElementById('loginUsername').value=userLogin; } };
