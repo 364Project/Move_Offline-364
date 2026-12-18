@@ -151,8 +151,15 @@ function downloadFoto(){
 }
 function setRasioFoto(r, btn){
   let p=document.getElementById('previewFoto');
+  // PAKAI setProperty BIAR PASTI KEUBAH, TIDAK KETAHAN CACHE!
+  p.style.setProperty('aspect-ratio', r);
   p.style.aspectRatio=r;
-  document.getElementById('txtRasioFoto').textContent=r;
+  let t=document.getElementById('txtRasioFoto');
+  if(t) t.textContent=r;
   document.getElementById('fotoStatus').textContent='Rasio diganti ke '+r+'! Download ikut rasio ini!';
+  // Kasih tanda tombol yang aktif!
+  let all=document.querySelectorAll('[onclick^="setRasioFoto"]');
+  all.forEach(function(b){ b.style.background=''; b.style.color=''; });
+  if(btn){ btn.style.background='#00E676'; btn.style.color='#000'; }
 }
 window.onload=function(){ loadData(); renderSemua(); initDrag(); initUpload(); };
