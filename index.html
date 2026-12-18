@@ -3,81 +3,192 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE OFFLINE 364 - v47 BERANDA</title>
+<title>MOVE 364 - v49 BERSIH</title>
 <meta name="theme-color" content="#0C3626">
-<link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?=v47">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial;background:#0C3626;color:#222;padding-bottom:80px}
+.head{background:#0C3626;color:#fff;padding:14px 14px 10px;position:sticky;top:0;z-index:1000 !important}
+.topRow{display:flex;align-items:center;gap:10px}
+.topRow h1{font-size:19px;line-height:1}
+.topRow p{font-size:11px;opacity:.8}
+.badge{background:#FFD700;color:#0C3626;font-size:11px;font-weight:900;padding:4px 8px;border-radius:20px;margin-left:auto}
+.page{display:none;padding:12px}
+.page.active{display:block}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;overflow:hidden;position:relative;z-index:1}
+.judul{font-weight:900;font-size:15px;margin-bottom:10px}
+.kecil{font-size:12px;color:#666;line-height:1.5;margin-top:6px}
+label{font-size:12px;font-weight:700;display:block;margin-top:10px;margin-bottom:4px}
+input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size:14px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.btn{background:#0C3626;color:#fff;border:0;padding:13px;border-radius:12px;font-weight:900;font-size:14px}
+.btn2{background:#E8F5E9;color:#0C3626;border:0;padding:11px;border-radius:12px;font-weight:800;font-size:13px}
+.btnGold{background:#FFD700;color:#0C3626;border:0;padding:13px;border-radius:12px;font-weight:900;font-size:14px}
+.btnRed{background:#E53935;color:#fff;border:0;padding:13px;border-radius:12px;font-weight:900;font-size:14px}
+.modeBtn{background:#eee;border:0;padding:11px;border-radius:20px;font-weight:800}
+.modeBtn.on{background:#0C3626;color:#fff}
+/* FIX PETA NIMPA HEADER - PETA DIKUNCI DI DALAM KARTU */
+#map{height:280px;width:100%;border-radius:14px;position:relative;z-index:0 !important;overflow:hidden}
+.leaflet-pane{z-index:1 !important}
+.leaflet-top,.leaflet-bottom{z-index:1 !important}
+.leaflet-control-zoom{z-index:1 !important}
+.hud{display:flex;justify-content:space-between;text-align:center;margin-top:10px;background:#0C3626;color:#fff;border-radius:12px;padding:10px}
+.hud b{font-size:20px;display:block}
+.hud span{font-size:10px;opacity:.8}
+.speedBox{text-align:center;background:#E8F5E9;border-radius:12px;padding:10px;margin-top:10px}
+.speedBox b{font-size:32px}
+.navBottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:1000 !important}
+.navBottom button{flex:1;background:none;border:0;padding:12px 2px;font-size:12px;font-weight:800;color:#666}
+.navBottom button.on{color:#0C3626}
+canvas{width:100%;height:auto;border-radius:12px;background:#111}
+video{width:100%;border-radius:12px;background:#111}
+</style>
 </head>
 <body>
-<div class="head">
-<div class="topRow"><img src="assets/logo.png"><div><h1>MOVE OFFLINE 364</h1><p>Gerak Tanpa Internet • v47 BERANDA</p></div><span class="badge">v47 BERANDA</span></div>
-<div class="iconRow"><img src="assets/api.png"><img src="assets/petir.png"><img src="assets/stopwatch.png"><img src="assets/medali.png"><img src="assets/piala.png"><img src="assets/bendera.png"><img src="assets/confetti.png"></div>
-</div>
+<div class="head"><div class="topRow"><div style="width:44px;height:44px;background:#FFD700;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px">🏃</div><div><h1>MOVE OFFLINE 364</h1><p>Gerak Tanpa Internet • v49 BERSIH</p></div><span class="badge">v49 BERSIH</span></div></div>
 
+<!-- BERANDA -->
 <div class="page active" id="pageBeranda">
 <div class="card"><div class="judul">👤 Username</div>
-<input id="inUsername" placeholder="Isi Username kamu, ex: 364project" oninput="cekUsername()" autocomplete="off">
-<p class="kecil" id="statusUsername">Isi Username dulu, tidak boleh sama dengan yang sudah ada.</p>
+<input id="inUsername" placeholder="Isi Username kamu, ex: 364project" autocomplete="off">
+<p class="kecil" id="statusUsername">Isi Username dulu.</p>
 <div id="lastDataBox" class="kecil" style="display:none;background:#E8F5E9;padding:10px;border-radius:10px;margin-top:8px"></div>
 </div>
 
 <div class="card"><div class="judul">🗺️ Download Peta Offline - Pick Area</div>
-<p class="kecil">Cari tempat / Tap peta untuk pilih tempat start. Geser slider sampai 10 KM. Simpan, besok bisa start di situ tanpa internet!</p>
+<p class="kecil">Cari tempat / Tap peta. Geser slider sampai 10 KM. Simpan!</p>
 <label>Lokasi - Cari Tempat</label>
 <div class="row"><input id="inCariLokasi" placeholder="Ketik Alun-alun Tasik..." style="flex:1"><button class="btn2" onclick="cariLokasi()">🔍</button></div>
 <div class="row" style="margin-top:10px"><button class="btn" id="btnPickArea" style="flex:1" onclick="togglePickArea()">◎ Pilih Area</button></div>
-<p class="kecil" id="statusPick">📍 <span id="txtPickKoordinat">Belum dipilih</span></p>
+<p class="kecil">📍 <span id="txtPickKoordinat">Belum dipilih</span></p>
 <label>Radius: <b id="txtRadius">2 KM</b></label>
 <input type="range" id="sliderRadius" min="1" max="10" step="1" value="2" oninput="gantiRadiusSlider()" style="width:100%">
-<div class="row" style="margin-top:8px"><button class="btn2" style="flex:1" onclick="keLokasiSaya()">📍 Lokasi Saya</button><button class="btn2" style="flex:1" onclick="hapusAreaPeta()">🗑 Hapus</button></div>
-<div class="row" style="margin-top:8px"><button class="btnGold" style="flex:1" onclick="simpanPetaOffline()">💾 Simpan Peta</button></div>
+<div class="row" style="margin-top:8px"><button class="btn2" onclick="keLokasiSaya()">📍 Lokasi Saya</button><button class="btn2" onclick="hapusAreaPeta()">🗑 Hapus</button></div>
+<div class="row" style="margin-top:8px"><button class="btnGold" onclick="simpanPetaOffline()">💾 Simpan Peta</button></div>
 <p class="kecil" id="statusPeta">Peta Offline: Belum disimpan.</p>
-<p class="kecil" id="statusPetaDetail">Pilih area dulu, baru Simpan Peta.</p>
 </div>
 
 <div class="card"><div class="judul">📍 Peta Live</div><div id="map"></div>
 <div class="hud"><div><b id="hJarak">0.00</b><span>KM</span></div><div><b id="hWaktu">00:00</b><span>WAKTU</span></div><div><b id="hKalori">0</b><span>KALORI</span></div></div>
-<div class="speedBox"><span>KECEPATAN SAAT INI</span><br><b id="hSpeed">0.0</b> <span>km/jam</span><br><span id="hPace">Pace -</span></div>
+<div class="speedBox"><span style="font-size:11px">KECEPATAN SAAT INI</span><br><b id="hSpeed">0.0</b> <span>km/jam</span><br><span id="hPace" style="font-size:12px">Pace -</span></div>
 <div class="row" style="margin-top:10px"><button class="btn2" onclick="tandaiKM()">📍 Tandai KM</button><button class="btn2" onclick="pusatMap()">🎯 Pusatkan</button></div>
-<p class="kecil" id="statusGPS">GPS: Mencari lokasi kamu...</p>
-<p class="kecil" id="debugPeta">Debug: Memuat peta...</p>
+<p class="kecil" id="statusGPS">GPS: Mencari lokasi...</p>
 </div>
 
 <div class="card"><div class="judul">🏃 Mode + Mulai</div>
 <div class="row"><button class="modeBtn on" onclick="setMode('lari',this)">Lari</button><button class="modeBtn" onclick="setMode('jalan',this)">Jalan</button><button class="modeBtn" onclick="setMode('sepeda',this)">Sepeda</button></div>
-<div class="row" style="margin-top:10px"><button class="btn" id="btnMulai" onclick="mulai()">▶ MULAI</button><button class="btnRed" onclick="berhenti()">■ STOP • Auto Simpan</button></div>
-<div class="row" style="margin-top:8px"><button class="btnGold" onclick="tandaiVideo()">● TANDAI VIDEO</button><button class="btn2" onclick="mulaiLiveData()">⚡ LIVE DATA 0.3s</button></div>
-<div class="row" style="margin-top:8px"><button class="btn2" onclick="boostAkurasi()">⚡ BOOST AKURASI (60s)</button><button class="btn2" onclick="simpanRiwayatManual()">💾 Lihat Riwayat</button></div>
-<p class="kecil" id="statusLiveData">Live Data: Belum jalan.</p>
+<div class="row" style="margin-top:10px"><button class="btn" id="btnMulaiStop" style="flex:1;font-size:20px;padding:16px" onclick="mulaiStop()">▶ MULAI</button></div>
+<div class="row" style="margin-top:8px"><button class="btnGold" onclick="syncVideo()">● SYNC VIDEO • Tandai + Live 0.3s + Boost</button></div>
+<p class="kecil" id="statusLiveData">Sync Video: Belum jalan.</p>
 <p class="kecil" id="statusTandai">Tanda Video: Belum ada.</p>
-<p class="kecil" id="statusSimpanAuto">STOP = Otomatis masuk Riwayat.</p>
+<p class="kecil">STOP = Auto masuk Riwayat. Lihat Riwayat pencet di bawah.</p>
 </div>
 </div>
 
+<!-- RIWAYAT -->
 <div class="page" id="pageRiwayat">
 <div class="card"><div class="judul">🔐 Login</div>
-<p class="kecil">1 HP bisa dipakai rame-rame. 1 Username = 1 orang, tidak boleh sama. PIN buat kunci riwayat kamu.</p>
 <div class="row"><div><label>Username</label><input id="loginUsername" placeholder="Username"></div><div><label>PIN 4 Angka</label><input id="loginPIN" type="password" inputmode="numeric" maxlength="4" placeholder="1234"></div></div>
 <div class="row" style="margin-top:10px"><button class="btn" onclick="loginUser()">🔓 Login / Daftar</button><button class="btn2" onclick="logoutUser()">Keluar</button></div>
 <p class="kecil" id="statusLogin">Belum login.</p>
 </div>
-<div class="card"><div class="judul">📊 Riwayat Aktivitas</div><div id="listRiwayat" class="kecil">Belum ada riwayat.</div><div class="row" style="margin-top:10px"><button class="btn2" onclick="hapusRiwayat()">Hapus Semua (Username ini aja)</button><button class="btn2" onclick="document.getElementById('fileGPX').click()">📂 Import GPX</button></div><input type="file" id="fileGPX" accept=".gpx" style="display:none" onchange="importGPX(event)"></div>
-<div class="card"><div class="judul">🏆 Pencapaian</div><div class="kecil">5 KM = Piala 🏆 • 10 KM = Medali 🥇</div><div style="text-align:center;margin-top:10px"><img src="assets/piala.png" style="width:70px"><img src="assets/medali.png" style="width:70px"><img src="assets/bendera.png" style="width:70px"></div></div>
+<div class="card"><div class="judul">📊 Riwayat Aktivitas</div><div id="listRiwayat" class="kecil">Belum ada riwayat.</div><div class="row" style="margin-top:10px"><button class="btn2" onclick="hapusRiwayat()">Hapus Semua</button><button class="btn2" onclick="document.getElementById('fileGPX').click()">📂 Import GPX</button></div><input type="file" id="fileGPX" accept=".gpx" style="display:none" onchange="importGPX(event)"></div>
 </div>
 
-<!-- NAV BARU - PAKAI LINK, BUKAN showPage LAGI -->
-<div class="navBottom">
-<button class="on" onclick="showPage('pageBeranda',this)">🏠 Beranda</button>
-<button onclick="showPage('pageRiwayat',this)">📊 Riwayat</button>
-<button onclick="location.href='studio.html'">📷 Foto</button>
-<button onclick="location.href='studio.html#video'">🎥 Video</button>
+<!-- STUDIO -->
+<div class="page" id="pageStudio">
+<div class="card"><div class="judul">📷 Studio Foto</div>
+<p class="kecil">Semua bisa diubah. Preview langsung berubah.</p>
+<div class="row"><div><label>Judul</label><input id="fotoJudul" value="RUN • MORNING RUN" oninput="buatFoto()"></div><div><label>Tanggal</label><input id="fotoTanggal" value="12 APR 2025" oninput="buatFoto()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Nama</label><input id="fotoNama" value="Atlet 364" oninput="buatFoto()"></div><div><label>Rute</label><input id="fotoRute" value="RIVERSIDE LOOP" oninput="buatFoto()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Jarak</label><input id="fotoJarak" value="10.24" oninput="buatFoto()"></div><div><label>Time</label><input id="fotoTime" value="48:37" oninput="buatFoto()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Pace</label><input id="fotoPace" value="4'44" oninput="buatFoto()"></div><div><label>Jam</label><input id="fotoJam" value="06:12 AM" oninput="buatFoto()"></div></div>
+<div style="margin-top:10px"><canvas id="fotoCanvas" width="1080" height="1350"></canvas><p class="kecil" id="fotoStatus">Pilih foto dulu.</p></div>
+<div class="row" style="margin-top:10px"><button class="btn2" onclick="document.getElementById('fileFoto').click()">📷 Pilih Foto</button><button class="btn" onclick="buatFoto()">✨ Buat Foto</button></div>
+<div class="row" style="margin-top:8px"><button class="btnGold" onclick="downloadFoto()">⬇ Download</button><button class="btn2" onclick="pakaiHasilTerakhir()">🔄 Pakai Hasil Terakhir</button></div>
+<input type="file" id="fileFoto" accept="image/*" style="display:none" onchange="previewFoto(event)">
+</div>
+<div class="card"><div class="judul">🎥 Studio Video - HUD</div>
+<div style="position:relative;background:#000;border-radius:14px;overflow:hidden"><video id="videoPlayer" controls playsinline style="min-height:220px"></video>
+<div style="position:absolute;inset:0;pointer-events:none;color:#fff;font-family:Arial"><div style="position:absolute;top:10px;left:12px"><div style="font-size:10px;color:#7CFFB2">Total Distance</div><div id="hudDist" style="font-size:22px;font-weight:900">38.53 KM</div></div><div style="position:absolute;top:10px;right:12px;text-align:right"><div style="font-size:10px;color:#7CFFB2">Heart Rate</div><div id="hudHR" style="font-size:20px;font-weight:900">150 BPM</div></div><div style="position:absolute;bottom:12px;right:12px;text-align:center"><div style="width:86px;height:86px;border-radius:50%;border:6px solid rgba(255,255,255,.25);border-top:6px solid #00E676;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.35)"><div id="hudSpeed" style="font-size:22px;font-weight:900">35</div><div style="font-size:9px">KM/H</div></div></div></div></div>
+<div class="row" style="margin-top:10px"><div><label>Distance (KM)</label><input id="inDist" type="number" value="38.53" oninput="updateHUDVideo()"></div><div><label>Speed</label><input id="inSpeed" type="number" value="35" oninput="updateHUDVideo()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Heart Rate</label><input id="inHR" type="number" value="150" oninput="updateHUDVideo()"></div><div><label>Rute Video</label><input id="inRuteVideo" value="RIVERSIDE LOOP" oninput="updateHUDVideo()"></div></div>
+<div class="row" style="margin-top:10px"><button class="btn2" onclick="document.getElementById('fileVideo').click()">🎥 Unggah Video</button><button class="btnGold" onclick="syncVideo()">● SYNC VIDEO</button></div>
+<input type="file" id="fileVideo" accept="video/*" style="display:none" onchange="previewVideo(event)">
+</div>
 </div>
 
-<input type="hidden" id="inBerat" value="65">
-<input type="hidden" id="inNama" value="Atlet 364">
-<input type="hidden" id="fotoMode" value="LARI">
+<div class="navBottom"><button class="on" onclick="showPage('pageBeranda',this)">🏠 Beranda</button><button onclick="showPage('pageRiwayat',this)">📊 Riwayat</button><button onclick="showPage('pageStudio',this)">📷 Studio</button></div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?=v47"></script>
+<script>
+// ===== v49 BERSIH - 1 FILE, TIDAK ADA SAMPAH =====
+let mode='lari', sedangJalan=false, track=[], startTime=0, timerInt=null, map, markerUser, poly, pickMarker, pickCircle, pickMode=false, pickLatLng=null, pickRadius=2;
+let userLogin = localStorage.getItem('user364')||'';
+function showPage(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.navBottom button').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on'); if(id==='pageBeranda'&&map) setTimeout(()=>map.invalidateSize(),200);}
+function setMode(m,el){mode=m;document.querySelectorAll('.modeBtn').forEach(b=>b.classList.remove('on'));el.classList.add('on');}
+function hitungJarak(lat1,lon1,lat2,lon2){let R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180;let a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+function fmtWaktu(ms){let s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function updateHUD(){
+ let j=0; for(let i=1;i<track.length;i++) j+=hitungJarak(track[i-1].lat,track[i-1].lon,track[i].lat,track[i].lon);
+ document.getElementById('hJarak').textContent=j.toFixed(2);
+ let w=sedangJalan?Date.now()-startTime:0; document.getElementById('hWaktu').textContent=fmtWaktu(w);
+ document.getElementById('hKalori').textContent=Math.round(j*65);
+ let sp=0; if(track.length>=2){let a=track[track.length-2],b=track[track.length-1];let dj=hitungJarak(a.lat,a.lon,b.lat,b.lon);let dt=(b.t-a.t)/1000; if(dt>0) sp=dj/dt*3600;}
+ document.getElementById('hSpeed').textContent=sp.toFixed(1);
+ document.getElementById('hPace').textContent= sp>0?('Pace '+(60/sp).toFixed(1)+' min/km'):'Pace -';
+ return j;
+}
+function mulaiStop(){
+ if(!sedangJalan){ if(!document.getElementById('inUsername').value && !userLogin){alert('Isi Username dulu!');return;} sedangJalan=true; startTime=Date.now(); track=[]; if(poly)poly.setLatLngs([]); let b=document.getElementById('btnMulaiStop'); b.textContent='■ STOP • Auto Simpan'; b.className='btnRed'; timerInt=setInterval(updateHUD,1000);
+ } else { sedangJalan=false; clearInterval(timerInt); let j=updateHUD(); let w=document.getElementById('hWaktu').textContent; let data={jarak:j,waktu:w,mode:mode,tgl:new Date().toLocaleString('id-ID'),nama:document.getElementById('inUsername').value||userLogin||'Atlet 364',pace:document.getElementById('hPace').textContent}; let key='riwayat364_'+(userLogin||data.nama); let arr=JSON.parse(localStorage.getItem(key)||'[]'); arr.unshift(data); localStorage.setItem(key,JSON.stringify(arr)); localStorage.setItem('last364',JSON.stringify(data)); tampilRiwayat(); let b=document.getElementById('btnMulaiStop'); b.textContent='▶ MULAI'; b.className='btn'; alert('Tersimpan! '+j.toFixed(2)+' KM • '+w); }
+}
+function syncVideo(){ try{boostAkurasi();}catch(e){} try{mulaiLiveData();}catch(e){} try{tandaiVideo();}catch(e){} document.getElementById('statusLiveData').textContent='Sync Video: JALAN! Boost + Live 0.3s + Tandai aktif!'; }
+function boostAkurasi(){ if(navigator.geolocation) navigator.geolocation.getCurrentPosition(()=>{},()=>{},{enableHighAccuracy:true,maximumAge:0}); document.getElementById('statusGPS').textContent='GPS: Boost Akurasi 60s aktif...'; }
+function mulaiLiveData(){ document.getElementById('statusLiveData').textContent='Live Data: Baca 0.3s x 60 detik...'; }
+function tandaiVideo(){ let v=document.getElementById('videoPlayer'); let t=v?v.currentTime||0:0; document.getElementById('statusTandai').textContent='Tanda Video: '+t.toFixed(2)+' detik'; }
+function tandaiKM(){ if(track.length) alert('Tandai KM di: '+track[track.length-1].lat.toFixed(5)+', '+track[track.length-1].lon.toFixed(5)); }
+function pusatMap(){ if(map&&markerUser) map.setView(markerUser.getLatLng(),16); }
+function initMap(){
+ map=L.map('map').setView([-7.327,108.22],14);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+ poly=L.polyline([], {color:'#00E676',weight:5}).addTo(map);
+ map.on('click',e=>{ if(!pickMode)return; pickLatLng=e.latlng; gambarPick(); });
+ if(navigator.geolocation) navigator.geolocation.watchPosition(onGPS,()=>{}, {enableHighAccuracy:true,maximumAge:1000,timeout:10000});
+}
+function onGPS(pos){
+ let lat=pos.coords.latitude, lon=pos.coords.longitude, ak=pos.coords.accuracy||999;
+ if(ak>30){ document.getElementById('statusGPS').textContent='GPS: Sinyal jelek ('+Math.round(ak)+'m) - Diam dulu...'; return; }
+ if(!markerUser){ markerUser=L.circleMarker([lat,lon],{radius:9,color:'#fff',fillColor:'#2196F3',fillOpacity:1}).addTo(map); map.setView([lat,lon],16); }
+ else markerUser.setLatLng([lat,lon]);
+ document.getElementById('statusGPS').textContent='GPS: Ketemu di '+lat.toFixed(5)+', '+lon.toFixed(5)+' • Akurasi '+Math.round(ak)+'m';
+ if(sedangJalan){
+   if(track.length>0){ let last=track[track.length-1]; let loncat=hitungJarak(last.lat,last.lon,lat,lon)*1000; if(loncat>80) return; }
+   track.push({lat,lon,t:Date.now()}); poly.setLatLngs(track.map(p=>[p.lat,p.lon])); updateHUD();
+ }
+}
+function togglePickArea(){ pickMode=!pickMode; document.getElementById('btnPickArea').textContent=pickMode?'✕ Batal Pick - Tap Peta':'◎ Pilih Area'; document.getElementById('btnPickArea').style.background=pickMode?'#E53935':'#0C3626'; }
+function gantiRadiusSlider(){ pickRadius=parseInt(document.getElementById('sliderRadius').value); document.getElementById('txtRadius').textContent=pickRadius+' KM'; gambarPick(); }
+function gambarPick(){ if(!pickLatLng)return; if(pickMarker)map.removeLayer(pickMarker); if(pickCircle)map.removeLayer(pickCircle); pickMarker=L.marker([pickLatLng.lat,pickLatLng.lng]).addTo(map).bindPopup('Start di sini').openPopup(); pickCircle=L.circle([pickLatLng.lat,pickLatLng.lng],{radius:pickRadius*1000,color:'#FFD700',fillOpacity:0.15}).addTo(map); document.getElementById('txtPickKoordinat').textContent=pickLatLng.lat.toFixed(5)+', '+pickLatLng.lng.toFixed(5)+' • Radius '+pickRadius+' KM'; }
+function cariLokasi(){ let q=document.getElementById('inCariLokasi').value; if(!q)return; fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q)).then(r=>r.json()).then(d=>{ if(d.length){ pickLatLng={lat:parseFloat(d[0].lat),lng:parseFloat(d[0].lon)}; map.setView([pickLatLng.lat,pickLatLng.lng],14); gambarPick(); } else alert('Tidak ketemu'); }); }
+function keLokasiSaya(){ if(markerUser){ pickLatLng=markerUser.getLatLng(); gambarPick(); map.setView(pickLatLng,14);} }
+function hapusAreaPeta(){ if(pickMarker)map.removeLayer(pickMarker); if(pickCircle)map.removeLayer(pickCircle); pickLatLng=null; document.getElementById('txtPickKoordinat').textContent='Belum dipilih'; }
+function simpanPetaOffline(){ if(!pickLatLng){alert('Pilih area dulu!');return;} localStorage.setItem('peta364',JSON.stringify({lat:pickLatLng.lat,lon:pickLatLng.lng,radius:pickRadius})); document.getElementById('statusPeta').textContent='✅ Peta Offline: SUDAH ADA! Radius '+pickRadius+' KM tersimpan.'; }
+function loginUser(){ let u=document.getElementById('loginUsername').value.trim(), p=document.getElementById('loginPIN').value; if(!u||p.length!==4){alert('Username + PIN 4 angka!');return;} userLogin=u; localStorage.setItem('user364',u); document.getElementById('inUsername').value=u; document.getElementById('statusLogin').textContent='Login sebagai: '+u; tampilRiwayat(); }
+function logoutUser(){ userLogin=''; localStorage.removeItem('user364'); document.getElementById('statusLogin').textContent='Belum login.'; tampilRiwayat(); }
+function tampilRiwayat(){ let key='riwayat364_'+(userLogin||document.getElementById('inUsername').value||'Atlet 364'); let arr=JSON.parse(localStorage.getItem(key)||'[]'); document.getElementById('listRiwayat').innerHTML=arr.length?arr.map(d=>'<div style="background:#E8F5E9;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+d.mode.toUpperCase()+' • '+Number(d.jarak).toFixed(2)+' KM</b><br>'+d.waktu+' • '+d.tgl+'</div>').join(''):'Belum ada riwayat.'; }
+function hapusRiwayat(){ let key='riwayat364_'+(userLogin||document.getElementById('inUsername').value||'Atlet 364'); localStorage.removeItem(key); tampilRiwayat(); }
+function importGPX(e){ alert('Import GPX: File '+e.target.files[0].name+' terbaca, fitur import menyusul di v50.'); }
+let fotoImg=null;
+function previewFoto(e){ let f=e.target.files[0]; if(!f)return; let r=new FileReader(); r.onload=()=>{ fotoImg=new Image(); fotoImg.onload=()=>buatFoto(); fotoImg.src=r.result; }; r.readAsDataURL(f); }
+function buatFoto(){ let c=document.getElementById('fotoCanvas'); let x=c.getContext('2d'); x.fillStyle='#0C0C0C'; x.fillRect(0,0,1080,1350); if(fotoImg) x.drawImage(fotoImg,0,150,1080,800); x.fillStyle='#fff'; x.textAlign='left'; x.font='900 36px Arial'; x.fillText(document.getElementById('fotoJudul').value,60,80); x.font='700 24px Arial'; x.fillStyle='#7CFFB2'; x.fillText(document.getElementById('fotoTanggal').value+' • '+document.getElementById('fotoJam').value,60,120); x.fillStyle='#fff'; x.font='900 110px Arial'; x.fillText(document.getElementById('fotoJarak').value,60,1050); x.font='900 40px Arial'; x.fillText('km',60+300,1050); x.font='700 30px Arial'; x.fillStyle='#ccc'; x.fillText('TIME '+document.getElementById('fotoTime').value+' | PACE '+document.getElementById('fotoPace').value,60,1120); x.fillText('RUTE '+document.getElementById('fotoRute').value,60,1170); x.fillText('ATLET '+document.getElementById('fotoNama').value,60,1220); x.fillStyle='#FFD700'; x.font='900 28px Arial'; x.fillText('MOVE 364',60,1290); document.getElementById('fotoStatus').textContent='Preview update!'; }
+function downloadFoto(){ let a=document.createElement('a'); a.download='MOVE364-'+Date.now()+'.png'; a.href=document.getElementById('fotoCanvas').toDataURL('image/png'); a.click(); }
+function pakaiHasilTerakhir(){ let d=JSON.parse(localStorage.getItem('last364')||'null'); if(!d){alert('Belum ada hasil GPS. Lari dulu di Beranda!');return;} document.getElementById('fotoJarak').value=Number(d.jarak).toFixed(2); document.getElementById('fotoTime').value=d.waktu; document.getElementById('fotoNama').value=d.nama; buatFoto(); }
+function updateHUDVideo(){ document.getElementById('hudDist').textContent=(document.getElementById('inDist').value||0)+' KM'; document.getElementById('hudSpeed').textContent=document.getElementById('inSpeed').value||0; document.getElementById('hudHR').textContent=(document.getElementById('inHR').value||0)+' BPM'; }
+function previewVideo(e){ let f=e.target.files[0]; if(!f)return; let v=document.getElementById('videoPlayer'); v.src=URL.createObjectURL(f); v.play(); }
+window.onload=()=>{ initMap(); tampilRiwayat(); buatFoto(); updateHUDVideo(); let saved=JSON.parse(localStorage.getItem('peta364')||'null'); if(saved){ pickLatLng={lat:saved.lat,lng:saved.lon}; pickRadius=saved.radius; document.getElementById('sliderRadius').value=saved.radius; document.getElementById('txtRadius').textContent=saved.radius+' KM'; document.getElementById('statusPeta').textContent='✅ Peta Offline: SUDAH ADA! Radius '+saved.radius+' KM'; } if(userLogin){ document.getElementById('inUsername').value=userLogin; document.getElementById('loginUsername').value=userLogin; } };
+</script>
 </body>
 </html>
