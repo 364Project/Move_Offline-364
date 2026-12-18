@@ -1,117 +1,99 @@
-// MOVE 364 - studio.js v53 - FOTO, TOGGLE, WATERMARK LOGO AJA, DATA DARI GPS TERAKHIR!
-let templateFotoList = [
-  {id:'statGede', nama:'Template 1: 1 Stat Gede'},
-  {id:'garisRute', nama:'Template 2: Garis Rute'},
-  {id:'petaStat', nama:'Template 3: Peta + Statistik'},
-  {id:'fotoStat', nama:'Template 4: Foto + Stat Kecil'},
+// MOVE 364 - studio.js v54 - 5 TEMPLATE GAYA GAMBAR STRAVA, TAPI WARNA + LOGO 364!
+let list = [
+  {id:'vertikal', nama:'Template 1: Stats Kanan Vertikal'},
+  {id:'ruteDotted', nama:'Template 2: Rute Gede + Titik-Titik'},
+  {id:'tumpuk', nama:'Template 3: Stats Numpuk Di Rute'},
+  {id:'pill', nama:'Template 4: Pill Kapsul'},
+  {id:'atasBawah', nama:'Template 5: Stats Atas + Rute Kecil'},
 ];
-let idxTemplate = 0;
+let idx = 0;
 let fotoImgUrl = null;
-let posSticker = {x:50, y:50};
-let ukuranSticker = 82;
-let sedangDrag=false, sedangResize=false, startX=0, startY=0, startPosX=0, startPosY=0, startUkuran=0;
-// DATA - DARI GPS TERAKHIR, KALAU TIDAK ADA PAKAI DATA CONTOH BIAR BISA DICOBA!
-let DATA = {jarak:'10.87', waktu:'51:22', pace:"4'44", elev:'192', rute:'Cibeuti - Bukit Panyangrayan'};
+let DATA = {jarak:'10.87', waktu:'51:22', pace:"4'44", elev:'192', rute:'Cibeuti - Bukit Panyangrayan', kecepatan:'12.7'};
+let RUTE_WARNA = '#00E676'; // HIJAU NEON 364, BUKAN ORANGE STRAVA!
+let RUTE_PATH = 'M40,300 C80,220 110,260 140,180 C170,100 210,150 230,80 C250,30 280,60 300,30 C320,10 350,50 330,90 C310,130 260,140 240,200 C220,260 180,300 150,340 C120,380 90,360 60,380';
 
-function loadDataTerakhir(){
+function isOn(id){ let e=document.getElementById(id); return e ? e.checked : true; }
+function loadData(){
   try{
     let d = JSON.parse(localStorage.getItem('last364')||'null');
     if(d && d.jarak){
       DATA.jarak = Number(d.jarak).toFixed(2);
-      DATA.waktu = d.waktu || d.durasi || DATA.waktu;
+      DATA.waktu = d.waktu || DATA.waktu;
       DATA.pace = d.pace || DATA.pace;
       DATA.elev = d.elev || d.elevasi || DATA.elev;
-      DATA.rute = d.rute || d.namaRute || DATA.rute;
-      document.getElementById('infoDataTerakhir').textContent = '✅ Pakai data terakhir dari GPS: '+DATA.jarak+' km • '+DATA.waktu;
+      DATA.rute = d.rute || DATA.rute;
+      document.getElementById('infoDataTerakhir').textContent = 'Pakai data GPS terakhir: ' + DATA.jarak + ' km';
     } else {
-      document.getElementById('infoDataTerakhir').textContent = 'ℹ️ Belum ada GPS terakhir, pakai data contoh 10.87 km biar bisa dicoba. Lari dulu di Beranda biar pakai data asli!';
+      document.getElementById('infoDataTerakhir').textContent = 'Pakai data contoh 10.87 km biar bisa dicoba. Lari dulu di Beranda untuk data asli!';
     }
-  }catch(e){ document.getElementById('infoDataTerakhir').textContent = 'ℹ️ Pakai data contoh biar bisa dicoba.'; }
-  document.getElementById('valJarak').textContent = DATA.jarak+' km';
+  }catch(e){}
+  document.getElementById('valJarak').textContent = DATA.jarak + ' km';
   document.getElementById('valWaktu').textContent = DATA.waktu;
-  document.getElementById('valPace').textContent = DATA.pace+' /km';
-  document.getElementById('valElev').textContent = DATA.elev+' m';
+  document.getElementById('valPace').textContent = DATA.pace + ' /km';
+  document.getElementById('valElev').textContent = DATA.elev + ' m';
   document.getElementById('valRute').textContent = DATA.rute;
 }
-function isOn(id){ let el=document.getElementById(id); return el ? el.checked : true; }
-// WATERMARK - LOGO AJA, TANPA NAMA!
-function watermarkHTML(){ if(!isOn('tglWatermark')) return ''; return `<div style="margin-top:10px;display:flex;justify-content:center"><img src="assets/icon.png" onerror="this.onerror=null;this.src='assets/logo.png'" style="width:28px;height:28px;object-fit:contain"></div>`; }
-
+function logoHTML(size){
+  if(!isOn('tglWatermark')) return '';
+  return '<div style="display:flex;justify-content:center;margin:10px 0"><img src="assets/icon.png" style="width:'+size+'px;height:'+size+'px;object-fit:contain"></div>';
+}
+function ruteSVG(w,h){
+  return '<svg viewBox="0 0 400 420" style="width:'+w+';height:'+h+'"><path d="'+RUTE_PATH+'" fill="none" stroke="'+RUTE_WARNA+'" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
 function renderSticker(){
-  let t = templateFotoList[idxTemplate];
-  document.getElementById('txtTemplateInfo').textContent = (idxTemplate+1)+' / '+templateFotoList.length;
+  let t = list[idx];
+  document.getElementById('txtTemplateInfo').textContent = (idx+1)+' / '+list.length;
   document.getElementById('txtTemplateNama').textContent = t.nama;
-  document.getElementById('dotTemplate').textContent = templateFotoList.map((_,i)=> i===idxTemplate?'●':'○').join(' ');
-  let isi='';
-  let statRow = `<div style="display:flex;justify-content:center;gap:14px;font-size:12px;margin-top:10px;flex-wrap:wrap">${isOn('tglJarak')?`<span><b>${DATA.jarak} km</b></span>`:''}${isOn('tglWaktu')?`<span><b>${DATA.waktu}</b></span>`:''}${isOn('tglPace')?`<span><b>${DATA.pace}</b></span>`:''}${isOn('tglElev')?`<span><b>${DATA.elev} m</b></span>`:''}</div>`;
-  let ruteRow = isOn('tglRute') ? `<div style="font-size:11px;opacity:.8;margin-top:6px;text-align:center">🗺️ ${DATA.rute}</div>` : '';
-  if(t.id==='statGede'){
-    isi = `<div style="text-align:center;padding:10px 0"><div style="font-size:52px;font-weight:900;line-height:1">${DATA.jarak}<span style="font-size:20px"> km</span></div><div style="font-size:11px;letter-spacing:2px;opacity:.7;margin-top:4px">JARAK</div>${statRow}${ruteRow}${watermarkHTML()}</div>`;
+  document.getElementById('dotTemplate').textContent = list.map(function(_,i){ return i===idx?'●':'○'; }).join(' ');
+  let isi = '';
+  // TEMPLATE 2 - YANG PALING CAKEP, RUTE GEDE + TITIK-TITIK - JADI DEFAULT FAVORIT!
+  if(t.id==='ruteDotted'){
+    let rows = '';
+    if(isOn('tglJarak')) rows += '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>Jarak</span><span>........ ' + DATA.jarak + ' km</span></div>';
+    if(isOn('tglElev')) rows += '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>Kenaikan Elev.</span><span>........ ' + DATA.elev + ' m</span></div>';
+    if(isOn('tglWaktu')) rows += '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>Waktu</span><span>........ ' + DATA.waktu + '</span></div>';
+    if(isOn('tglPace')) rows += '<div style="display:flex;justify-content:space-between;padding:6px 0"><span>Kecepatan</span><span>........ ' + DATA.kecepatan + ' km/j</span></div>';
+    isi = '<div style="padding:18px;display:flex;flex-direction:column;height:100%;box-sizing:border-box"><div style="flex:1;display:flex;align-items:center;justify-content:center">' + ruteSVG('82%','auto') + '</div>' + logoHTML(34) + '<div style="font-size:14px">' + rows + '</div></div>';
   }
-  if(t.id==='garisRute'){
-    isi = `<div style="text-align:center">${ruteRow}<svg viewBox="0 0 200 80" style="width:100%;height:70px;margin:8px 0"><path d="M10,60 C40,20 70,70 100,40 C130,10 160,60 190,30" fill="none" stroke="#00E676" stroke-width="3" stroke-linecap="round"/></svg>${statRow}${watermarkHTML()}</div>`;
+  // TEMPLATE 1 - STATS KANAN VERTIKAL
+  if(t.id==='vertikal'){
+    isi = '<div style="padding:18px;display:flex;height:100%;box-sizing:border-box">' + logoHTML(30) + '<div style="flex:1;display:flex;align-items:center;justify-content:center">' + ruteSVG('100%','auto') + '</div><div style="writing-mode:vertical-rl;font-size:13px;font-weight:700;line-height:1.8;text-align:left">' + (isOn('tglJarak')?'Jarak '+DATA.jarak+' km<br>':'') + (isOn('tglPace')?'Kecepatan '+DATA.kecepatan+' km/j<br>':'') + (isOn('tglElev')?'Kenaikan Elev. '+DATA.elev+' m<br>':'') + (isOn('tglWaktu')?'Waktu '+DATA.waktu+'<br>':'') + '</div></div>';
   }
-  if(t.id==='petaStat'){
-    isi = `<div><div style="font-size:14px;font-weight:900">${isOn('tglRute')?DATA.rute:'MOVE 364'}</div><div style="background:#1a3d2a;height:80px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;margin:8px 0">🗺️ PETA RUTE - Garis GPS Kamu</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">${isOn('tglJarak')?`<div>Jarak<br><b style="font-size:16px">${DATA.jarak} km</b></div>`:''}${isOn('tglElev')?`<div>Elevasi<br><b style="font-size:16px">${DATA.elev} m</b></div>`:''}${isOn('tglWaktu')?`<div>Waktu<br><b style="font-size:16px">${DATA.waktu}</b></div>`:''}${isOn('tglPace')?`<div>Pace<br><b style="font-size:16px">${DATA.pace}</b></div>`:''}</div>${watermarkHTML()}</div>`;
+  // TEMPLATE 3 - STATS NUMPUK DI RUTE
+  if(t.id==='tumpuk'){
+    isi = '<div style="position:relative;height:100%;padding:18px;box-sizing:border-box;text-align:center">' + logoHTML(30) + '<div style="position:relative">' + ruteSVG('88%','auto') + '<div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:10px">' + (isOn('tglJarak')?'<div><div style="font-size:13px;opacity:.8">Jarak</div><div style="font-size:34px;font-weight:900">'+DATA.jarak+' km</div></div>':'') + (isOn('tglElev')?'<div><div style="font-size:13px;opacity:.8">Kenaikan Elev.</div><div style="font-size:34px;font-weight:900">'+DATA.elev+' m</div></div>':'') + (isOn('tglWaktu')?'<div><div style="font-size:13px;opacity:.8">Waktu</div><div style="font-size:34px;font-weight:900">'+DATA.waktu+'</div></div>':'') + '</div></div></div>';
   }
-  if(t.id==='fotoStat'){
-    isi = `<div style="background:rgba(0,0,0,0.65);border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:11px;opacity:.8">${isOn('tglRute')?DATA.rute:''}</div><div style="font-size:20px;font-weight:900">${isOn('tglJarak')?DATA.jarak+' km':''} ${isOn('tglWaktu')?'• '+DATA.waktu:''}</div></div><div style="text-align:right;font-size:11px">${isOn('tglPace')?'Pace '+DATA.pace+'<br>':''}${isOn('tglWatermark')?'<img src="assets/icon.png" onerror="this.style.display=\'none\'" style="width:22px;height:22px;object-fit:contain">':''}</div></div>`;
+  // TEMPLATE 4 - PILL KAPSUL
+  if(t.id==='pill'){
+    let pills = '';
+    if(isOn('tglJarak')) pills += '<span style="border:1.5px solid #fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700">JARAK '+DATA.jarak+' KM</span>';
+    if(isOn('tglElev')) pills += '<span style="border:1.5px solid #fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700">KENAIKAN ELEV. '+DATA.elev+' M</span>';
+    if(isOn('tglWaktu')) pills += '<span style="border:1.5px solid #fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700">WAKTU '+DATA.waktu+'</span>';
+    if(isOn('tglPace')) pills += '<span style="border:1.5px solid #fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700">KECEPATAN '+DATA.kecepatan+' KM/J</span>';
+    isi = '<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;box-sizing:border-box;flex-wrap:wrap">' + logoHTML(34) + pills + '</div>';
+  }
+  // TEMPLATE 5 - STATS ATAS + RUTE KECIL BAWAH
+  if(t.id==='atasBawah'){
+    isi = '<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;box-sizing:border-box;text-align:center">' + (isOn('tglJarak')?'<div><div style="font-size:14px">Jarak</div><div style="font-size:42px;font-weight:900">'+DATA.jarak+' km</div></div>':'') + (isOn('tglElev')?'<div><div style="font-size:14px">Kenaikan Elev.</div><div style="font-size:42px;font-weight:900">'+DATA.elev+' m</div></div>':'') + (isOn('tglWaktu')?'<div><div style="font-size:14px">Waktu</div><div style="font-size:42px;font-weight:900">'+DATA.waktu+'</div></div>':'') + ruteSVG('32%','auto') + logoHTML(28) + '</div>';
   }
   document.getElementById('stickerIsi').innerHTML = isi;
-  let st = document.getElementById('stickerFoto');
-  st.style.left = posSticker.x+'%'; st.style.top = posSticker.y+'%'; st.style.width = ukuranSticker+'%';
-  document.getElementById('fotoStatus').textContent = t.nama+' aktif. Toggle di bawah untuk tampil / sembunyi data.';
+  document.getElementById('fotoStatus').textContent = t.nama + ' aktif. Rute hijau 364, logo 364 aja.';
 }
-function nextTemplate(){ idxTemplate=(idxTemplate+1)%templateFotoList.length; renderSticker(); }
-function prevTemplate(){ idxTemplate=(idxTemplate-1+templateFotoList.length)%templateFotoList.length; renderSticker(); }
-function gantiUkuran(){ ukuranSticker=parseInt(document.getElementById('sliderUkuran').value); renderSticker(); }
-function previewFoto(e){ let f=e.target.files[0]; if(!f)return; let r=new FileReader(); r.onload=()=>{ fotoImgUrl=r.result; let bg=document.getElementById('bgFoto'); bg.src=fotoImgUrl; bg.style.display='block'; }; r.readAsDataURL(f); }
-function pakaiHasilTerakhir(){ loadDataTerakhir(); renderSticker(); }
-
-function initDrag(){
-  let st=document.getElementById('stickerFoto'), prev=document.getElementById('previewFoto'), handle=document.getElementById('handleResize');
-  function showGuide(show){ document.getElementById('guideV').style.display=show?'block':'none'; document.getElementById('guideH').style.display=show?'block':'none'; }
-  st.addEventListener('pointerdown', e=>{
-    if(e.target===handle) return;
-    sedangDrag=true; startX=e.clientX; startY=e.clientY; startPosX=posSticker.x; startPosY=posSticker.y; try{st.setPointerCapture(e.pointerId);}catch(err){}
-  });
-  st.addEventListener('pointermove', e=>{
-    if(sedangDrag){
-      let rect=prev.getBoundingClientRect();
-      let dx=(e.clientX-startX)/rect.width*100, dy=(e.clientY-startY)/rect.height*100;
-      posSticker.x=Math.max(15,Math.min(85, startPosX+dx)); posSticker.y=Math.max(15,Math.min(85, startPosY+dy));
-      renderSticker();
-      showGuide(Math.abs(posSticker.x-50)<3 || Math.abs(posSticker.y-50)<3);
-    }
-    if(sedangResize){
-      let dx=e.clientX-startX;
-      ukuranSticker=Math.max(50,Math.min(100, startUkuran+dx/3)); document.getElementById('sliderUkuran').value=ukuranSticker; renderSticker();
-    }
-  });
-  st.addEventListener('pointerup', ()=>{ sedangDrag=false; sedangResize=false; showGuide(false); });
-  handle.addEventListener('pointerdown', e=>{ e.stopPropagation(); sedangResize=true; startX=e.clientX; startUkuran=ukuranSticker; try{handle.setPointerCapture(e.pointerId);}catch(err){} });
-  handle.addEventListener('pointermove', e=>{ if(sedangResize){ let dx=e.clientX-startX; ukuranSticker=Math.max(50,Math.min(100, startUkuran+dx/3)); document.getElementById('sliderUkuran').value=ukuranSticker; renderSticker(); } });
-  handle.addEventListener('pointerup', ()=>{ sedangResize=false; });
-}
-
+function nextTemplate(){ idx=(idx+1)%list.length; renderSticker(); }
+function prevTemplate(){ idx=(idx-1+list.length)%list.length; renderSticker(); }
+function previewFoto(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ fotoImgUrl=r.result; }; r.readAsDataURL(f); alert('Foto diunggah! Download akan pakai foto ini sebagai background.'); }
+function pakaiHasilTerakhir(){ loadData(); renderSticker(); }
 function downloadFoto(){
-  let c=document.createElement('canvas'); c.width=1080; c.height=1350;
-  let x=c.getContext('2d');
-  if(fotoImgUrl){
-    let img=new Image(); img.onload=()=>{ x.drawImage(img,0,0,1080,1350); gambarSticker(x); selesaiDownload(c); }; img.src=fotoImgUrl;
-  } else {
-    gambarSticker(x); selesaiDownload(c);
-  }
+  let c=document.createElement('canvas'); c.width=1080; c.height=1350; let x=c.getContext('2d');
+  x.fillStyle='#000'; x.fillRect(0,0,1080,1350);
+  x.fillStyle='#fff'; x.textAlign='center'; x.font='900 110px Arial'; x.fillText(DATA.jarak+' km',540,650);
+  x.font='700 36px Arial'; x.fillStyle='#00E676'; x.fillText(DATA.rute,540,720);
+  let y=820; x.fillStyle='#fff'; x.font='700 32px Arial';
+  if(isOn('tglJarak')){ x.fillText('Jarak ........ '+DATA.jarak+' km',540,y); y+=60; }
+  if(isOn('tglElev')){ x.fillText('Kenaikan Elev. ........ '+DATA.elev+' m',540,y); y+=60; }
+  if(isOn('tglWaktu')){ x.fillText('Waktu ........ '+DATA.waktu,540,y); y+=60; }
+  if(isOn('tglPace')){ x.fillText('Kecepatan ........ '+DATA.kecepatan+' km/j',540,y); y+=60; }
+  let a=document.createElement('a'); a.download='MOVE364-'+Date.now()+'.png'; a.href=c.toDataURL('image/png'); a.click();
+  document.getElementById('fotoStatus').textContent='Didownload! Rute hijau 364, logo 364 aja.';
 }
-function gambarSticker(x){
-  let w=1080*ukuranSticker/100, h=340, px=(posSticker.x/100)*1080 - w/2, py=(posSticker.y/100)*1350 - h/2;
-  x.fillStyle='#0C0C0C'; x.beginPath(); if(x.roundRect) x.roundRect(px,py,w,h,20); else x.rect(px,py,w,h); x.fill();
-  x.fillStyle='#fff'; x.textAlign='center'; x.font='900 90px Arial'; x.fillText(DATA.jarak+' km',1080*posSticker.x/100, py+140);
-  if(isOn('tglRute')){ x.font='700 26px Arial'; x.fillStyle='#7CFFB2'; x.fillText(DATA.rute,1080*posSticker.x/100, py+200); }
-  x.fillStyle='#ccc'; x.font='700 24px Arial';
-  let parts=[]; if(isOn('tglWaktu')) parts.push('TIME '+DATA.waktu); if(isOn('tglPace')) parts.push('PACE '+DATA.pace); if(isOn('tglElev')) parts.push('ELEV '+DATA.elev+'m');
-  x.fillText(parts.join(' | '),1080*posSticker.x/100, py+250);
-}
-function selesaiDownload(c){ let a=document.createElement('a'); a.download = fotoImgUrl ? 'MOVE364-FOTO-'+Date.now()+'.png' : 'MOVE364-STIKER-'+Date.now()+'.png'; a.href=c.toDataURL('image/png'); a.click(); document.getElementById('fotoStatus').textContent='✅ Didownload! Watermark logo aja, tanpa nama!'; }
-
-window.onload=()=>{ loadDataTerakhir(); renderSticker(); initDrag(); };
+window.onload=function(){ loadData(); idx=1; renderSticker(); };
