@@ -1,4 +1,4 @@
-// MOVE 364 - video.js v7 - REKAM langsung Template 3 Fullscreen + Kamera Nyala, SPEED km/jam, Data TIDAK DOUBLE!
+// MOVE 364 - video.js v7 BERSIH - REKAM langsung Template 3 Fullscreen + Kamera Nyala, SPEED km/jam
 let DATA = {jarak:10.87, waktu:'51:22', pace:"4'44", elev:192, mode:'lari', kecepatan:12.7};
 let idxV = 0;
 let listV = [{id:'timelapse', nama:'1. Timelapse - Dari Atas'}, {id:'flyover', nama:'2. Flyover 3D - Ngikutin Dari Belakang'}, {id:'live', nama:'3. Live - Overlay Atur Sendiri'}];
@@ -101,7 +101,6 @@ function drawFrame(){
       ctx.font='120px Arial'; ctx.textAlign='center'; ctx.fillText('🎥', w/2, h/2);
       ctx.font='700 36px Arial'; ctx.fillText('LIVE - UPLOAD VIDEO / LIVE KAMERA', w/2, h/2+80);
     }
-    // SPEEDOMETER - SELALU SPEED km/jam, PACE cuma di kotak kanan!
     let speedNow = DATA.mode==='sepeda' ? Math.round(8+22*((t%100)/100)) : Math.round(8+8*((t%100)/100));
     if(!playing) speedNow = DATA.mode==='sepeda' ? 22 : Math.round(DATA.kecepatan||12);
     let persen = Math.min(100, speedNow/40*100);
