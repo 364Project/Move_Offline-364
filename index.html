@@ -3,21 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE 364 - v49 BERSIH</title>
+<title>MOVE 364 - v50 FRESH</title>
 <meta name="theme-color" content="#0C3626">
-<link rel="stylesheet" href="style.css?=v49">
+<link rel="stylesheet" href="style.css?=v50">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
-<div class="head"><div class="topRow"><div class="logoBox">🏃</div><div><h1>MOVE OFFLINE 364</h1><p>Gerak Tanpa Internet • v49 BERSIH</p></div><span class="badge">v49 BERSIH</span></div></div>
+<div class="head"><div class="topRow"><div class="logoBox">🏃</div><div><h1>MOVE OFFLINE 364</h1><p>Gerak Tanpa Internet • v50 FRESH</p></div><span class="badge">v50 FRESH</span></div></div>
 
 <div class="page active" id="pageBeranda">
 <div class="card"><div class="judul">👤 Username</div>
 <input id="inUsername" placeholder="Isi Username kamu, ex: 364project" autocomplete="off">
 <p class="kecil" id="statusUsername">Isi Username dulu.</p>
-<div id="lastDataBox" class="kecil" style="display:none;background:#E8F5E9;padding:10px;border-radius:10px;margin-top:8px"></div>
 </div>
-
 <div class="card"><div class="judul">🗺️ Download Peta Offline - Pick Area</div>
 <p class="kecil">Cari tempat / Tap peta. Geser slider sampai 10 KM. Simpan!</p>
 <label>Lokasi - Cari Tempat</label>
@@ -30,21 +28,19 @@
 <div class="row" style="margin-top:8px"><button class="btnGold" onclick="simpanPetaOffline()">💾 Simpan Peta</button></div>
 <p class="kecil" id="statusPeta">Peta Offline: Belum disimpan.</p>
 </div>
-
 <div class="card"><div class="judul">📍 Peta Live</div><div id="map"></div>
 <div class="hud"><div><b id="hJarak">0.00</b><span>KM</span></div><div><b id="hWaktu">00:00</b><span>WAKTU</span></div><div><b id="hKalori">0</b><span>KALORI</span></div></div>
 <div class="speedBox"><span style="font-size:11px">KECEPATAN SAAT INI</span><br><b id="hSpeed">0.0</b> <span>km/jam</span><br><span id="hPace" style="font-size:12px">Pace -</span></div>
 <div class="row" style="margin-top:10px"><button class="btn2" onclick="tandaiKM()">📍 Tandai KM</button><button class="btn2" onclick="pusatMap()">🎯 Pusatkan</button></div>
 <p class="kecil" id="statusGPS">GPS: Mencari lokasi...</p>
 </div>
-
 <div class="card"><div class="judul">🏃 Mode + Mulai</div>
 <div class="row"><button class="modeBtn on" onclick="setMode('lari',this)">Lari</button><button class="modeBtn" onclick="setMode('jalan',this)">Jalan</button><button class="modeBtn" onclick="setMode('sepeda',this)">Sepeda</button></div>
 <div class="row" style="margin-top:10px"><button class="btn" id="btnMulaiStop" style="flex:1;font-size:20px;padding:16px" onclick="mulaiStop()">▶ MULAI</button></div>
-<div class="row" style="margin-top:8px"><button class="btnGold" onclick="syncVideo()">● SYNC VIDEO • Tandai + Live 0.3s + Boost</button></div>
-<p class="kecil" id="statusLiveData">Sync Video: Belum jalan.</p>
+<div class="row" style="margin-top:8px"><button class="btnGold" onclick="rekamVideo()">● REKAM VIDEO</button></div>
+<p class="kecil" id="statusLiveData">Rekam Video: Belum jalan. Pencet REKAM VIDEO, langsung loncat ke Studio, kamera nyala di web, GPS tidak loncat.</p>
 <p class="kecil" id="statusTandai">Tanda Video: Belum ada.</p>
-<p class="kecil">STOP = Auto masuk Riwayat. Lihat Riwayat pencet di bawah.</p>
+<p class="kecil">STOP = Auto masuk Riwayat.</p>
 </div>
 </div>
 
@@ -57,30 +53,8 @@
 <div class="card"><div class="judul">📊 Riwayat Aktivitas</div><div id="listRiwayat" class="kecil">Belum ada riwayat.</div><div class="row" style="margin-top:10px"><button class="btn2" onclick="hapusRiwayat()">Hapus Semua</button><button class="btn2" onclick="document.getElementById('fileGPX').click()">📂 Import GPX</button></div><input type="file" id="fileGPX" accept=".gpx" style="display:none" onchange="importGPX(event)"></div>
 </div>
 
-<div class="page" id="pageStudio">
-<div class="card"><div class="judul">📷 Studio Foto</div>
-<p class="kecil">Semua bisa diubah. Preview langsung berubah.</p>
-<div class="row"><div><label>Judul</label><input id="fotoJudul" value="RUN • MORNING RUN" oninput="buatFoto()"></div><div><label>Tanggal</label><input id="fotoTanggal" value="12 APR 2025" oninput="buatFoto()"></div></div>
-<div class="row" style="margin-top:8px"><div><label>Nama</label><input id="fotoNama" value="Atlet 364" oninput="buatFoto()"></div><div><label>Rute</label><input id="fotoRute" value="RIVERSIDE LOOP" oninput="buatFoto()"></div></div>
-<div class="row" style="margin-top:8px"><div><label>Jarak</label><input id="fotoJarak" value="10.24" oninput="buatFoto()"></div><div><label>Time</label><input id="fotoTime" value="48:37" oninput="buatFoto()"></div></div>
-<div class="row" style="margin-top:8px"><div><label>Pace</label><input id="fotoPace" value="4'44" oninput="buatFoto()"></div><div><label>Jam</label><input id="fotoJam" value="06:12 AM" oninput="buatFoto()"></div></div>
-<div style="margin-top:10px"><canvas id="fotoCanvas" width="1080" height="1350"></canvas><p class="kecil" id="fotoStatus">Pilih foto dulu.</p></div>
-<div class="row" style="margin-top:10px"><button class="btn2" onclick="document.getElementById('fileFoto').click()">📷 Pilih Foto</button><button class="btn" onclick="buatFoto()">✨ Buat Foto</button></div>
-<div class="row" style="margin-top:8px"><button class="btnGold" onclick="downloadFoto()">⬇ Download</button><button class="btn2" onclick="pakaiHasilTerakhir()">🔄 Pakai Hasil Terakhir</button></div>
-<input type="file" id="fileFoto" accept="image/*" style="display:none" onchange="previewFoto(event)">
-</div>
-<div class="card"><div class="judul">🎥 Studio Video - HUD</div>
-<div style="position:relative;background:#000;border-radius:14px;overflow:hidden"><video id="videoPlayer" controls playsinline style="min-height:220px"></video>
-<div style="position:absolute;inset:0;pointer-events:none;color:#fff;font-family:Arial"><div style="position:absolute;top:10px;left:12px"><div style="font-size:10px;color:#7CFFB2">Total Distance</div><div id="hudDist" style="font-size:22px;font-weight:900">38.53 KM</div></div><div style="position:absolute;top:10px;right:12px;text-align:right"><div style="font-size:10px;color:#7CFFB2">Heart Rate</div><div id="hudHR" style="font-size:20px;font-weight:900">150 BPM</div></div><div style="position:absolute;bottom:12px;right:12px;text-align:center"><div style="width:86px;height:86px;border-radius:50%;border:6px solid rgba(255,255,255,.25);border-top:6px solid #00E676;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.35)"><div id="hudSpeed" style="font-size:22px;font-weight:900">35</div><div style="font-size:9px">KM/H</div></div></div></div></div>
-<div class="row" style="margin-top:10px"><div><label>Distance (KM)</label><input id="inDist" type="number" value="38.53" oninput="updateHUDVideo()"></div><div><label>Speed</label><input id="inSpeed" type="number" value="35" oninput="updateHUDVideo()"></div></div>
-<div class="row" style="margin-top:8px"><div><label>Heart Rate</label><input id="inHR" type="number" value="150" oninput="updateHUDVideo()"></div><div><label>Rute Video</label><input id="inRuteVideo" value="RIVERSIDE LOOP" oninput="updateHUDVideo()"></div></div>
-<div class="row" style="margin-top:10px"><button class="btn2" onclick="document.getElementById('fileVideo').click()">🎥 Unggah Video</button><button class="btnGold" onclick="syncVideo()">● SYNC VIDEO</button></div>
-<input type="file" id="fileVideo" accept="video/*" style="display:none" onchange="previewVideo(event)">
-</div>
-</div>
-
-<div class="navBottom"><button class="on" onclick="showPage('pageBeranda',this)">🏠 Beranda</button><button onclick="showPage('pageRiwayat',this)">📊 Riwayat</button><button onclick="showPage('pageStudio',this)">📷 Studio</button></div>
+<div class="navBottom"><button class="on" onclick="showPage('pageBeranda',this)">🏠 Beranda</button><button onclick="showPage('pageRiwayat',this)">📊 Riwayat</button><button onclick="location.href='studio.html'">📷 Studio</button></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?=v49"></script>
+<script src="app.js?=v50"></script>
 </body>
 </html>
