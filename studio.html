@@ -3,18 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE 364 - STUDIO FOTO v54</title>
+<title>MOVE 364 - STUDIO FOTO v55</title>
 <meta name="theme-color" content="#0C3626">
-<link rel="stylesheet" href="style.css?=v54">
+<link rel="stylesheet" href="style.css?=v55">
 </head>
 <body>
-<div class="head"><div class="topRow"><img src="assets/icon.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE STUDIO 364</h1><p>Studio Foto • v54 Gaya Strava x 364</p></div><span class="badge">v54</span></div></div>
+<div class="head"><div class="topRow"><img src="assets/logo.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE STUDIO 364</h1><p>Studio Foto • v55 Drag + Putar</p></div><span class="badge">v55</span></div></div>
 <div class="page active">
 <div class="card" style="padding:10px">
-<div id="previewFoto" style="position:relative;width:100%;aspect-ratio:4/5;background:#000;border-radius:14px;overflow:hidden">
-<div id="stickerIsi" style="position:absolute;inset:0;background:#000;color:#fff"></div>
+<div id="previewFoto" style="position:relative;width:100%;aspect-ratio:4/5;background:#000;border-radius:14px;overflow:hidden;touch-action:none">
+<div id="stickerFoto" style="position:absolute;left:50%;top:50%;width:82%;background:#000;color:#fff;border:1px solid #222;border-radius:14px;padding:14px;touch-action:none;cursor:grab;z-index:5">
+<div id="stickerIsi"></div>
+<div id="handleRotate" style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:26px;height:26px;background:#00E676;border-radius:50%;border:2px solid #fff;cursor:grab;display:flex;align-items:center;justify-content:center;font-size:13px">🔄</div>
+<div id="handleResize" style="position:absolute;right:-8px;bottom:-8px;width:24px;height:24px;background:#FFD700;border-radius:50%;border:2px solid #fff;cursor:nwse-resize"></div>
 </div>
-<p class="kecil" style="text-align:center">Template full layar, tidak perlu drag. Tinggal ganti template + ON / OFF data di bawah!</p>
+<div id="guideV" style="display:none;position:absolute;top:0;bottom:0;left:50%;width:1px;background:#FF5252;z-index:10"></div>
+<div id="guideH" style="display:none;position:absolute;left:0;right:0;top:50%;height:1px;background:#FF5252;z-index:10"></div>
+</div>
+<p class="kecil" style="text-align:center">👆 Drag stiker untuk geser • Tarik titik kuning = besar / kecil • Tarik titik hijau 🔄 di atas = putar! • Garis merah = pas tengah!</p>
 </div>
 <div class="card" style="background:#0C0C0C;color:#fff;padding:12px">
 <div class="row" style="align-items:center;text-align:center">
@@ -23,21 +29,24 @@
 <button class="btnGold" onclick="nextTemplate()">⏩</button>
 </div>
 </div>
-<div class="card"><div class="judul">📋 Rincian Data - ON / OFF Aja</div>
+<div class="card"><div class="judul">📋 Rincian Data - ON / OFF Aja, 2 Banjar!</div>
 <p class="kecil" id="infoDataTerakhir">Memuat data terakhir...</p>
-<label style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><span>📏 Jarak <b id="valJarak">10.87 km</b></span><input type="checkbox" id="tglJarak" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
-<label style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><span>⏱️ Waktu <b id="valWaktu">51:22</b></span><input type="checkbox" id="tglWaktu" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
-<label style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><span>⚡ Pace / Kecepatan <b id="valPace">4'44 /km</b></span><input type="checkbox" id="tglPace" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
-<label style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><span>⛰️ Elevasi <b id="valElev">192 m</b></span><input type="checkbox" id="tglElev" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
-<label style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><span>🗺️ Rute <b id="valRute">Cibeuti</b></span><input type="checkbox" id="tglRute" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
-<label style="display:flex;justify-content:space-between;align-items:center;padding:10px 0"><span>© Watermark Logo 364 Aja</span><input type="checkbox" id="tglWatermark" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
-<div class="row" style="margin-top:12px"><button class="btn2" onclick="document.getElementById('fileFoto').click()">📷 Unggah Foto Sendiri</button><button class="btn" onclick="pakaiHasilTerakhir()">🔄 Pakai Hasil Terakhir</button></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>📏 Jarak<br><b id="valJarak">10.87 km</b></span><input type="checkbox" id="tglJarak" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>⏱️ Waktu<br><b id="valWaktu">51:22</b></span><input type="checkbox" id="tglWaktu" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>⚡ Pace<br><b id="valPace">4'44 /km</b></span><input type="checkbox" id="tglPace" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>⛰️ Elevasi<br><b id="valElev">192 m</b></span><input type="checkbox" id="tglElev" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>🗺️ Rute Gambar<br><b>Gambar Garis</b></span><input type="checkbox" id="tglRute" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>© Watermark<br><b>logo.png</b></span><input type="checkbox" id="tglWatermark" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
+</div>
+<div class="row" style="margin-top:12px"><div><label>Ukuran</label><input type="range" id="sliderUkuran" min="50" max="100" value="82" oninput="gantiUkuran()" style="width:100%"></div><div><label>Putar</label><input type="range" id="sliderPutar" min="-45" max="45" value="0" oninput="gantiPutar()" style="width:100%"></div></div>
+<div class="row" style="margin-top:12px"><button class="btn2" onclick="document.getElementById('fileFoto').click()">📷 Unggah Foto</button><button class="btn" onclick="pakaiHasilTerakhir()">🔄 Hasil Terakhir</button></div>
 <div class="row" style="margin-top:8px"><button class="btnGold" onclick="downloadFoto()">⬇ Download PNG</button></div>
 <p class="kecil" id="fotoStatus">Siap.</p>
 <input type="file" id="fileFoto" accept="image/*" style="display:none" onchange="previewFoto(event)">
 </div>
 </div>
 <div class="navBottom"><button onclick="location.href='index.html'">🏠 Beranda</button><button onclick="location.href='index.html'">📊 Riwayat</button><button class="on">📷 Studio</button></div>
-<script src="studio.js?=v54"></script>
+<script src="studio.js?=v55"></script>
 </body>
 </html>
