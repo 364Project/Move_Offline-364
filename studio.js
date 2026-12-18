@@ -115,20 +115,21 @@ function initUpload(){
   inp.addEventListener('change', function(){
     let f=inp.files[0]; if(!f) return;
     let r=new FileReader();
-    r.onload=function(){ document.getElementById('previewFoto').style.backgroundImage='url('+r.result+')'; document.getElementById('fotoStatus').textContent='Foto berhasil diunggah! Jadi background preview.'; };
+    r.onload=function(){ let p=document.getElementById('previewFoto'); p.style.backgroundImage='url('+r.result+')'; p.style.backgroundSize='cover'; p.style.backgroundPosition='center'; document.getElementById('fotoStatus').textContent='Foto berhasil diunggah! Jadi background.'; };
     r.readAsDataURL(f);
   });
 }
-// DOWNLOAD = PREVIEW PERSIS, PAKAI html2canvas!
+// DOWNLOAD - KALAU TANPA FOTO = TRANSPARAN, KALAU PAKAI FOTO = PAKAI FOTO!
 function downloadFoto(){
   let prev=document.getElementById('previewFoto');
+  let adaFoto = prev.style.backgroundImage && prev.style.backgroundImage!=='none' && prev.style.backgroundImage.indexOf('linear-gradient')===-1 && prev.style.backgroundImage.indexOf('url(')!==-1;
   document.getElementById('guideV').style.display='none'; document.getElementById('guideH').style.display='none'; document.getElementById('guideDiag').style.display='none'; document.getElementById('guideDiag2').style.display='none'; document.getElementById('labelPutar').style.display='none';
-  // Sembunyikan handle pas download biar bersih!
   let handles=document.querySelectorAll('.handleR, .handleS'); handles.forEach(function(h){ h.style.display='none'; });
   Object.keys(layers).forEach(function(n){ document.getElementById(layers[n].el).style.outline='none'; });
-  html2canvas(prev, {useCORS:true, scale:2, backgroundColor:'#000'}).then(function(canvas){
-    let a=document.createElement('a'); a.download='MOVE364-'+Date.now()+'.png'; a.href=canvas.toDataURL('image/png'); a.click();
-    document.getElementById('fotoStatus').textContent='Didownload! Sama persis kayak preview!';
+  // INI KUNCINYA: Kalau tidak ada foto, backgroundColor = null = TRANSPARAN! Kalau ada foto, pakai foto!
+  html2canvas(prev, {useCORS:true, scale:2, backgroundColor: adaFoto ? '#000' : null}).then(function(canvas){
+    let a=document.createElement('a'); a.download='MOVE364-TRANSPARAN-'+Date.now()+'.png'; a.href=canvas.toDataURL('image/png'); a.click();
+    document.getElementById('fotoStatus').textContent = adaFoto ? 'Didownload pakai foto!' : 'Didownload TRANSPARAN! Tanpa background hitam!';
     handles.forEach(function(h){ h.style.display='flex'; }); document.querySelectorAll('.handleS').forEach(function(h){ h.style.display='block'; });
     updateSemua();
   });
