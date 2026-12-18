@@ -7,8 +7,10 @@
 <meta name="theme-color" content="#0C3626">
 <link rel="stylesheet" href="style.css?=v61">
 <style>
-.mode-rekam .head, .mode-rekam .card, .mode-rekam .navBottom{display:none!important}
+.mode-rekam .head, .mode-rekam .navBottom{display:none!important}
 .mode-rekam .page{padding:0!important}
+.mode-rekam .page > .card:not(:first-child){display:none!important}
+.mode-rekam .page > .card:first-child{padding:0!important;background:transparent!important;box-shadow:none!important;border:none!important}
 .mode-rekam #previewVideo{height:100dvh!important;aspect-ratio:auto!important;border-radius:0!important}
 .mode-rekam #labelVideo{display:none!important}
 </style>
