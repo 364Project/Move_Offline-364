@@ -3,35 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE 364 - Studio Foto v6</title>
+<title>MOVE 364 - STUDIO FOTO v55</title>
 <meta name="theme-color" content="#0C3626">
-<link rel="stylesheet" href="style.css?=v62">
-<link rel="stylesheet" href="style-studio.css?=v6">
+<link rel="stylesheet" href="style.css?=v55">
 </head>
 <body>
-<div class="head"><div class="topRow"><img src="assets/logo.png" style="width:44px;height:44px;object-fit:contain"><div><h1>STUDIO FOTO 364</h1><p>Studio Foto • v6 FINAL</p></div><span class="badge">v6</span></div></div>
+<div class="head"><div class="topRow"><img src="assets/logo.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE STUDIO 364</h1><p>Studio Foto • v55 Drag + Putar</p></div><span class="badge">v55</span></div></div>
 <div class="page active">
 <div class="card" style="padding:10px">
-<div id="previewStudio" style="position:relative;width:100%;aspect-ratio:4/5;background:#111;border-radius:14px;overflow:hidden">
-<canvas id="canvasStudio" style="width:100%;height:100%;display:block"></canvas>
-<div id="layerRute" class="layerStudio" style="position:absolute;left:5%;top:10%;width:90%;height:50%;border:2px dashed #00E676;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center">🗺️ LAYER RUTE - Drag + Putar</div>
-<div id="layerData" class="layerStudio" style="position:absolute;left:8%;top:65%;width:60%;background:rgba(0,0,0,.7);color:#fff;padding:12px;border-radius:12px">Jarak <b id="txtJarakStudio">10.87 km</b><br>Waktu <b>51:22</b> • Pace <b>4'44 /km</b><br>Elev. <b>192 m</b></div>
-<div id="layerLogo" class="layerStudio" style="position:absolute;left:70%;top:75%;width:22%"><img src="assets/logo.png" style="width:100%"></div>
-<div style="position:absolute;left:12px;top:12px;background:#00E676;color:#000;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px">STUDIO</div>
+<div id="previewFoto" style="position:relative;width:100%;aspect-ratio:4/5;background:#000;border-radius:14px;overflow:hidden;touch-action:none">
+<div id="stickerFoto" style="position:absolute;left:50%;top:50%;width:82%;background:#000;color:#fff;border:1px solid #222;border-radius:14px;padding:14px;touch-action:none;cursor:grab;z-index:5">
+<div id="stickerIsi"></div>
+<div id="handleRotate" style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:26px;height:26px;background:#00E676;border-radius:50%;border:2px solid #fff;cursor:grab;display:flex;align-items:center;justify-content:center;font-size:13px">🔄</div>
+<div id="handleResize" style="position:absolute;right:-8px;bottom:-8px;width:24px;height:24px;background:#FFD700;border-radius:50%;border:2px solid #fff;cursor:nwse-resize"></div>
+</div>
+<div id="guideV" style="display:none;position:absolute;top:0;bottom:0;left:50%;width:1px;background:#FF5252;z-index:10"></div>
+<div id="guideH" style="display:none;position:absolute;left:0;right:0;top:50%;height:1px;background:#FF5252;z-index:10"></div>
+</div>
+<p class="kecil" style="text-align:center">👆 Drag stiker untuk geser • Tarik titik kuning = besar / kecil • Tarik titik hijau 🔄 di atas = putar! • Garis merah = pas tengah!</p>
+</div>
+<div class="card" style="background:#0C0C0C;color:#fff;padding:12px">
+<div class="row" style="align-items:center;text-align:center">
+<button class="btn2" onclick="prevTemplate()" style="background:#333;color:#fff">⏪</button>
+<div><b id="txtTemplateInfo">1 / 5</b><br><span id="txtTemplateNama" style="font-size:12px;opacity:.8">Template 1</span><br><span id="dotTemplate">● ○ ○ ○ ○</span></div>
+<button class="btnGold" onclick="nextTemplate()">⏩</button>
 </div>
 </div>
-<div class="card" style="background:#0C0C0C;color:#fff;padding:12px"><div class="row" style="align-items:center;text-align:center"><button class="btn2" onclick="prevTemplateStudio()" style="background:#333;color:#fff">⏪</button><div><b id="txtTemplateStudio">1 / 5</b><br><span id="txtNamaStudio">1. Classic</span></div><button class="btnGold" onclick="nextTemplateStudio()">⏩</button></div></div>
-<div class="card"><div class="judul">🎨 Kontrol Studio</div>
-<div class="row"><label>Layer Aktif</label><select id="selectLayer" onchange="setLayerAktif(this.value)" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;font-weight:700"><option value="rute">🗺️ Rute</option><option value="data">📋 Data</option><option value="logo">© Logo</option></select></div>
-<div class="row" style="margin-top:8px"><label>Ukuran Layer (max 70%)</label><input type="range" id="sliderUkuran" min="20" max="70" value="50" oninput="setUkuranLayer(this.value)" style="flex:1"></div>
-<div class="row" style="margin-top:8px"><label>Putar 360°</label><input type="range" id="sliderPutar" min="0" max="360" value="0" oninput="setPutarLayer(this.value)" style="flex:1"></div>
-<div class="row" style="margin-top:8px"><label>Rasio</label><select id="selectRasioStudio" onchange="setRasioStudio(this.value)" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;font-weight:700"><option value="4/5" selected>📱 4:5 Feed</option><option value="9/16">📱 9:16 Story</option><option value="1/1">⬛ 1:1 Kotak</option><option value="16/9">🖥️ 16:9 Youtube</option></select></div>
-<div class="row" style="margin-top:10px"><button class="btnGold" onclick="downloadStudio()">⬇ Download PNG</button><button class="btn2" onclick="document.getElementById('fileFotoStudio').click()">📷 Unggah Foto</button><button class="btn2" onclick="resetPosisiLayer()">🔄 Reset Posisi</button></div>
-<p class="kecil" id="statusStudio">Siap. Drag layer di preview untuk geser!</p>
-<input type="file" id="fileFotoStudio" accept="image/*" style="display:none">
+<div class="card"><div class="judul">📋 Rincian Data - ON / OFF Aja, 2 Banjar!</div>
+<p class="kecil" id="infoDataTerakhir">Memuat data terakhir...</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>📏 Jarak<br><b id="valJarak">10.87 km</b></span><input type="checkbox" id="tglJarak" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>⏱️ Waktu<br><b id="valWaktu">51:22</b></span><input type="checkbox" id="tglWaktu" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>⚡ Pace<br><b id="valPace">4'44 /km</b></span><input type="checkbox" id="tglPace" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>⛰️ Elevasi<br><b id="valElev">192 m</b></span><input type="checkbox" id="tglElev" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>🗺️ Rute Gambar<br><b>Gambar Garis</b></span><input type="checkbox" id="tglRute" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>© Watermark<br><b>logo.png</b></span><input type="checkbox" id="tglWatermark" checked onchange="renderSticker()" style="width:22px;height:22px;accent-color:#00E676"></label>
+</div>
+<div class="row" style="margin-top:12px"><div><label>Ukuran</label><input type="range" id="sliderUkuran" min="50" max="100" value="82" oninput="gantiUkuran()" style="width:100%"></div><div><label>Putar</label><input type="range" id="sliderPutar" min="-45" max="45" value="0" oninput="gantiPutar()" style="width:100%"></div></div>
+<div class="row" style="margin-top:12px"><button class="btn2" onclick="document.getElementById('fileFoto').click()">📷 Unggah Foto</button><button class="btn" onclick="pakaiHasilTerakhir()">🔄 Hasil Terakhir</button></div>
+<div class="row" style="margin-top:8px"><button class="btnGold" onclick="downloadFoto()">⬇ Download PNG</button></div>
+<p class="kecil" id="fotoStatus">Siap.</p>
+<input type="file" id="fileFoto" accept="image/*" style="display:none" onchange="previewFoto(event)">
 </div>
 </div>
-<div class="navBottom"><button onclick="location.href='index.html'">🏠 Beranda</button><button onclick="location.href='index.html'">📊 Riwayat</button><button class="on">📷 Studio Foto</button><button onclick="location.href='video.html'">🎥 Video</button></div>
-<script src="studio.js?=v6"></script>
+<div class="navBottom"><button onclick="location.href='index.html'">🏠 Beranda</button><button onclick="location.href='index.html'">📊 Riwayat</button><button class="on">📷 Studio</button></div>
+<script src="studio.js?=v55"></script>
 </body>
 </html>
