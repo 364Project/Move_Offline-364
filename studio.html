@@ -3,61 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE 364 - STUDIO v51</title>
+<title>MOVE 364 - STUDIO FOTO v52</title>
 <meta name="theme-color" content="#0C3626">
-<link rel="stylesheet" href="style.css?=v51">
-<link rel="stylesheet" href="style-studio.css?=v51">
+<link rel="stylesheet" href="style.css?=v52">
+<link rel="stylesheet" href="style-studio.css?=v52">
 </head>
 <body>
-<div class="head"><div class="topRow"><img src="assets/icon.png" onerror="this.onerror=null;this.src='assets/logo.png'" style="width:44px;height:44px;border-radius:0;background:transparent;object-fit:contain"><div><h1>MOVE STUDIO 364</h1><p>Template Foto + Video • v51 ASSET</p></div><span class="badge">v51 STUDIO</span></div></div>
+<div class="head"><div class="topRow"><img src="assets/icon.png" onerror="this.onerror=null;this.src='assets/logo.png'" style="width:44px;height:44px;border-radius:0;background:transparent;object-fit:contain"><div><h1>MOVE STUDIO 364</h1><p>Studio Foto • v52 FOTO DULU</p></div><span class="badge">v52 FOTO</span></div></div>
 
-<div class="page active" id="pageStudio">
-<div class="card"><div class="judul">📷 Template Foto - Bisa Nambah Terus!</div>
-<p class="kecil">Pilih template, ubah angka-nya, preview langsung berubah.</p>
-<div id="listTemplateFoto" style="margin-bottom:10px"></div>
-<div class="row"><div><label>Judul</label><input id="fotoJudul" value="RUN • MORNING RUN" oninput="buatFoto()"></div><div><label>Tanggal</label><input id="fotoTanggal" value="12 APR 2025" oninput="buatFoto()"></div></div>
-<div class="row" style="margin-top:8px"><div><label>Nama</label><input id="fotoNama" value="Atlet 364" oninput="buatFoto()"></div><div><label>Rute</label><input id="fotoRute" value="RIVERSIDE LOOP" oninput="buatFoto()"></div></div>
-<div class="row" style="margin-top:8px"><div><label>Jarak</label><input id="fotoJarak" value="10.24" oninput="buatFoto()"></div><div><label>Time</label><input id="fotoTime" value="48:37" oninput="buatFoto()"></div></div>
-<div class="row" style="margin-top:8px"><div><label>Pace</label><input id="fotoPace" value="4'44" oninput="buatFoto()"></div><div><label>Jam</label><input id="fotoJam" value="06:12 AM" oninput="buatFoto()"></div></div>
-<div style="margin-top:10px"><canvas id="fotoCanvas" width="1080" height="1350"></canvas><p class="kecil" id="fotoStatus">Pilih foto dulu.</p></div>
-<div class="row" style="margin-top:10px"><button class="btn2" onclick="document.getElementById('fileFoto').click()">📷 Pilih Foto</button><button class="btn" onclick="buatFoto()">✨ Buat Foto</button></div>
-<div class="row" style="margin-top:8px"><button class="btnGold" onclick="downloadFoto()">⬇ Download</button><button class="btn2" onclick="pakaiHasilTerakhir()">🔄 Pakai Hasil Terakhir (GPS)</button></div>
+<div class="page active">
+<!-- ATAS - PREVIEW -->
+<div class="card" style="padding:10px">
+<div id="previewFoto" style="position:relative;width:100%;aspect-ratio:4/5;background:#111;border-radius:14px;overflow:hidden;touch-action:none">
+<!-- Background Foto User -->
+<img id="bgFoto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none">
+<!-- STIKER TEMPLATE - BISA DI-DRAG + DI-BESAR-KECILKAN -->
+<div id="stickerFoto" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:82%;background:#0C0C0C;color:#fff;border-radius:14px;padding:16px;touch-action:none;cursor:grab">
+<div id="stickerIsi"></div>
+<div id="handleResize" style="position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff;cursor:nwse-resize"></div>
+</div>
+<!-- GARIS BANTU - MUNCUL PAS DRAG -->
+<div id="guideV" style="display:none;position:absolute;top:0;bottom:0;left:50%;width:1px;background:#FF5252;z-index:10"></div>
+<div id="guideH" style="display:none;position:absolute;left:0;right:0;top:50%;height:1px;background:#FF5252;z-index:10"></div>
+</div>
+<p class="kecil" style="text-align:center">👆 Drag stiker di preview untuk pindah • Tarik titik kuning di pojok untuk besar / kecil • Garis merah = pas tengah!</p>
+</div>
+
+<!-- TENGAH - INDIKATOR TEMPLATE + MAJU / MUNDUR -->
+<div class="card" style="background:#0C0C0C;color:#fff;padding:12px">
+<div class="row" style="align-items:center;text-align:center">
+<button class="btn2" onclick="prevTemplate()" style="background:#333;color:#fff">⏪</button>
+<div><b id="txtTemplateInfo" style="font-size:15px">1 / 4</b><br><span id="txtTemplateNama" style="font-size:12px;opacity:.8">Template 1: 1 Stat Gede</span><br><span id="dotTemplate" style="font-size:14px">● ○ ○ ○</span></div>
+<button class="btnGold" onclick="nextTemplate()">⏩</button>
+</div>
+</div>
+
+<!-- BAWAH - RINCIAN DATA -->
+<div class="card"><div class="judul">📋 Rincian Data - Isi Di Sini, Preview Langsung Berubah</div>
+<div class="row"><div><label>Jarak (KM)</label><input id="fotoJarak" value="10.87" oninput="renderSticker()"></div><div><label>Waktu</label><input id="fotoTime" value="51:22" oninput="renderSticker()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Pace (/km)</label><input id="fotoPace" value="4'44" oninput="renderSticker()"></div><div><label>Elevasi (m)</label><input id="fotoElev" value="192" oninput="renderSticker()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Judul Rute</label><input id="fotoRute" value="Lari Pagi Cibeuti" oninput="renderSticker()"></div><div><label>Nama</label><input id="fotoNama" value="Atlet 364" oninput="renderSticker()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Stat Gede Yang Ditampilin</label><select id="fotoStatGede" onchange="renderSticker()" style="width:100%;padding:11px;border:1px solid #ddd;border-radius:10px"><option value="jarak">Jarak</option><option value="waktu">Waktu</option><option value="elevasi">Elevasi</option><option value="pace">Pace</option></select></div><div><label>Ukuran Stiker</label><input type="range" id="sliderUkuran" min="50" max="100" value="82" oninput="gantiUkuran()" style="width:100%;margin-top:12px"></div></div>
+<div class="row" style="margin-top:12px"><button class="btn2" onclick="document.getElementById('fileFoto').click()">📷 Unggah Foto Sendiri</button><button class="btn" onclick="pakaiHasilTerakhir()">🔄 Pakai Hasil Terakhir (GPS)</button></div>
+<div class="row" style="margin-top:8px"><button class="btnGold" onclick="downloadFoto()">⬇ Download - Kalau Tidak Ada Foto, Jadi Stiker Transparan!</button></div>
+<p class="kecil" id="fotoStatus">Template 1 aktif. Drag stiker di preview untuk atur letak.</p>
 <input type="file" id="fileFoto" accept="image/*" style="display:none" onchange="previewFoto(event)">
 </div>
 
-<div class="card"><div class="judul">🎥 Template Video - Bisa Nambah Terus!</div>
-<p class="kecil">Pilih template HUD, ubah angka-nya. Pencet REKAM VIDEO, layar jadi fullscreen video + HUD.</p>
-<div id="listTemplateVideo" style="margin-bottom:10px"></div>
-<div style="position:relative;background:#000;border-radius:14px;overflow:hidden">
-<video id="videoPlayer" controls playsinline style="min-height:220px"></video>
-<div style="position:absolute;inset:0;pointer-events:none;color:#fff;font-family:Arial">
-<div style="position:absolute;top:10px;left:12px"><div style="font-size:10px;color:#7CFFB2">Total Distance</div><div id="hudDist" style="font-size:22px;font-weight:900">38.53 KM</div></div>
-<div style="position:absolute;top:10px;right:12px;text-align:right"><div style="font-size:10px;color:#7CFFB2">Heart Rate</div><div id="hudHR" style="font-size:20px;font-weight:900">150 BPM</div></div>
-<div style="position:absolute;bottom:12px;right:12px;text-align:center"><div style="width:86px;height:86px;border-radius:50%;border:6px solid rgba(255,255,255,.25);border-top:6px solid #00E676;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.35)"><div id="hudSpeed" style="font-size:22px;font-weight:900">35</div><div style="font-size:9px">KM/H</div></div></div>
-</div>
-</div>
-<div class="row" style="margin-top:10px"><div><label>Distance (KM)</label><input id="inDist" type="number" value="38.53" oninput="updateHUDVideo()"></div><div><label>Speed</label><input id="inSpeed" type="number" value="35" oninput="updateHUDVideo()"></div></div>
-<div class="row" style="margin-top:8px"><div><label>Heart Rate</label><input id="inHR" type="number" value="150" oninput="updateHUDVideo()"></div><div><label>Rute Video</label><input id="inRuteVideo" value="RIVERSIDE LOOP" oninput="updateHUDVideo()"></div></div>
-<div class="row" style="margin-top:10px"><button class="btnGold" onclick="rekamVideoLive()">● REKAM VIDEO</button><button class="btn2" onclick="stopRekamVideo()">■ STOP REKAM</button></div>
-<div class="row" style="margin-top:8px"><button class="btn2" onclick="document.getElementById('fileVideo').click()">🎥 Unggah Video Lama</button><button class="btn2" onclick="tandaiVideo()">📌 Tandai Video</button></div>
-<p class="kecil" id="statusRekam">Rekam: Belum jalan.</p>
-<input type="file" id="fileVideo" accept="video/*" style="display:none" onchange="previewVideo(event)">
-</div>
-</div>
-
-<!-- LAYAR REKAM FULLSCREEN - MUNCUL PAS PENCET REKAM VIDEO -->
-<div id="layarRekam" style="display:none;position:fixed;inset:0;background:#000;z-index:9999">
-<video id="videoFull" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
-<div style="position:absolute;inset:0;pointer-events:none;color:#fff;font-family:Arial">
-<div style="position:absolute;top:14px;left:14px"><div style="font-size:11px;color:#7CFFB2">Total Distance</div><div id="hudDistFull" style="font-size:26px;font-weight:900">38.53 KM</div><div style="font-size:11px;color:#7CFFB2;margin-top:8px">Heart Rate</div><div id="hudHRFull" style="font-size:22px;font-weight:900">150 BPM</div></div>
-<div style="position:absolute;top:14px;right:14px;text-align:right"><div style="background:#E53935;color:#fff;font-weight:900;font-size:13px;padding:6px 10px;border-radius:20px">● REC <span id="timerRekam">00:00</span></div><div style="margin-top:8px"><img src="assets/logo.png" style="width:48px;height:48px;border-radius:10px;background:#fff"></div></div>
-<div style="position:absolute;bottom:100px;right:16px;text-align:center"><div style="width:92px;height:92px;border-radius:50%;border:6px solid rgba(255,255,255,.3);border-top:6px solid #00E676;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.4)"><div id="hudSpeedFull" style="font-size:24px;font-weight:900">35</div><div style="font-size:9px">KM/H</div></div></div>
-<div style="position:absolute;bottom:110px;left:16px;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:10px;font-size:12px;font-weight:800">RUTE • <span id="hudRuteFull">RIVERSIDE LOOP</span></div>
-</div>
-<div style="position:absolute;bottom:22px;left:0;right:0;display:flex;justify-content:center;gap:10px"><button onclick="stopRekamVideo()" style="background:#E53935;color:#fff;border:0;padding:16px 28px;border-radius:30px;font-weight:900;font-size:16px">■ STOP REKAM</button></div>
+<div class="card"><div class="judul">🎥 Studio Video</div><p class="kecil">Video nyusul setelah Foto mateng! Sekarang fokus Foto dulu biar tidak numpuk.</p><button class="btn2" onclick="alert('Video nyusul setelah Foto mateng!')">🎥 Video - Coming Next</button></div>
 </div>
 
 <div class="navBottom"><button onclick="location.href='index.html'">🏠 Beranda</button><button onclick="location.href='index.html'">📊 Riwayat</button><button class="on">📷 Studio</button></div>
-<script src="studio.js?=v51"></script>
+<script src="studio.js?=v52"></script>
 </body>
 </html>
