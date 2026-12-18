@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MOVE 364 - VIDEO STUDIO v1</title>
+<meta name="theme-color" content="#0C3626">
+<link rel="stylesheet" href="style.css?=v59">
+</head>
+<body>
+<div class="head"><div class="topRow"><img src="assets/logo.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE VIDEO 364</h1><p>Video Studio • Timelapse + Flyover 3D + Live</p></div><span class="badge">v1</span></div></div>
+<div class="page active">
+<div class="card" style="padding:10px">
+<div id="previewVideo" style="position:relative;width:100%;aspect-ratio:4/5;background:#111;border-radius:14px;overflow:hidden">
+<canvas id="canvasVideo" style="width:100%;height:100%;display:block"></canvas>
+<div id="layerLogoVideo" style="position:absolute;right:12px;bottom:12px;width:54px;z-index:10"><img src="assets/logo.png" style="width:100%"></div>
+<div id="labelVideo" style="position:absolute;left:12px;top:12px;background:#00E676;color:#000;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px">TIMELAPSE</div>
+</div>
+<p class="kecil" style="text-align:center">Preview video, bentuk-nya samain kayak Foto, 3 layer juga: Rute + Data + Logo!</p>
+<div class="row" style="margin-top:8px"><button class="btn2" onclick="setRasio('4/5',this)">📱 4:5 Feed</button><button class="btn2" onclick="setRasio('9/16',this)">📱 9:16 Story</button><button class="btn2" onclick="setRasio('1/1',this)">⬛ 1:1 Kotak</button><button class="btn2" onclick="setRasio('16/9',this)">🖥️ 16:9 YT</button></div>
+</div>
+<div class="card" style="background:#0C0C0C;color:#fff;padding:12px">
+<div class="row" style="align-items:center;text-align:center">
+<button class="btn2" onclick="prevTemplateVideo()" style="background:#333;color:#fff">⏪</button>
+<div><b id="txtTemplateVideo">1 / 3</b><br><span id="txtNamaVideo">1. Timelapse</span></div>
+<button class="btnGold" onclick="nextTemplateVideo()">⏩</button>
+</div>
+<p class="kecil" style="text-align:center">1 = Timelapse • 2 = Flyover 3D • 3 = Live Capture</p>
+</div>
+<div class="card"><div class="judul">🎥 Kontrol Video</div>
+<div class="row"><button class="btnGold" onclick="playVideo()">▶️ Play</button><button class="btn2" onclick="pauseVideo()">⏸️ Pause</button><button class="btn" onclick="rekamVideo()">🔴 Rekam 10 Detik</button></div>
+<div class="row" style="margin-top:8px"><button class="btn2" onclick="document.getElementById('fileVideo').click()">🎞️ Pakai Video Live Kamu</button><button class="btn2" onclick="mulaiLive()">📷 Live Kamera</button></div>
+<p class="kecil" id="statusVideo">Siap. Data dari GPS terakhir.</p>
+<input type="file" id="fileVideo" accept="video/*" style="display:none">
+<div class="row" style="margin-top:8px"><button class="btnGold" onclick="downloadVideo()">⬇ Download Video (WebM)</button></div>
+<p class="kecil">Rasio aktif: <b id="txtRasio">4:5</b> • Durasi: 10 detik • Transparan: Tanpa foto = tembus, Pakai video = video jadi background!</p>
+</div>
+</div>
+<div class="navBottom"><button onclick="location.href='index.html'">🏠 Beranda</button><button onclick="location.href='index.html'">📊 Riwayat</button><button onclick="location.href='studio.html'">📷 Studio Foto</button><button class="on">🎥 Video</button></div>
+<script src="video.js?=v1"></script>
+</body>
+</html>
