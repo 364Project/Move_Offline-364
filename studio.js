@@ -1,4 +1,4 @@
-// MOVE 364 - studio.js v56 - 3 LAYER MISAH: RUTE / DATA / LOGO, PUTAR 360, DOWNLOAD = PREVIEW!
+// MOVE 364 - studio.js v59 - FULL BARU - 3 LAYER MISAH, PUTAR 360, DOWNLOAD = PREVIEW, TRANSPARAN!
 let list = [
   {id:'dotted', nama:'Template 1: Rute + Titik-Titik'},
   {id:'vertikal', nama:'Template 2: Data Vertikal'},
@@ -32,7 +32,9 @@ function updateLayer(nama){
   el.style.left=L.x+'%'; el.style.top=L.y+'%'; el.style.width=L.w+'%';
   el.style.transform='translate(-50%,-50%) rotate('+L.r+'deg)';
   el.style.outline = (nama===aktif) ? '2px dashed #00E676' : 'none';
-  el.style.display = (nama==='rute' && !isOn('tglRute')) ? 'none' : (nama==='logo' && !isOn('tglWatermark')) ? 'none' : 'block';
+  if(nama==='rute' && !isOn('tglRute')) el.style.display='none';
+  else if(nama==='logo' && !isOn('tglWatermark')) el.style.display='none';
+  else el.style.display='block';
   if(nama===aktif){
     document.getElementById('txtLayerAktif').textContent=nama.toUpperCase();
     document.getElementById('txtDerajat').textContent=Math.round(L.r)+'°';
@@ -49,9 +51,7 @@ function renderSemua(){
   document.getElementById('txtTemplateInfo').textContent=(idx+1)+' / '+list.length;
   document.getElementById('txtTemplateNama').textContent=t.nama;
   document.getElementById('dotTemplate').textContent=list.map(function(_,i){ return i===idx?'●':'○'; }).join(' ');
-  // RUTE = GAMBAR GARIS, BUKAN NAMA!
   document.getElementById('isiRute').innerHTML = '<svg viewBox="0 0 400 420" style="width:100%;height:auto;display:block"><path d="'+RUTE_PATH+'" fill="none" stroke="#00E676" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  // DATA - SESUAI TEMPLATE, TAPI TETAP 1 LAYER MISAH!
   let dataHTML='';
   if(t.id==='dotted'){
     if(isOn('tglJarak')) dataHTML+='<div style="display:flex;justify-content:space-between;padding:4px 0"><span>Jarak</span><span>........ '+DATA.jarak+' km</span></div>';
@@ -78,7 +78,13 @@ function prevTemplate(){ idx=(idx-1+list.length)%list.length; renderSemua(); }
 function gantiUkuran(){ layers[aktif].w=parseInt(document.getElementById('sliderUkuran').value); updateSemua(); }
 function gantiPutar(){ layers[aktif].r=parseInt(document.getElementById('sliderPutar').value); updateSemua(); }
 function pakaiHasilTerakhir(){ loadData(); renderSemua(); }
-// DRAG + RESIZE + PUTAR 360° PER LAYER!
+function resetLayer(){
+  layers.rute={x:50,y:35,w:70,r:0,el:'layerRute'};
+  layers.data={x:50,y:68,w:80,r:0,el:'layerData'};
+  layers.logo={x:50,y:88,w:18,r:0,el:'layerLogo'};
+  aktif='rute'; renderSemua();
+  document.getElementById('fotoStatus').textContent='Posisi direset, semua lurus lagi 0°!';
+}
 function initDrag(){
   let prev=document.getElementById('previewFoto');
   let mode=null, startX=0, startY=0, startL=null, startAngle=0, startR=0;
@@ -109,7 +115,6 @@ function initDrag(){
     hS.addEventListener('pointerup', function(){ mode=null; });
   });
 }
-// UNGGAH FOTO - DIBENERIN, LANGSUNG JADI BACKGROUND PREVIEW!
 function initUpload(){
   let inp=document.getElementById('fileFoto');
   inp.addEventListener('change', function(){
@@ -119,17 +124,15 @@ function initUpload(){
     r.readAsDataURL(f);
   });
 }
-// DOWNLOAD - KALAU TANPA FOTO = TRANSPARAN, KALAU PAKAI FOTO = PAKAI FOTO!
 function downloadFoto(){
   let prev=document.getElementById('previewFoto');
-  let adaFoto = prev.style.backgroundImage && prev.style.backgroundImage!=='none' && prev.style.backgroundImage.indexOf('linear-gradient')===-1 && prev.style.backgroundImage.indexOf('url(')!==-1;
+  let adaFoto = prev.style.backgroundImage && prev.style.backgroundImage.indexOf('url(')!==-1;
   document.getElementById('guideV').style.display='none'; document.getElementById('guideH').style.display='none'; document.getElementById('guideDiag').style.display='none'; document.getElementById('guideDiag2').style.display='none'; document.getElementById('labelPutar').style.display='none';
   let handles=document.querySelectorAll('.handleR, .handleS'); handles.forEach(function(h){ h.style.display='none'; });
   Object.keys(layers).forEach(function(n){ document.getElementById(layers[n].el).style.outline='none'; });
-  // INI KUNCINYA: Kalau tidak ada foto, backgroundColor = null = TRANSPARAN! Kalau ada foto, pakai foto!
-  html2canvas(prev, {useCORS:true, scale:2, backgroundColor: adaFoto ? '#000' : null}).then(function(canvas){
-    let a=document.createElement('a'); a.download='MOVE364-TRANSPARAN-'+Date.now()+'.png'; a.href=canvas.toDataURL('image/png'); a.click();
-    document.getElementById('fotoStatus').textContent = adaFoto ? 'Didownload pakai foto!' : 'Didownload TRANSPARAN! Tanpa background hitam!';
+  html2canvas(prev, {useCORS:true, scale:2, backgroundColor: adaFoto ? '#111' : null}).then(function(canvas){
+    let a=document.createElement('a'); a.download='MOVE364-'+Date.now()+'.png'; a.href=canvas.toDataURL('image/png'); a.click();
+    document.getElementById('fotoStatus').textContent = adaFoto ? 'Didownload pakai foto!' : 'Didownload TRANSPARAN! Tanpa background!';
     handles.forEach(function(h){ h.style.display='flex'; }); document.querySelectorAll('.handleS').forEach(function(h){ h.style.display='block'; });
     updateSemua();
   });
