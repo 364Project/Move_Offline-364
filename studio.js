@@ -149,4 +149,10 @@ function downloadFoto(){
     updateSemua();
   });
 }
+function setRasioFoto(r, btn){
+  let p=document.getElementById('previewFoto');
+  p.style.aspectRatio=r;
+  document.getElementById('txtRasioFoto').textContent=r;
+  document.getElementById('fotoStatus').textContent='Rasio diganti ke '+r+'! Download ikut rasio ini!';
+}
 window.onload=function(){ loadData(); renderSemua(); initDrag(); initUpload(); };
