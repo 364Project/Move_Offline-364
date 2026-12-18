@@ -3,58 +3,58 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE 364 - VIDEO v5</title>
+<title>MOVE 364 - v51 ASSET + REKAM</title>
 <meta name="theme-color" content="#0C3626">
-<link rel="stylesheet" href="style.css?=v61">
+<link rel="stylesheet" href="style.css?=v51">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
-<div class="head"><div class="topRow"><img src="assets/logo.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE VIDEO 364</h1><p>Video Studio • v5 FINAL</p></div><span class="badge">v5</span></div></div>
-<div class="page active">
-<div class="card" style="padding:10px">
-<div id="previewVideo" style="position:relative;width:100%;aspect-ratio:9/16;background:#111;border-radius:14px;overflow:hidden">
-<canvas id="canvasVideo" style="width:100%;height:100%;display:block;object-fit:cover"></canvas>
-<!-- OVERLAY LIVE - CUMA MUNCUL DI TEMPLATE 3 -->
-<div id="ovMap" class="ovLayer" style="position:absolute;left:68%;top:4%;width:28%;aspect-ratio:1;background:#121212;border-radius:50%;border:3px solid rgba(255,255,255,.4);z-index:10;touch-action:none;cursor:grab;display:none;align-items:center;justify-content:center;color:#fff;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.5)"><div><div style="font-size:22px">🗺️</div><div style="font-size:10px;font-weight:700;line-height:1.2">PETA<br>RUTE HIJAU</div><div style="font-size:18px;margin-top:2px">🚴</div></div><div class="ovHandle" style="position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div></div>
-<div id="ovSpeed" class="ovLayer" style="position:absolute;left:6%;top:74%;width:46%;background:rgba(0,0,0,.72);border-radius:18px;padding:10px 10px 8px;color:#fff;z-index:10;touch-action:none;cursor:grab;text-align:center;display:none;box-shadow:0 4px 20px rgba(0,0,0,.5)">
-<div style="position:relative;width:130px;height:72px;margin:0 auto;overflow:hidden">
-<svg viewBox="0 0 120 70" style="width:100%;height:100%;overflow:visible"><path d="M10,65 A55,55 0 0 1 110,65" fill="none" stroke="#333" stroke-width="10" stroke-linecap="round"/><path id="arcSpeed" d="M10,65 A55,55 0 0 1 110,65" fill="none" stroke="#00E676" stroke-width="10" stroke-linecap="round" stroke-dasharray="173" stroke-dashoffset="80"/><line id="jarumSpeed" x1="60" y1="60" x2="60" y2="16" stroke="#fff" stroke-width="3" stroke-linecap="round" style="transform-origin:60px 60px;transform:rotate(-40deg)"/><circle cx="60" cy="60" r="5" fill="#fff"/><circle cx="60" cy="60" r="2.5" fill="#FF5252"/></svg>
+<div class="head"><div class="topRow"><img src="assets/logo.png" style="width:44px;height:44px;border-radius:10px;background:#fff;object-fit:cover"><div><h1>MOVE OFFLINE 364</h1><p>Gerak Tanpa Internet • v51 ASSET</p></div><span class="badge">v51 ASSET</span></div></div>
+
+<div class="page active" id="pageBeranda">
+<div class="card"><div class="judul">👤 Username</div>
+<input id="inUsername" placeholder="Isi Username kamu, ex: 364project" autocomplete="off">
+<p class="kecil" id="statusUsername">Isi Username dulu.</p>
 </div>
-<div id="labelSpeedLive" style="font-size:11px;opacity:.8;letter-spacing:1px">SPEED</div>
-<div style="font-size:30px;font-weight:900;line-height:1;margin-top:2px"><span id="txtSpeedLive">22</span> <span style="font-size:13px;font-weight:700">km/jam</span></div>
-<div class="ovHandle" style="position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div>
+<div class="card"><div class="judul">🗺️ Download Peta Offline - Pick Area</div>
+<p class="kecil">Cari tempat / Tap peta. Geser slider sampai 10 KM. Simpan!</p>
+<label>Lokasi - Cari Tempat</label>
+<div class="row"><input id="inCariLokasi" placeholder="Ketik Alun-alun Tasik..." style="flex:1"><button class="btn2" onclick="cariLokasi()">🔍</button></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="btnPickArea" style="flex:1" onclick="togglePickArea()">◎ Pilih Area</button></div>
+<p class="kecil">📍 <span id="txtPickKoordinat">Belum dipilih</span></p>
+<label>Radius: <b id="txtRadius">2 KM</b></label>
+<input type="range" id="sliderRadius" min="1" max="10" step="1" value="2" oninput="gantiRadiusSlider()" style="width:100%">
+<div class="row" style="margin-top:8px"><button class="btn2" onclick="keLokasiSaya()">📍 Lokasi Saya</button><button class="btn2" onclick="hapusAreaPeta()">🗑 Hapus</button></div>
+<div class="row" style="margin-top:8px"><button class="btnGold" onclick="simpanPetaOffline()">💾 Simpan Peta</button></div>
+<p class="kecil" id="statusPeta">Peta Offline: Belum disimpan.</p>
 </div>
-<div id="ovData" class="ovLayer" style="position:absolute;left:56%;top:78%;width:40%;background:rgba(0,0,0,.72);border-radius:18px;padding:10px;color:#fff;z-index:10;touch-action:none;cursor:grab;display:none;box-shadow:0 4px 20px rgba(0,0,0,.5)"><div style="font-size:12px">📍 DISTANCE <b id="txtDistLive" style="float:right">12.4 km</b></div><div style="height:1px;background:rgba(255,255,255,.2);margin:6px 0"></div><div style="font-size:12px">⏱️ PACE <b id="txtPaceLive" style="float:right">4'44 /km</b></div><div class="ovHandle" style="position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div></div>
-<div id="ovLogo" class="ovLayer" style="position:absolute;left:42%;top:93%;width:16%;z-index:10;touch-action:none;cursor:grab;display:none"><img src="assets/logo.png" style="width:100%;display:block"><div class="ovHandle" style="position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div></div>
-<div id="labelVideo" style="position:absolute;left:12px;top:12px;background:#00E676;color:#000;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;z-index:20">TIMELAPSE</div>
+<div class="card"><div class="judul">📍 Peta Live</div><div id="map"></div>
+<div class="hud"><div><b id="hJarak">0.00</b><span>KM</span></div><div><b id="hWaktu">00:00</b><span>WAKTU</span></div><div><b id="hKalori">0</b><span>KALORI</span></div></div>
+<div class="speedBox"><span style="font-size:11px">KECEPATAN SAAT INI</span><br><b id="hSpeed">0.0</b> <span>km/jam</span><br><span id="hPace" style="font-size:12px">Pace -</span></div>
+<div class="row" style="margin-top:10px"><button class="btn2" onclick="tandaiKM()">📍 Tandai KM</button><button class="btn2" onclick="pusatMap()">🎯 Pusatkan</button></div>
+<p class="kecil" id="statusGPS">GPS: Mencari lokasi...</p>
 </div>
-<p class="kecil" style="text-align:center">v5: Speedometer Busur + Jarum • Preview tidak gepeng • Data tidak double!</p>
-</div>
-<div class="card" style="background:#0C0C0C;color:#fff;padding:12px">
-<div class="row" style="align-items:center;text-align:center">
-<button class="btn2" onclick="prevTemplateVideo()" style="background:#333;color:#fff">⏪</button>
-<div><b id="txtTemplateVideo">1 / 3</b><br><span id="txtNamaVideo">1. Timelapse - Dari Atas</span></div>
-<button class="btnGold" onclick="nextTemplateVideo()">⏩</button>
-</div>
-</div>
-<div class="card"><div class="judul">🎥 Kontrol Video - v5 Simpel!</div>
-<div class="row"><label>Rasio</label><select id="selectRasio" onchange="setRasio(this.value)" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;font-weight:700"><option value="4/5">📱 4:5 Feed</option><option value="9/16" selected>📱 9:16 Story</option><option value="1/1">⬛ 1:1 Kotak</option><option value="16/9">🖥️ 16:9 Youtube</option></select></div>
-<div class="row" style="margin-top:10px"><button class="btnGold" id="btnPlayPause" onclick="togglePlay()">▶️ Play</button><button class="btn" onclick="downloadVideo()">⬇ Download</button><button class="btn2" onclick="mulaiLive()">🎥 Live Kamera</button></div>
-<div class="row" style="margin-top:8px"><button class="btn2" onclick="document.getElementById('fileVideo').click()">🎞️ Upload Video Live</button><button class="btn2" onclick="modeLive('kamera')">📷 Live: Kamera Full</button><button class="btn2" onclick="modeLive('peta')">🗺️ Live: Peta + Kamera Kecil</button></div>
-<p class="kecil" id="statusVideo">Siap. Mode + Durasi otomatis ikut data Beranda.</p>
-<input type="file" id="fileVideo" accept="video/*" style="display:none">
-</div>
-<div class="card" id="panelOverlayLive" style="display:none"><div class="judul">⚙️ Pengaturan Overlay - Khusus Template 3 Live! A+B+C</div>
-<p class="kecil">A = ON/OFF • B = Drag geser di preview • C = Tarik titik kuning untuk besar/kecil! Speedometer busur + jarum tren cycling!</p>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>🗺️ Peta Lingkaran</span><input type="checkbox" id="tglOvMap" checked onchange="updateOverlay()" style="width:22px;height:22px;accent-color:#00E676"></label>
-<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>🚀 Speedometer Busur + Jarum</span><input type="checkbox" id="tglOvSpeed" checked onchange="updateOverlay()" style="width:22px;height:22px;accent-color:#00E676"></label>
-<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>📋 Distance + Pace</span><input type="checkbox" id="tglOvData" checked onchange="updateOverlay()" style="width:22px;height:22px;accent-color:#00E676"></label>
-<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>© Logo 364</span><input type="checkbox" id="tglOvLogo" checked onchange="updateOverlay()" style="width:22px;height:22px;accent-color:#00E676"></label>
-</div>
-<p class="kecil" style="margin-top:8px">Overlay aktif: <b id="txtOvAktif">PETA</b> • Klik overlay di preview untuk pilih, drag untuk geser, tarik titik kuning untuk besar/kecil!</p>
+<div class="card"><div class="judul">🏃 Mode + Mulai</div>
+<div class="row"><button class="modeBtn on" onclick="setMode('lari',this)"><img src="assets/lari.png" style="width:20px;height:20px;vertical-align:middle"> Lari</button><button class="modeBtn" onclick="setMode('jalan',this)"><img src="assets/jalan.png" style="width:20px;height:20px;vertical-align:middle"> Jalan</button><button class="modeBtn" onclick="setMode('sepeda',this)"><img src="assets/sepeda.png" style="width:20px;height:20px;vertical-align:middle"> Sepeda</button></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="btnMulaiStop" style="flex:1;font-size:20px;padding:16px" onclick="mulaiStop()">▶ MULAI</button></div>
+<div class="row" style="margin-top:8px"><button class="btnGold" onclick="rekamVideo()">● REKAM VIDEO</button></div>
+<p class="kecil" id="statusLiveData">Rekam Video: Pencet, langsung ke Studio, kamera fullscreen.</p>
+<p class="kecil" id="statusTandai">Tanda Video: Belum ada.</p>
+<p class="kecil">STOP = Auto masuk Riwayat.</p>
 </div>
 </div>
-<div class="navBottom"><button onclick="location.href='index.html'">🏠 Beranda</button><button onclick="location.href='index.html'">📊 Riwayat</button><button onclick="location.href='studio.html'">📷 Studio Foto</button><button class="on">🎥 Video</button></div>
-<script src="video.js?=v5"></script>
+
+<div class="page" id="pageRiwayat">
+<div class="card"><div class="judul">🔐 Login</div>
+<div class="row"><div><label>Username</label><input id="loginUsername" placeholder="Username"></div><div><label>PIN 4 Angka</label><input id="loginPIN" type="password" inputmode="numeric" maxlength="4" placeholder="1234"></div></div>
+<div class="row" style="margin-top:10px"><button class="btn" onclick="loginUser()">🔓 Login / Daftar</button><button class="btn2" onclick="logoutUser()">Keluar</button></div>
+<p class="kecil" id="statusLogin">Belum login.</p>
+</div>
+<div class="card"><div class="judul">📊 Riwayat Aktivitas</div><div id="listRiwayat" class="kecil">Belum ada riwayat.</div><div class="row" style="margin-top:10px"><button class="btn2" onclick="hapusRiwayat()">Hapus Semua</button><button class="btn2" onclick="document.getElementById('fileGPX').click()">📂 Import GPX</button></div><input type="file" id="fileGPX" accept=".gpx" style="display:none" onchange="importGPX(event)"></div>
+</div>
+
+<div class="navBottom"><button class="on" onclick="showPage('pageBeranda',this)">🏠 Beranda</button><button onclick="showPage('pageRiwayat',this)">📊 Riwayat</button><button onclick="location.href='studio.html'">📷 Studio</button></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js?=v51"></script>
 </body>
 </html>
