@@ -1,4 +1,4 @@
-/* MOVE 364 - style.css v49 BERSIH - FIX PETA NIMPA HEADER */
+/* MOVE 364 - style.css v50 FRESH - BERANDA ONLY */
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial;background:#0C3626;color:#222;padding-bottom:80px}
 .head{background:#0C3626;color:#fff;padding:14px 14px 10px;position:sticky;top:0;z-index:1000 !important}
@@ -22,7 +22,6 @@ input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size
 .btnRed{background:#E53935;color:#fff;border:0;padding:13px;border-radius:12px;font-weight:900;font-size:14px}
 .modeBtn{background:#eee;border:0;padding:11px;border-radius:20px;font-weight:800}
 .modeBtn.on{background:#0C3626;color:#fff}
-/* FIX PETA NIMPA HEADER - PETA DIKUNCI DI DALAM KARTU */
 #map{height:280px;width:100%;border-radius:14px;position:relative;z-index:0 !important;overflow:hidden}
 .leaflet-pane{z-index:1 !important}
 .leaflet-top,.leaflet-bottom{z-index:1 !important}
@@ -37,3 +36,5 @@ input{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size
 .navBottom button.on{color:#0C3626}
 canvas{width:100%;height:auto;border-radius:12px;background:#111}
 video{width:100%;border-radius:12px;background:#111}
+.chip{display:inline-block;background:#eee;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:700;margin:2px}
+.chip.on{background:#0C3626;color:#fff}
