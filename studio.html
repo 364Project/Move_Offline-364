@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MOVE 364 - STUDIO v47</title>
+<meta name="theme-color" content="#0C3626">
+<link rel="stylesheet" href="style.css?=v47">
+</head>
+<body>
+<div class="head">
+<div class="topRow"><img src="assets/logo.png"><div><h1>MOVE STUDIO 364</h1><p>Foto + Video • v47 STUDIO</p></div><span class="badge">v47 STUDIO</span></div>
+</div>
+
+<!-- [3] STUDIO FOTO -->
+<div class="page active" id="pageFoto">
+<div class="card"><div class="judul"><img src="assets/stopwatch.png"> [3] Studio Foto - Semua Bisa Di-Input</div>
+<p class="kecil">Semua angka bisa diubah. Ubah di sini, preview langsung berubah. Data dari Beranda otomatis kebaca.</p>
+<div style="margin-bottom:10px">
+<span class="chip on" onclick="setTemplateFoto('minimal',this)">Template 1: Minimal Hitam</span>
+<span class="chip" onclick="setTemplateFoto('foto',this)">Template 2: Nempel di Foto</span>
+</div>
+<div class="row"><div><label>Judul Atas</label><input id="fotoJudul" value="RUN • MORNING RUN" oninput="buatFoto()"></div><div><label>Tanggal</label><input id="fotoTanggal" value="12 APR 2025" oninput="buatFoto()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Nama / Atlet</label><input id="fotoNama" value="Atlet 364" oninput="buatFoto()"></div><div><label>Nama Rute</label><input id="fotoRute" value="RIVERSIDE LOOP" oninput="buatFoto()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Jarak</label><input id="fotoJarak" value="10.24" oninput="buatFoto()"></div><div><label>Satuan</label><input id="fotoSatuan" value="km" oninput="buatFoto()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Time</label><input id="fotoTime" value="48:37" oninput="buatFoto()"></div><div><label>Pace</label><input id="fotoPace" value="4'44" oninput="buatFoto()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Jam</label><input id="fotoJam" value="06:12 AM" oninput="buatFoto()"></div><div><label>Suhu</label><input id="fotoSuhu" value="12.4°C" oninput="buatFoto()"></div></div>
+<div style="margin-top:10px"><span class="chip on" onclick="toggleOverlay('logo',this)">✅ Logo 364</span><span class="chip on" onclick="toggleOverlay('piala',this)">✅ Piala + Medali</span><span class="chip on" onclick="toggleOverlay('rute',this)">✅ Rute / Map</span><span class="chip" onclick="toggleOverlay('confetti',this)">🎉 Confetti</span></div>
+<div style="margin-top:10px"><label>Putar Foto</label><div class="row"><button class="btn2" onclick="putarFoto(-90)">↩ -90°</button><button class="btn2" onclick="putarFoto(0)">0° Reset</button><button class="btn2" onclick="putarFoto(90)">↪ +90°</button></div></div>
+<div class="previewBox" style="margin-top:10px"><canvas id="fotoCanvas" width="1080" height="1350"></canvas><p class="kecil" id="fotoStatus">Pilih foto dulu.</p></div>
+<div class="row" style="margin-top:10px"><button class="btn2" onclick="document.getElementById('fileFoto').click()">📷 Pilih Foto</button><button class="btn" onclick="buatFoto()">✨ Buat Foto</button></div>
+<div class="row" style="margin-top:8px"><button class="btnGold" onclick="downloadFoto()">⬇ Download Foto Jadi</button><button class="btn2" onclick="pakaiHasilTerakhir()">🔄 Pakai Hasil Terakhir (GPS)</button></div>
+<input type="file" id="fileFoto" accept="image/*" style="display:none" onchange="previewFoto(event)">
+</div>
+</div>
+
+<!-- [4] STUDIO VIDEO -->
+<div class="page active" id="video" style="margin-top:12px">
+<div class="card"><div class="judul"><img src="assets/pin-km.png"> [4] Studio Video - HUD Telemetry</div>
+<p class="kecil">Semua angka di HUD bisa diubah manual. Rekam video di dalam sini biar GPS tidak loncat - coming next, sekarang upload dulu.</p>
+<div style="margin-bottom:10px">
+<span class="chip on" onclick="setTemplateVideo('hud',this)">Template: HUD Telemetry</span>
+<span class="chip" onclick="setTemplateVideo('simple',this)">Template: Simple Bawah</span>
+</div>
+<div style="position:relative;background:#000;border-radius:14px;overflow:hidden">
+<video id="videoPlayer" controls playsinline style="width:100%;display:block;min-height:220px;background:#111"></video>
+<div id="videoHUD" style="position:absolute;inset:0;pointer-events:none;color:#fff;font-family:Arial">
+<div style="position:absolute;top:10px;left:12px"><div style="font-size:10px;color:#7CFFB2;font-weight:700">Elevation</div><div id="hudElev" style="font-size:20px;font-weight:900">32 M</div><div style="font-size:10px;color:#7CFFB2;font-weight:700;margin-top:8px">Gradient</div><div id="hudGrad" style="font-size:20px;font-weight:900">0 %</div><div style="font-size:10px;color:#7CFFB2;font-weight:700;margin-top:8px">Total Distance</div><div id="hudDist" style="font-size:22px;font-weight:900">38.53 KM</div></div>
+<div style="position:absolute;top:10px;right:12px;text-align:right"><div style="font-size:10px;color:#7CFFB2;font-weight:700">Cadence</div><div id="hudCad" style="font-size:20px;font-weight:900">90 RPM</div><div style="font-size:10px;color:#7CFFB2;font-weight:700;margin-top:8px">Heart Rate</div><div id="hudHR" style="font-size:20px;font-weight:900">150 BPM</div></div>
+<div style="position:absolute;bottom:12px;left:12px;background:rgba(0,0,0,0.45);padding:6px 8px;border-radius:10px"><div style="font-size:11px;font-weight:800">N ↑</div><div style="font-size:10px;opacity:0.9">RUTE • <span id="hudRute">RIVERSIDE LOOP</span></div></div>
+<div style="position:absolute;bottom:12px;right:12px;text-align:center"><div style="width:86px;height:86px;border-radius:50%;border:6px solid rgba(255,255,255,0.25);border-top:6px solid #00E676;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.35)"><div id="hudSpeed" style="font-size:22px;font-weight:900;line-height:1">35</div><div style="font-size:9px;font-weight:800">KM/H</div></div></div>
+<div style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;background:rgba(0,0,0,0.45);padding:4px 10px;border-radius:20px"><span id="hudDerajat">2°</span> • <span id="hudJamVideo">06:12 AM</span></div>
+</div>
+<div id="videoBadge" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#FFD700;color:#0C3626;font-weight:900;font-size:11px;padding:4px 10px;border-radius:20px">● LIVE • MOVE 364</div>
+</div>
+<div class="row" style="margin-top:12px"><div><label>Elevation (M)</label><input id="inElev" type="number" value="32" oninput="updateHUDVideo()"></div><div><label>Gradient (%)</label><input id="inGrad" type="number" value="0" oninput="updateHUDVideo()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Total Distance (KM)</label><input id="inDist" type="number" step="0.01" value="38.53" oninput="updateHUDVideo()"></div><div><label>Speed (KM/H)</label><input id="inSpeed" type="number" value="35" oninput="updateHUDVideo()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Cadence (RPM)</label><input id="inCad" type="number" value="90" oninput="updateHUDVideo()"></div><div><label>Heart Rate (BPM)</label><input id="inHR" type="number" value="150" oninput="updateHUDVideo()"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Nama Rute Video</label><input id="inRuteVideo" value="RIVERSIDE LOOP" oninput="updateHUDVideo()"></div><div><label>Derajat / Jam</label><input id="inDerajat" value="2° • 06:12 AM" oninput="updateHUDVideo()"></div></div>
+<div class="row" style="margin-top:10px"><button class="btn2" onclick="document.getElementById('fileVideo').click()">🎥 Unggah Video</button><button class="btnGold" onclick="tandaiVideo()">● TANDAI VIDEO</button></div>
+<input type="file" id="fileVideo" accept="video/*" style="display:none" onchange="previewVideo(event)">
+<div class="row" style="margin-top:10px"><div><label>Offset Sinkron (detik)</label><input id="videoOffset" type="number" value="0"></div><div><label>Tanda Terakhir</label><input id="videoTanda" value="Belum ada tanda" readonly></div></div>
+<div id="listTandaVideo" class="kecil" style="margin-top:10px">Belum ada tanda video.</div>
+<div class="row" style="margin-top:10px"><button class="btn" onclick="downloadTandaVideo()">⬇ Download Tanda Video</button><button class="btn2" onclick="hapusTandaVideo()">Hapus Tanda</button></div>
+</div>
+</div>
+
+<div class="navBottom">
+<button onclick="location.href='index.html'">🏠 Beranda</button>
+<button onclick="location.href='index.html'">📊 Riwayat</button>
+<button class="on" onclick="window.scrollTo({top:0,behavior:'smooth'})">📷 Foto</button>
+<button onclick="document.getElementById('video').scrollIntoView({behavior:'smooth'})">🎥 Video</button>
+</div>
+<script src="studio.js?=v47"></script>
+</body>
+</html>
