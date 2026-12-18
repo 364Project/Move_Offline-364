@@ -7,7 +7,11 @@ let emoticonMode = {lari:'🏃', jalan:'🚶', sepeda:'🚴', hiking:'🥾'};
 let playing = false, t = 0, raf = null, videoEl = null, recorder = null, chunks = [];
 let modeLiveTipe = 'kamera';
 let ovAktif = 'map';
-let ovPos = {map:{x:68,y:4,w:28}, speed:{x:4,y:68,w:44}, data:{x:58,[STRIPPED] logo:{x:42,y:93,w:16}};
+let ovPos = {};
+ovPos.map = {x:68,y:4,w:28};
+ovPos.speed = {x:4,y:68,w:44};
+ovPos.data = {x:58,y:72,w:38};
+ovPos.logo = {x:42,y:93,w:16};
 let RUTE = [{x:0.12,y:0.82},{x:0.20,y:0.68},{x:0.28,y:0.72},{x:0.35,y:0.55},{x:0.42,y:0.60},{x:0.50,y:0.42},{x:0.58,y:0.48},{x:0.65,y:0.30},{x:0.73,y:0.35},{x:0.82,y:0.18},{x:0.90,y:0.25}];
 try{
   let tRaw = JSON.parse(localStorage.getItem('track364')||'null');
