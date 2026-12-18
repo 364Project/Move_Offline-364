@@ -1,4 +1,4 @@
-// MOVE 364 - video.js v5 - Speedometer BUSUR + JARUM, Preview TIDAK GEPENG, Data TIDAK DOUBLE!
+// MOVE 364 - video.js v7 - REKAM langsung Template 3 Fullscreen + Kamera Nyala, SPEED km/jam, Data TIDAK DOUBLE!
 let DATA = {jarak:10.87, waktu:'51:22', pace:"4'44", elev:192, mode:'lari', kecepatan:12.7};
 let idxV = 0;
 let listV = [{id:'timelapse', nama:'1. Timelapse - Dari Atas'}, {id:'flyover', nama:'2. Flyover 3D - Ngikutin Dari Belakang'}, {id:'live', nama:'3. Live - Overlay Atur Sendiri'}];
@@ -7,7 +7,7 @@ let emoticonMode = {lari:'🏃', jalan:'🚶', sepeda:'🚴', hiking:'🥾'};
 let playing = false, t = 0, raf = null, videoEl = null, recorder = null, chunks = [];
 let modeLiveTipe = 'kamera';
 let ovAktif = 'map';
-let ovPos = {map:{x:68,y:4,w:28}, speed:{x:4,y:68,w:44}, data:{x:58,y:72,w:38}, logo:{x:42,y:93,w:16}};
+let ovPos = {map:{x:68,y:4,w:28}, speed:{x:4,y:68,w:44}, data:{x:58,[STRIPPED] logo:{x:42,y:93,w:16}};
 let RUTE = [{x:0.12,y:0.82},{x:0.20,y:0.68},{x:0.28,y:0.72},{x:0.35,y:0.55},{x:0.42,y:0.60},{x:0.50,y:0.42},{x:0.58,y:0.48},{x:0.65,y:0.30},{x:0.73,y:0.35},{x:0.82,y:0.18},{x:0.90,y:0.25}];
 try{
   let tRaw = JSON.parse(localStorage.getItem('track364')||'null');
@@ -29,7 +29,6 @@ function setRasio(r){
   rasio=r;
   document.getElementById('previewVideo').style.aspectRatio=r;
   document.getElementById('selectRasio').value=r;
-  // FIX GEPENG: Canvas harus ikut rasio preview, jangan dipaksa 1080x1350 terus!
   drawFrame();
 }
 function nextTemplateVideo(){ idxV=(idxV+1)%listV.length; updateVideoInfo(); }
@@ -44,7 +43,6 @@ function updateVideoInfo(){
 }
 function updateOverlay(){
   let show = listV[idxV].id==='live';
-  // Map: flex karena bulat, Speed/Data/Logo: block
   document.getElementById('ovMap').style.display = (show && isOv('tglOvMap')) ? 'flex' : 'none';
   document.getElementById('ovSpeed').style.display = (show && isOv('tglOvSpeed')) ? 'block' : 'none';
   document.getElementById('ovData').style.display = (show && isOv('tglOvData')) ? 'block' : 'none';
@@ -66,7 +64,6 @@ function gambarPetaDark(ctx, w, h, camX, camY, zoom){
 }
 function drawFrame(){
   let cv=document.getElementById('canvasVideo'); if(!cv) return; let ctx=cv.getContext('2d');
-  // FIX GEPENG: w/h canvas harus SAMA dengan rasio yang dipilih, jangan 1080x1350 terus!
   let w=1080, h=1350;
   if(rasio==='9/16') h=1920;
   if(rasio==='1/1') h=1080;
@@ -79,10 +76,8 @@ function drawFrame(){
   let titik = RUTE[Math.min(n-1, RUTE.length-1)];
   let jarakNow = (DATA.jarak * prog).toFixed(2);
   if(listV[idxV].id==='live'){
-    // LIVE: Canvas CUMA gambar background video / peta, TIDAK gambar data lagi! Data-nya di HTML Overlay, biar TIDAK DOUBLE!
     if(videoEl){
       if(modeLiveTipe==='kamera'){
-        // Cover, biar tidak gepeng: potong tengah, bukan tarik!
         let vw=videoEl.videoWidth||w, vh=videoEl.videoHeight||h;
         let s=Math.max(w/vw, h/vh);
         let dw=vw*s, dh=vh*s;
@@ -106,9 +101,9 @@ function drawFrame(){
       ctx.font='120px Arial'; ctx.textAlign='center'; ctx.fillText('🎥', w/2, h/2);
       ctx.font='700 36px Arial'; ctx.fillText('LIVE - UPLOAD VIDEO / LIVE KAMERA', w/2, h/2+80);
     }
-    // SPEEDOMETER BUSUR + JARUM - Tren cycling! Update HTML Overlay aja!
+    // SPEEDOMETER - SELALU SPEED km/jam, PACE cuma di kotak kanan!
     let speedNow = DATA.mode==='sepeda' ? Math.round(8+22*((t%100)/100)) : Math.round(8+8*((t%100)/100));
-    if(!playing) speedNow = DATA.mode==='sepeda' ? 22 : 12;
+    if(!playing) speedNow = DATA.mode==='sepeda' ? 22 : Math.round(DATA.kecepatan||12);
     let persen = Math.min(100, speedNow/40*100);
     let warnaSpeed = persen<50 ? '#00E676' : persen<80 ? '#FFD700' : '#FF5252';
     let jarum = document.getElementById('jarumSpeed');
@@ -116,16 +111,15 @@ function drawFrame(){
     if(jarum){ jarum.style.transform = 'rotate('+(-90 + persen*1.8)+'deg)'; }
     if(arc){ arc.style.stroke = warnaSpeed; arc.style.strokeDashoffset = 173 - (173*persen/100); }
     let elSpeed=document.getElementById('txtSpeedLive');
-    if(elSpeed){ elSpeed.textContent = DATA.mode==='sepeda' ? speedNow : DATA.pace; }
-       let elLabel=document.getElementById('labelSpeedLive');
-    if(elLabel){ elLabel.textContent = DATA.mode==='sepeda' ? 'SPEED' : 'PACE'; }
+    if(elSpeed){ elSpeed.textContent = speedNow; }
+    let elLabel=document.getElementById('labelSpeedLive');
+    if(elLabel){ elLabel.textContent = 'SPEED'; }
     let elSatuan=document.getElementById('satuanSpeedLive');
-    if(elSatuan){ elSatuan.textContent = DATA.mode==='sepeda' ? 'km/jam' : '/km'; }
+    if(elSatuan){ elSatuan.textContent = 'km/jam'; }
     let elDist=document.getElementById('txtDistLive'); if(elDist) elDist.textContent = DATA.jarak+' km';
     let elPace=document.getElementById('txtPaceLive'); if(elPace) elPace.textContent = DATA.pace+' /km';
-    return; // STOP! Jangan gambar data di canvas lagi buat Live!
+    return;
   } else {
-    // Timelapse / Flyover: Data-nya di canvas, karena HTML Overlay disembunyikan!
     let camX=0, camY=0, zoom=1;
     if(listV[idxV].id==='flyover'){ camX = titik.x - 0.5/1.8; camY = titik.y - 0.55/1.8; zoom=1.8; }
     gambarPetaDark(ctx, w, h, camX, camY, zoom);
@@ -211,4 +205,14 @@ function initOvDrag(){
     h.addEventListener('pointerup', function(){ mode=null; });
   });
 }
-window.onload=function(){ loadDataV(); setRasio('9/16'); updateVideoInfo(); initOvDrag(); drawFrame(); };
+window.onload=function(){
+  loadDataV(); setRasio('9/16');
+  let q=new URLSearchParams(location.search);
+  if(q.get('live')==='1'){
+    idxV=2; document.body.classList.add('mode-rekam');
+    updateVideoInfo(); initOvDrag(); drawFrame();
+    setTimeout(function(){ mulaiLive(); }, 300);
+  } else {
+    updateVideoInfo(); initOvDrag(); drawFrame();
+  }
+};
