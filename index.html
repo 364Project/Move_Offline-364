@@ -3,33 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE 364 - Beranda v6</title>
+<title>MOVE 364 - Beranda</title>
 <meta name="theme-color" content="#0C3626">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?=v62">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="head"><div class="topRow"><img src="assets/logo.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE 364</h1><p>Move Offline • v6 FINAL</p></div><span class="badge">v6</span></div></div>
+<div class="head"><div class="topRow"><img src="assets/logo.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE 364</h1><p>Move Offline</p></div><span class="badge">v5</span></div></div>
 <div class="page active">
 <div class="card"><div class="judul">👤 Profil</div>
-<div class="row"><label>Username</label><input id="inputUsername" type="text" placeholder="Isi Username, misal Ega" oninput="saveUsername(this.value)" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd"></div>
+<div class="row"><label>Username</label><input id="inputUsername" type="text" placeholder="Isi Username, misal Ega" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd"></div>
 <p class="kecil" id="txtUsernameInfo">Isi Username dulu.</p>
-<div class="row" style="margin-top:8px"><label>Mode</label><select id="selectMode" onchange="saveMode(this.value)" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;font-weight:700"><option value="lari">🏃 Lari</option><option value="jalan">🚶 Jalan</option><option value="sepeda">🚴 Sepeda</option><option value="hiking">🥾 Hiking</option></select></div>
-<div class="row" style="margin-top:8px"><label id="labelRadius">Radius: 4 KM</label><input id="inputRadius" type="range" min="1" max="10" value="4" oninput="saveRadius(this.value)" style="flex:1"></div>
+<div class="row" style="margin-top:8px"><label>Mode</label><select id="selectMode" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;font-weight:700"><option value="lari">🏃 Lari</option><option value="jalan">🚶 Jalan</option><option value="sepeda">🚴 Sepeda</option><option value="hiking">🥾 Hiking</option></select></div>
+<div class="row" style="margin-top:8px"><label id="labelRadius">Radius: 4 KM</label><input id="inputRadius" type="range" min="1" max="10" value="4" style="flex:1"></div>
 </div>
-<div class="card"><div class="judul">📍 Peta Live</div><div id="petaBeranda" style="width:100%;height:280px;background:#121212;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center"><div><div style="font-size:40px">🗺️</div><div>Peta Live • Rute Hijau</div><div id="txtPetaInfo" style="font-size:12px;opacity:.7">Tap Pilih Area untuk pick titik start</div></div></div>
+<div class="card"><div class="judul">📍 Peta Live</div><div style="width:100%;height:280px;background:#121212;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center"><div><div style="font-size:40px">🗺️</div><div>Peta Live • Rute Hijau</div></div></div>
 <div class="row" style="margin-top:10px"><button class="btn2" onclick="togglePick()">📍 Pilih Area</button><button class="btn2" id="btnBatalPick" onclick="batalPick()" style="display:none">❌ Batal Pick</button><button class="btn" onclick="pusatPeta()">🎯 Pusat</button></div>
-<p class="kecil" id="txtPickInfo">Mode Pick: OFF • Tap Pilih Area, terus tap peta untuk set start.</p>
+<p class="kecil" id="txtPickInfo">Mode Pick: OFF</p>
 </div>
 <div class="card"><div class="judul">⏱️ Rekam Aktivitas</div>
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center"><div><div class="kecil">JARAK</div><b id="txtJarakBeranda">0.00 km</b></div><div><div class="kecil">WAKTU</div><b id="txtWaktuBeranda">00:00</b></div><div><div class="kecil">PACE</div><b id="txtPaceBeranda">- /km</b></div></div>
 <div class="row" style="margin-top:12px"><button class="btnGold" id="btnRekam" onclick="toggleRekam()">▶️ Mulai Rekam</button><button class="btn" onclick="stopRekam()">⏹️ Stop & Simpan</button></div>
-<div class="row" style="margin-top:8px"><button class="btnGold" onclick="location.href='video.html?live=1'" style="width:100%">🎥 Live Fullscreen Video</button></div>
-<p class="kecil" id="statusBeranda">Siap. Rekam di sini, Video di Video Studio.</p>
+<p class="kecil" id="statusBeranda">Siap.</p>
 </div>
 <div class="card"><div class="judul">📊 Riwayat Terakhir</div><p id="txtRiwayat">Belum ada riwayat. Rekam dulu bro!</p><div class="row" style="margin-top:8px"><button class="btn2" onclick="location.href='studio.html'">📷 Buka Studio Foto</button><button class="btn2" onclick="location.href='video.html'">🎥 Buka Video Studio</button></div></div>
 </div>
 <div class="navBottom"><button class="on">🏠 Beranda</button><button onclick="location.href='index.html'">📊 Riwayat</button><button onclick="location.href='studio.html'">📷 Studio Foto</button><button onclick="location.href='video.html'">🎥 Video</button></div>
-<script src="app.js?=v6"></script>
+<script src="app.js"></script>
 </body>
 </html>
