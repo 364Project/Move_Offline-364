@@ -127,12 +127,24 @@ function initUpload(){
 function downloadFoto(){
   let prev=document.getElementById('previewFoto');
   let adaFoto = prev.style.backgroundImage && prev.style.backgroundImage.indexOf('url(')!==-1;
+  // SIMPAN DULU BACKGROUND ASLI-nya!
+  let bgAsli = prev.style.background;
+  let bgImgAsli = prev.style.backgroundImage;
   document.getElementById('guideV').style.display='none'; document.getElementById('guideH').style.display='none'; document.getElementById('guideDiag').style.display='none'; document.getElementById('guideDiag2').style.display='none'; document.getElementById('labelPutar').style.display='none';
   let handles=document.querySelectorAll('.handleR, .handleS'); handles.forEach(function(h){ h.style.display='none'; });
   Object.keys(layers).forEach(function(n){ document.getElementById(layers[n].el).style.outline='none'; });
+  // INI KUNCINYA: Kalau tanpa foto, COPOT background #111-nya dulu, jadi transparan beneran!
+  if(!adaFoto){
+    prev.style.background='transparent';
+    prev.style.backgroundImage='none';
+    prev.style.backgroundColor='transparent';
+  }
   html2canvas(prev, {useCORS:true, scale:2, backgroundColor: adaFoto ? '#111' : null}).then(function(canvas){
-    let a=document.createElement('a'); a.download='MOVE364-'+Date.now()+'.png'; a.href=canvas.toDataURL('image/png'); a.click();
-    document.getElementById('fotoStatus').textContent = adaFoto ? 'Didownload pakai foto!' : 'Didownload TRANSPARAN! Tanpa background!';
+    let a=document.createElement('a'); a.download='MOVE364-TRANSPARAN-'+Date.now()+'.png'; a.href=canvas.toDataURL('image/png'); a.click();
+    document.getElementById('fotoStatus').textContent = adaFoto ? 'Didownload pakai foto!' : 'Didownload TRANSPARAN! Tanpa background hitam!';
+    // BALIKIN LAGI background preview-nya biar tetap keliatan di layar!
+    prev.style.background=bgAsli;
+    prev.style.backgroundImage=bgImgAsli;
     handles.forEach(function(h){ h.style.display='flex'; }); document.querySelectorAll('.handleS').forEach(function(h){ h.style.display='block'; });
     updateSemua();
   });
