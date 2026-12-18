@@ -3,18 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE 364 - STUDIO v50</title>
+<title>MOVE 364 - STUDIO v51</title>
 <meta name="theme-color" content="#0C3626">
-<link rel="stylesheet" href="style.css?=v50">
-<link rel="stylesheet" href="style-studio.css?=v50">
+<link rel="stylesheet" href="style.css?=v51">
+<link rel="stylesheet" href="style-studio.css?=v51">
 </head>
 <body>
-<div class="head"><div class="topRow"><div class="logoBox">📷</div><div><h1>MOVE STUDIO 364</h1><p>Template Foto + Video • v50 FRESH</p></div><span class="badge">v50 STUDIO</span></div></div>
+<div class="head"><div class="topRow"><img src="assets/logo.png" style="width:44px;height:44px;border-radius:10px;background:#fff;object-fit:cover"><div><h1>MOVE STUDIO 364</h1><p>Template Foto + Video • v51 ASSET</p></div><span class="badge">v51 STUDIO</span></div></div>
 
 <div class="page active" id="pageStudio">
-<!-- TEMPLATE FOTO -->
 <div class="card"><div class="judul">📷 Template Foto - Bisa Nambah Terus!</div>
-<p class="kecil">Pilih template, ubah angka-nya, preview langsung berubah. Nambah template baru tinggal tambah di studio.js.</p>
+<p class="kecil">Pilih template, ubah angka-nya, preview langsung berubah.</p>
 <div id="listTemplateFoto" style="margin-bottom:10px"></div>
 <div class="row"><div><label>Judul</label><input id="fotoJudul" value="RUN • MORNING RUN" oninput="buatFoto()"></div><div><label>Tanggal</label><input id="fotoTanggal" value="12 APR 2025" oninput="buatFoto()"></div></div>
 <div class="row" style="margin-top:8px"><div><label>Nama</label><input id="fotoNama" value="Atlet 364" oninput="buatFoto()"></div><div><label>Rute</label><input id="fotoRute" value="RIVERSIDE LOOP" oninput="buatFoto()"></div></div>
@@ -26,13 +25,12 @@
 <input type="file" id="fileFoto" accept="image/*" style="display:none" onchange="previewFoto(event)">
 </div>
 
-<!-- TEMPLATE VIDEO -->
 <div class="card"><div class="judul">🎥 Template Video - Bisa Nambah Terus!</div>
-<p class="kecil">Pilih template HUD, ubah angka-nya. Tombol REKAM VIDEO nyalain kamera di web, tidak perlu pindah aplikasi.</p>
+<p class="kecil">Pilih template HUD, ubah angka-nya. Pencet REKAM VIDEO, layar jadi fullscreen video + HUD.</p>
 <div id="listTemplateVideo" style="margin-bottom:10px"></div>
 <div style="position:relative;background:#000;border-radius:14px;overflow:hidden">
-<video id="videoPlayer" controls playsinline autoplay muted style="min-height:220px"></video>
-<div id="videoHUD" style="position:absolute;inset:0;pointer-events:none;color:#fff;font-family:Arial">
+<video id="videoPlayer" controls playsinline style="min-height:220px"></video>
+<div style="position:absolute;inset:0;pointer-events:none;color:#fff;font-family:Arial">
 <div style="position:absolute;top:10px;left:12px"><div style="font-size:10px;color:#7CFFB2">Total Distance</div><div id="hudDist" style="font-size:22px;font-weight:900">38.53 KM</div></div>
 <div style="position:absolute;top:10px;right:12px;text-align:right"><div style="font-size:10px;color:#7CFFB2">Heart Rate</div><div id="hudHR" style="font-size:20px;font-weight:900">150 BPM</div></div>
 <div style="position:absolute;bottom:12px;right:12px;text-align:center"><div style="width:86px;height:86px;border-radius:50%;border:6px solid rgba(255,255,255,.25);border-top:6px solid #00E676;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.35)"><div id="hudSpeed" style="font-size:22px;font-weight:900">35</div><div style="font-size:9px">KM/H</div></div></div>
@@ -47,7 +45,19 @@
 </div>
 </div>
 
+<!-- LAYAR REKAM FULLSCREEN - MUNCUL PAS PENCET REKAM VIDEO -->
+<div id="layarRekam" style="display:none;position:fixed;inset:0;background:#000;z-index:9999">
+<video id="videoFull" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
+<div style="position:absolute;inset:0;pointer-events:none;color:#fff;font-family:Arial">
+<div style="position:absolute;top:14px;left:14px"><div style="font-size:11px;color:#7CFFB2">Total Distance</div><div id="hudDistFull" style="font-size:26px;font-weight:900">38.53 KM</div><div style="font-size:11px;color:#7CFFB2;margin-top:8px">Heart Rate</div><div id="hudHRFull" style="font-size:22px;font-weight:900">150 BPM</div></div>
+<div style="position:absolute;top:14px;right:14px;text-align:right"><div style="background:#E53935;color:#fff;font-weight:900;font-size:13px;padding:6px 10px;border-radius:20px">● REC <span id="timerRekam">00:00</span></div><div style="margin-top:8px"><img src="assets/logo.png" style="width:48px;height:48px;border-radius:10px;background:#fff"></div></div>
+<div style="position:absolute;bottom:100px;right:16px;text-align:center"><div style="width:92px;height:92px;border-radius:50%;border:6px solid rgba(255,255,255,.3);border-top:6px solid #00E676;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.4)"><div id="hudSpeedFull" style="font-size:24px;font-weight:900">35</div><div style="font-size:9px">KM/H</div></div></div>
+<div style="position:absolute;bottom:110px;left:16px;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:10px;font-size:12px;font-weight:800">RUTE • <span id="hudRuteFull">RIVERSIDE LOOP</span></div>
+</div>
+<div style="position:absolute;bottom:22px;left:0;right:0;display:flex;justify-content:center;gap:10px"><button onclick="stopRekamVideo()" style="background:#E53935;color:#fff;border:0;padding:16px 28px;border-radius:30px;font-weight:900;font-size:16px">■ STOP REKAM</button></div>
+</div>
+
 <div class="navBottom"><button onclick="location.href='index.html'">🏠 Beranda</button><button onclick="location.href='index.html'">📊 Riwayat</button><button class="on">📷 Studio</button></div>
-<script src="studio.js?=v50"></script>
+<script src="studio.js?=v51"></script>
 </body>
 </html>
