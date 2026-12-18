@@ -3,29 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE 364 - STUDIO v56</title>
+<title>MOVE 364 - STUDIO v59</title>
 <meta name="theme-color" content="#0C3626">
-<link rel="stylesheet" href="style.css?=v56">
+<link rel="stylesheet" href="style.css?=v59">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
-<div class="head"><div class="topRow"><img src="assets/logo.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE STUDIO 364</h1><p>Studio Foto • v56 3 Layer Misah</p></div><span class="badge">v56</span></div></div>
+<div class="head"><div class="topRow"><img src="assets/logo.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE STUDIO 364</h1><p>Studio Foto • v59 Full Baru</p></div><span class="badge">v59</span></div></div>
 <div class="page active">
 <div class="card" style="padding:10px">
-<div id="previewFoto" style="position:relative;width:100%;aspect-ratio:4/5;background-color:transparent;background-image:linear-gradient(45deg,#222 25%,transparent 25%),linear-gradient(-45deg,#222 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#222 75%),linear-gradient(-45deg,transparent 75%,#222 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0px;background-size:cover;background-position:center;border-radius:14px;overflow:hidden;touch-action:none">
+<div id="previewFoto" style="position:relative;width:100%;aspect-ratio:4/5;background:#111;background-size:cover;background-position:center;border-radius:14px;overflow:hidden;touch-action:none">
 <div id="guideV" style="display:none;position:absolute;top:0;bottom:0;left:50%;width:1px;background:#FF5252;z-index:1"></div>
 <div id="guideH" style="display:none;position:absolute;left:0;right:0;top:50%;height:1px;background:#FF5252;z-index:1"></div>
 <div id="guideDiag" style="display:none;position:absolute;left:50%;top:50%;width:150%;height:1px;background:#00E676;z-index:1;transform:translate(-50%,-50%) rotate(45deg)"></div>
 <div id="guideDiag2" style="display:none;position:absolute;left:50%;top:50%;width:150%;height:1px;background:#00E676;z-index:1;transform:translate(-50%,-50%) rotate(-45deg)"></div>
 <div id="layerRute" class="layer" style="position:absolute;left:50%;top:35%;width:70%;z-index:5;touch-action:none;cursor:grab"><div id="isiRute"></div><div class="handleR" style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:26px;height:26px;background:#00E676;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px">🔄</div><div class="handleS" style="position:absolute;right:-8px;bottom:-8px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div></div>
-<div id="layerData" class="layer" style="position:absolute;left:50%;top:68%;width:80%;z-index:6;touch-action:none;cursor:grab"><div id="isiData" style="background:transparent;border-radius:12px;padding:10px;color:#fff;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 2px #000"></div><div class="handleR" style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:26px;height:26px;background:#00E676;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px">🔄</div><div class="handleS" style="position:absolute;right:-8px;bottom:-8px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div></div>
+<div id="layerData" class="layer" style="position:absolute;left:50%;top:68%;width:80%;z-index:6;touch-action:none;cursor:grab"><div id="isiData" style="background:transparent;padding:10px;color:#fff;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.9)"></div><div class="handleR" style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:26px;height:26px;background:#00E676;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px">🔄</div><div class="handleS" style="position:absolute;right:-8px;bottom:-8px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div></div>
 <div id="layerLogo" class="layer" style="position:absolute;left:50%;top:88%;width:18%;z-index:7;touch-action:none;cursor:grab"><div id="isiLogo"><img src="assets/logo.png" style="width:100%;display:block"></div><div class="handleR" style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:26px;height:26px;background:#00E676;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px">🔄</div><div class="handleS" style="position:absolute;right:-8px;bottom:-8px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div></div>
 <div id="labelPutar" style="display:none;position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#00E676;color:#000;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;z-index:20">0°</div>
 </div>
-<p class="kecil" style="text-align:center">👆 Klik layer untuk pilih! <b>Hijau = Rute Gambar, Hitam = Data, Logo = Logo!</b> Drag = geser • Kuning = besar/kecil • Hijau 🔄 = putar 360°! Garis merah = tengah, garis hijau diagonal = indikator miring!</p>
-<div class="row" style="margin-top:8px"><button class="btn2" onclick="pilihLayer('rute')" id="btnRute">🗺️ Rute</button><button class="btn2" onclick="pilihLayer('data')" id="btnData">📋 Data</button><button class="btn2" onclick="pilihLayer('logo')" id="btnLogo">© Logo</button></div>
+<p class="kecil" style="text-align:center">👆 Klik layer untuk pilih! Hijau = Rute Gambar, Hitam = Data, Logo = Logo! Drag = geser • Kuning = besar/kecil • Hijau 🔄 = putar 360°!</p>
+<div class="row"><button class="btn2" onclick="pilihLayer('rute')" id="btnRute">🗺️ Rute</button><button class="btn2" onclick="pilihLayer('data')" id="btnData">📋 Data</button><button class="btn2" onclick="pilihLayer('logo')" id="btnLogo">© Logo</button></div>
 <p class="kecil" style="text-align:center">Layer aktif: <b id="txtLayerAktif">RUTE</b> • Putar: <b id="txtDerajat">0°</b> • Ukuran: <b id="txtUkuran">70%</b></p>
 <div class="row"><div><label>Ukuran Layer Aktif</label><input type="range" id="sliderUkuran" min="10" max="110" value="70" oninput="gantiUkuran()" style="width:100%"></div><div><label>Putar 360° Layer Aktif</label><input type="range" id="sliderPutar" min="0" max="360" value="0" oninput="gantiPutar()" style="width:100%"></div></div>
+<div class="row" style="margin-top:8px"><button class="btn2" onclick="resetLayer()">🔄 Reset Posisi - Lurusin Lagi</button></div>
 </div>
 <div class="card" style="background:#0C0C0C;color:#fff;padding:12px">
 <div class="row" style="align-items:center;text-align:center">
@@ -45,12 +46,13 @@
 <label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>© Watermark<br><b>logo.png</b></span><input type="checkbox" id="tglWatermark" checked onchange="renderSemua()" style="width:22px;height:22px;accent-color:#00E676"></label>
 </div>
 <div class="row" style="margin-top:12px"><button class="btn2" onclick="document.getElementById('fileFoto').click()">📷 Unggah Foto</button><button class="btn" onclick="pakaiHasilTerakhir()">🔄 Hasil Terakhir</button></div>
-<div class="row" style="margin-top:8px"><button class="btnGold" onclick="downloadFoto()">⬇ Download PNG - Sama Kayak Preview!</button></div>
+<div class="row" style="margin-top:8px"><button class="btnGold" onclick="downloadFoto()">⬇ Download PNG</button></div>
 <p class="kecil" style="text-align:center">💡 Tanpa foto = Download PNG transparan, tembus! Pakai foto = Download pakai foto itu jadi background!</p>
+<p class="kecil" id="fotoStatus">Siap.</p>
 <input type="file" id="fileFoto" accept="image/*" style="display:none">
 </div>
 </div>
 <div class="navBottom"><button onclick="location.href='index.html'">🏠 Beranda</button><button onclick="location.href='index.html'">📊 Riwayat</button><button class="on">📷 Studio</button></div>
-<script src="studio.js?=v56"></script>
+<script src="studio.js?=v59"></script>
 </body>
 </html>
