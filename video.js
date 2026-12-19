@@ -1,4 +1,4 @@
-// MOVE 364 - video.js v15 - LOGO BALIK di Canvas, MAP 20M, Kamera Depan/Belakang, 8Mbps
+// MOVE 364 - video.js v16 - GYRO STABIL tanpa delay, miring dibenerin real-time, + LOGO + Kamera Belakang + 8Mbps
 let DATA = {jarak:10.87, waktu:'51:22', pace:"4'44", elev:192, mode:'lari', kecepatan:12.7};
 let idxV = 0;
 let listV = [{id:'timelapse', nama:'1. Timelapse - Dari Atas'}, {id:'flyover', nama:'2. Flyover 3D - Ngikutin Dari Belakang'}, {id:'live', nama:'3. Live - Overlay Atur Sendiri'}];
@@ -22,6 +22,28 @@ let camDepan = true;
 let streamLive = null;
 let logoImg = new Image();
 logoImg.src = 'assets/logo.png';
+let stabOn = true;
+let tiltTarget = 0;
+let tiltSmooth = 0;
+function initGyro(){
+  if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){
+    DeviceOrientationEvent.requestPermission().then(function(r){ if(r==='granted'){ window.addEventListener('deviceorientation', onGyro); } }).catch(function(){});
+  } else {
+    window.addEventListener('deviceorientation', onGyro);
+  }
+}
+function onGyro(e){
+  if(e.gamma===null || e.gamma===undefined) return;
+  let g = e.gamma;
+  if(g>30) g=30; if(g<-30) g=-30;
+  tiltTarget = g * Math.PI/180;
+}
+function toggleStabil(){
+  stabOn = !stabOn;
+  let b=document.getElementById('btnStabil');
+  if(b){ b.style.borderColor = stabOn ? '#00E676' : '#FF5252'; b.style.opacity = stabOn ? '1' : '0.6'; }
+  document.getElementById('statusVideo').textContent = stabOn ? '📐 Stabil Gyro ON! Miring dibenerin, tanpa delay!' : '📐 Stabil Gyro OFF! Gambar mentah!';
+}
 try{
   let tRaw = JSON.parse(localStorage.getItem('track364')||'null');
   if(tRaw && tRaw.length>5){
@@ -209,12 +231,22 @@ function drawFrame(){
   let titik = RUTE[Math.min(n-1, RUTE.length-1)];
   let jarakNow = (DATA.jarak * prog).toFixed(2);
   if(listV[idxV].id==='live'){
+    tiltSmooth = tiltSmooth + (tiltTarget - tiltSmooth)*0.35;
     if(videoEl){
       if(modeLiveTipe==='kamera'){
         let vw=videoEl.videoWidth||w, vh=videoEl.videoHeight||h;
         let s=Math.max(w/vw, h/vh);
         let dw=vw*s, dh=vh*s;
-        ctx.drawImage(videoEl, (w-dw)/2, (h-dh)/2, dw, dh);
+        if(stabOn){
+          ctx.save();
+          ctx.translate(w/2, h/2);
+          ctx.rotate(-tiltSmooth);
+          ctx.scale(1.15, 1.15);
+          ctx.drawImage(videoEl, (w-dw)/2 - w/2, (h-dh)/2 - h/2, dw, dh);
+          ctx.restore();
+        } else {
+          ctx.drawImage(videoEl, (w-dw)/2, (h-dh)/2, dw, dh);
+        }
       } else {
         gambarPetaDark(ctx, w, h, 0, 0, 1);
         try{
@@ -316,14 +348,14 @@ function downloadVideo(){
   setTimeout(function(){ recorder.stop(); if(playing) togglePlay(); }, 15000);
 }
 function mulaiLive(){
-  startGPS();
+  startGPS(); initGyro();
   let mode = camDepan ? 'user' : 'environment';
   navigator.mediaDevices.getUserMedia({video:{facingMode:mode, width:{ideal:1280}, height:{ideal:720}}, audio:false}).then(function(s){
     if(streamLive){ streamLive.getTracks().forEach(function(tr){ tr.stop(); }); }
     streamLive=s;
     videoEl=document.createElement('video'); videoEl.srcObject=s; videoEl.play();
     idxV=2; updateVideoInfo(); if(!playing) togglePlay();
-    document.getElementById('statusVideo').textContent='Live kamera jalan! '+(camDepan?'Depan 🤳':'Belakang 🎥')+' • GPS real-time!';
+    document.getElementById('statusVideo').textContent='Live kamera jalan! '+(camDepan?'Depan 🤳':'Belakang 🎥')+' • Stabil Gyro ON!';
   }).catch(function(){ document.getElementById('statusVideo').textContent='Kamera ditolak. Pakai Upload Video aja.'; });
 }
 function flipKamera(){
