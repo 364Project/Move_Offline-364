@@ -3,7 +3,7 @@ let DATA={jarak:10.04,waktu:'60:12',pace:"6'00",elev:43,mode:'lari',kecepatan:10
 let idxV=0;
 let listV=[{id:'timelapse',nama:'1. Timelapse - Dari Atas'},{id:'flyover',nama:'2. Flyover 3D - Ngikutin Dari Belakang'},{id:'live',nama:'3. Live - Overlay Atur Sendiri'}];
 let rasio='9/16';
-let emoticonMode={lari:'🏃',jalan:'🚶',sepeda:'🚴',hiking:'🥾'};
+let emoticonMode={'lari.png',jalan.png',sepeda:'🚴',hiking:'🥾'};
 let playing=false,t=0,raf=null,videoEl=null,recorder=null,chunks=[];
 let modeLiveTipe='kamera';
 let ovAktif='map';
