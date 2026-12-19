@@ -1,4 +1,4 @@
-// MOVE 364 - video.js v14 - Kamera depan/belakang + Kualitas 8Mbps tajem, FPS tetep lancar
+// MOVE 364 - video.js v15 - LOGO BALIK di Canvas, MAP 20M, Kamera Depan/Belakang, 8Mbps
 let DATA = {jarak:10.87, waktu:'51:22', pace:"4'44", elev:192, mode:'lari', kecepatan:12.7};
 let idxV = 0;
 let listV = [{id:'timelapse', nama:'1. Timelapse - Dari Atas'}, {id:'flyover', nama:'2. Flyover 3D - Ngikutin Dari Belakang'}, {id:'live', nama:'3. Live - Overlay Atur Sendiri'}];
@@ -11,7 +11,7 @@ let ovPos = {};
 ovPos.map = {x:68,y:4,w:28};
 ovPos.speed = {x:4,y:68,w:44};
 ovPos.data = {x:58,y:72,w:38};
-ovPos.logo = {x:42,y:93,w:16};
+ovPos.logo = {x:42,y:88,w:16};
 let RUTE = [{x:0.12,y:0.82},{x:0.20,y:0.68},{x:0.28,y:0.72},{x:0.35,y:0.55},{x:0.42,y:0.60},{x:0.50,y:0.42},{x:0.58,y:0.48},{x:0.65,y:0.30},{x:0.73,y:0.35},{x:0.82,y:0.18},{x:0.90,y:0.25}];
 let liveSpeed = 0;
 let livePace = '--';
@@ -20,6 +20,8 @@ let watchId = null;
 let liveTrack = [];
 let camDepan = true;
 let streamLive = null;
+let logoImg = new Image();
+logoImg.src = 'assets/logo.png';
 try{
   let tRaw = JSON.parse(localStorage.getItem('track364')||'null');
   if(tRaw && tRaw.length>5){
@@ -178,6 +180,18 @@ function drawOverlayKeCanvas(ctx, w, h){
     ctx.font='700 17px Arial';
     ctx.fillText('JAM '+jamNow(), x+16, y+32);
     ctx.fillText('PACE '+livePace+' /km', x+16, y+62);
+  }
+  if(isOv('tglOvLogo')){
+    let x=w*ovPos.logo.x/100, y=h*ovPos.logo.y/100, bw=w*ovPos.logo.w/100;
+    if(logoImg.complete && logoImg.naturalWidth>0){
+      let lh=bw*logoImg.naturalHeight/logoImg.naturalWidth;
+      ctx.drawImage(logoImg, x, y, bw, lh);
+    } else {
+      ctx.fillStyle='rgba(0,0,0,0.72)';
+      ctx.beginPath(); ctx.roundRect(x,y,bw,50,12); ctx.fill();
+      ctx.fillStyle='#00E676'; ctx.textAlign='center';
+      ctx.font='900 22px Arial'; ctx.fillText('MOVE 364', x+bw/2, y+32);
+    }
   }
   ctx.restore();
 }
