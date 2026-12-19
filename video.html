@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE 364 - VIDEO v15</title>
+<title>MOVE 364 - VIDEO v18</title>
 <meta name="theme-color" content="#0C3626">
 <link rel="stylesheet" href="style.css?=v61">
 <style>
@@ -18,10 +18,15 @@
 .mode-rekam.recording #btnRekamLive{background:#111}
 .mode-rekam.recording .ovLayer{outline:none!important}
 .mode-rekam.recording .ovHandle{display:none!important}
+/* FIX V18: Tombol Live cuma muncul pas LIVE, tidak numpuk Timelapse/Flyover */
+#btnFlipCam,#btnStabil,#labelStabil{display:none!important}
+body.show-live-ctrl #btnFlipCam,body.show-live-ctrl #btnStabil,body.show-live-ctrl #labelStabil{display:block!important}
+#labelStabil{display:none!important}
+body.show-live-ctrl #labelStabil{display:block!important}
 </style>
 </head>
 <body>
-<div class="head"><div class="topRow"><img src="assets/icon.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE VIDEO 364</h1><p>Video Studio • v15 LOGO BALIK + KAMERA BELAKANG + 8Mbps</p></div><span class="badge">v15</span></div></div>
+<div class="head"><div class="topRow"><img src="assets/icon.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE VIDEO 364</h1><p>Video Studio • v18 MAP JALAN + DATA KECIL + LIVE BERSIH</p></div><span class="badge">v18</span></div></div>
 <div class="page active">
 <div class="card" style="padding:10px">
 <div id="previewVideo" style="position:relative;width:100%;aspect-ratio:9/16;background:#111;border-radius:14px;overflow:hidden">
@@ -46,7 +51,7 @@
 <button id="btnFlipCam" onclick="flipKamera()" style="position:absolute;right:16px;top:16px;z-index:50;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff;font-size:22px">🔄</button>
 <button id="btnStabil" onclick="toggleStabil()" style="position:absolute;right:16px;top:72px;z-index:50;width:48px;height:48px;border-radius:50%;border:3px solid #00E676;background:#00E676;color:#000;font-weight:900;font-size:12px">ON</button>
 </div>
-<p class="kecil" style="text-align:center">v15: LOGO BALIK • MAP 20M • Kamera Depan/Belakang • Hasil rekaman = layar!</p>
+<p class="kecil" style="text-align:center">v18: MAP ADA JALAN + DATA KECIL IKUT RASIO + LIVE BERSIH</p>
 </div>
 <div class="card" style="background:#0C0C0C;color:#fff;padding:12px">
 <div class="row" style="align-items:center;text-align:center">
@@ -55,7 +60,7 @@
 <button class="btnGold" onclick="nextTemplateVideo()">⏩</button>
 </div>
 </div>
-<div class="card"><div class="judul">🎥 Kontrol Video - v15!</div>
+<div class="card"><div class="judul">🎥 Kontrol Video - v18!</div>
 <div class="row"><label>Rasio</label><select id="selectRasio" onchange="setRasio(this.value)" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;font-weight:700"><option value="4/5">📱 4:5 Feed</option><option value="9/16" selected>📱 9:16 Story</option><option value="1/1">⬛ 1:1 Kotak</option><option value="16/9">🖥️ 16:9 Youtube</option></select></div>
 <div class="row" style="margin-top:10px"><button class="btnGold" id="btnPlayPause" onclick="togglePlay()">▶️ Play</button><button class="btn" onclick="downloadVideo()">⬇ Download</button><button class="btn2" onclick="mulaiLive()">🎥 Live Kamera</button></div>
 <div class="row" style="margin-top:8px"><button class="btn2" onclick="document.getElementById('fileVideo').click()">🎞️ Upload Video Live</button><button class="btn2" onclick="modeLive('kamera')">📷 Live: Kamera Full</button><button class="btn2" onclick="modeLive('peta')">🗺️ Live: Peta + Kamera Kecil</button></div>
@@ -74,6 +79,6 @@
 </div>
 </div>
 <div class="navBottom"><button onclick="location.href='index.html'">🏠 Beranda</button><button onclick="location.href='index.html'">📊 Riwayat</button><button onclick="location.href='studio.html'">📷 Studio Foto</button><button class="on">🎥 Video</button></div>
-<script src="video.js?=v15"></script>
+<script src="video.js?=v18"></script>
 </body>
 </html>
