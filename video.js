@@ -1,4 +1,4 @@
-// MOVE 364 - video.js v8 - LIVE = GPS REAL-TIME, DIEM = 0.0, Timelapse/Flyover = data Beranda
+// MOVE 364 - video.js v9 - FPS 30 lancar, MAP real-time, LIVE GPS, Diem = 0.0
 let DATA = {jarak:10.87, waktu:'51:22', pace:"4'44", elev:192, mode:'lari', kecepatan:12.7};
 let idxV = 0;
 let listV = [{id:'timelapse', nama:'1. Timelapse - Dari Atas'}, {id:'flyover', nama:'2. Flyover 3D - Ngikutin Dari Belakang'}, {id:'live', nama:'3. Live - Overlay Atur Sendiri'}];
@@ -17,6 +17,7 @@ let liveSpeed = 0;
 let livePace = '--';
 let isRekam = false;
 let watchId = null;
+let liveTrack = [];
 try{
   let tRaw = JSON.parse(localStorage.getItem('track364')||'null');
   if(tRaw && tRaw.length>5){
@@ -68,12 +69,45 @@ function startGPS(){
       let dtk = Math.floor(secPerKm%60);
       livePace = mnt+"'"+(dtk<10?'0':'')+dtk;
     }
+    liveTrack.push({lat:pos.coords.latitude, lng:pos.coords.longitude});
+    if(liveTrack.length>200) liveTrack.shift();
+    drawMiniMap();
   }, function(){}, {enableHighAccuracy:true, maximumAge:1000, timeout:10000});
 }
 function jamNow(){
   let d=new Date();
   let p=function(n){ return n<10?'0'+n:''+n; };
   return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+function drawMiniMap(){
+  let mc=document.getElementById('miniMap'); if(!mc) return;
+  let c=mc.getContext('2d');
+  c.fillStyle='#121212'; c.fillRect(0,0,220,220);
+  if(liveTrack.length<2){
+    c.fillStyle='#fff'; c.textAlign='center';
+    c.font='700 18px Arial'; c.fillText('PETA', 110, 100);
+    c.font='14px Arial'; c.fillText('Jalan dulu', 110, 125);
+    c.fillText('biar rute muncul', 110, 145);
+    return;
+  }
+  let lats=liveTrack.map(function(p){return p.lat});
+  let lngs=liveTrack.map(function(p){return p.lng});
+  let minLat=Math.min.apply(null,lats), maxLat=Math.max.apply(null,lats);
+  let minLng=Math.min.apply(null,lngs), maxLng=Math.max.apply(null,lngs);
+  let spanLat=(maxLat-minLat)||0.0001, spanLng=(maxLng-minLng)||0.0001;
+  c.strokeStyle='#00E676'; c.lineWidth=4; c.lineCap='round'; c.lineJoin='round';
+  c.beginPath();
+  liveTrack.forEach(function(p,i){
+    let x=20+((p.lng-minLng)/spanLng)*180;
+    let y=200-((p.lat-minLat)/spanLat)*180;
+    if(i===0) c.moveTo(x,y); else c.lineTo(x,y);
+  });
+  c.stroke();
+  let last=liveTrack[liveTrack.length-1];
+  let lx=20+((last.lng-minLng)/spanLng)*180;
+  let ly=200-((last.lat-minLat)/spanLat)*180;
+  c.fillStyle='#FFD700'; c.beginPath(); c.arc(lx,ly,8,0,Math.PI*2); c.fill();
+  c.fillStyle='#fff'; c.beginPath(); c.arc(lx,ly,3,0,Math.PI*2); c.fill();
 }
 function gambarPetaDark(ctx, w, h, camX, camY, zoom){
   ctx.fillStyle='#121212'; ctx.fillRect(0,0,w,h);
@@ -109,11 +143,11 @@ function drawOverlayKeCanvas(ctx, w, h){
 }
 function drawFrame(){
   let cv=document.getElementById('canvasVideo'); if(!cv) return; let ctx=cv.getContext('2d');
-  let w=1080, h=1350;
-  if(rasio==='9/16') h=1920;
-  if(rasio==='1/1') h=1080;
-  if(rasio==='16/9') h=608;
-  if(rasio==='4/5') h=1350;
+  let w=720, h=900;
+  if(rasio==='9/16') h=1280;
+  if(rasio==='1/1') h=720;
+  if(rasio==='16/9') h=405;
+  if(rasio==='4/5') h=900;
   if(cv.width!==w || cv.height!==h){ cv.width=w; cv.height=h; }
   cv.style.aspectRatio=rasio;
   let prog = listV[idxV].id==='live' ? 1 : (t % 400)/400;
@@ -191,7 +225,7 @@ function drawFrame(){
     ctx.stroke();
   }
 }
-function loop(){ if(!playing) return; t++; drawFrame(); raf=requestAnimationFrame(loop); }
+function loop(){ if(!playing) return; t++; drawFrame(); setTimeout(function(){ raf=requestAnimationFrame(loop); }, 33); }
 function togglePlay(){
   if(playing){ playing=false; cancelAnimationFrame(raf); document.getElementById('btnPlayPause').textContent='▶️ Play'; document.getElementById('statusVideo').textContent='Pause.'; }
   else { playing=true; document.getElementById('btnPlayPause').textContent='⏸️ Pause'; document.getElementById('statusVideo').textContent='Play...'; loop(); }
