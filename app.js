@@ -53,5 +53,50 @@ function loginUser(){ let u=document.getElementById('loginUsername').value.trim(
 function logoutUser(){ userLogin=''; localStorage.removeItem('user364'); document.getElementById('statusLogin').textContent='Belum login.'; tampilRiwayat(); }
 function tampilRiwayat(){ let key='riwayat364_'+(userLogin||document.getElementById('inUsername').value||'Atlet 364'); let arr=JSON.parse(localStorage.getItem(key)||'[]'); document.getElementById('listRiwayat').innerHTML=arr.length?arr.map(d=>'<div style="background:#E8F5E9;padding:10px;border-radius:10px;margin-bottom:8px"><b>'+d.mode.toUpperCase()+' • '+Number(d.jarak).toFixed(2)+' KM</b><br>'+d.waktu+' • '+d.tgl+'</div>').join(''):'Belum ada riwayat.'; }
 function hapusRiwayat(){ let key='riwayat364_'+(userLogin||document.getElementById('inUsername').value||'Atlet 364'); localStorage.removeItem(key); tampilRiwayat(); }
-function importGPX(e){ alert('Import GPX: File '+e.target.files[0].name+' terbaca, fitur import menyusul di v52.'); }
+function importGPX(e){
+  let f = e.target.files[0]; if(!f) return;
+  let r = new FileReader();
+  r.onload = function(){
+    try{
+      let xml = new DOMParser().parseFromString(r.result, 'text/xml');
+      let pts = xml.getElementsByTagName('trkpt');
+      if(pts.length < 2){ alert('GPX ini tidak ada titiknya bro!'); return; }
+      let track = [];
+      for(let i=0;i<pts.length;i++){
+        let lat = parseFloat(pts[i].getAttribute('lat'));
+        let lon = parseFloat(pts[i].getAttribute('lon'));
+        let eleEl = pts[i].getElementsByTagName('ele')[0];
+        let timeEl = pts[i].getElementsByTagName('time')[0];
+        track.push({lat:lat, lng:lon, ele: eleEl ? parseFloat(eleEl.textContent) : 0, time: timeEl ? timeEl.textContent : ''});
+      }
+      let jarak = 0;
+      for(let i=1;i<track.length;i++){
+        let a = track[i-1], b = track[i];
+        let R = 6371, dLat = (b.lat-a.lat)*Math.PI/180, dLng = (b.lng-a.lng)*Math.PI/180;
+        let h = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+        jarak += 2*R*Math.asin(Math.sqrt(h));
+      }
+      let durasiDetik = 0;
+      if(track[0].time && track[track.length-1].time){
+        durasiDetik = (new Date(track[track.length-1].time) - new Date(track[0].time))/1000;
+      }
+      if(durasiDetik < 60) durasiDetik = jarak / 10 * 3600;
+      let menit = Math.floor(durasiDetik/60), detik = Math.floor(durasiDetik%60);
+      let waktuStr = (menit<10?'0':'')+menit+':'+(detik<10?'0':'')+detik;
+      let paceDetik = jarak>0 ? durasiDetik/jarak : 0;
+      let paceMenit = Math.floor(paceDetik/60), paceDetik2 = Math.floor(paceDetik%60);
+      let paceStr = paceMenit+"'"+(paceDetik2<10?'0':'')+paceDetik2;
+      let dataBaru = { nama: f.name.replace('.gpx',''), tanggal: new Date().toLocaleDateString('id-ID'), jarak: jarak.toFixed(2), waktu: waktuStr, pace: paceStr, kecepatan: jarak>0 ? (jarak/(durasiDetik/3600)).toFixed(1) : '0', elev: 0, mode: 'lari', track: track };
+      let riwayat = JSON.parse(localStorage.getItem('riwayat364')||'[]');
+      riwayat.unshift(dataBaru);
+      localStorage.setItem('riwayat364', JSON.stringify(riwayat));
+      localStorage.setItem('track364', JSON.stringify(track));
+      localStorage.setItem('last364', JSON.stringify(dataBaru));
+      alert('BERHASIL! '+f.name+'\nJarak: '+dataBaru.jarak+' km\nWaktu: '+waktuStr+'\nPace: '+paceStr+' /km\nUdah masuk Riwayat!');
+      location.reload();
+    }catch(err){ alert('Gagal baca GPX bro: '+err.message); }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+}
 window.onload=()=>{ initMap(); tampilRiwayat(); let saved=JSON.parse(localStorage.getItem('peta364')||'null'); if(saved){ pickLatLng={lat:saved.lat,lng:saved.lon}; pickRadius=saved.radius; document.getElementById('sliderRadius').value=saved.radius; document.getElementById('txtRadius').textContent=saved.radius+' KM'; document.getElementById('statusPeta').textContent='✅ Peta Offline: SUDAH ADA! Radius '+saved.radius+' KM'; } if(userLogin){ document.getElementById('inUsername').value=userLogin; document.getElementById('loginUsername').value=userLogin; } };
