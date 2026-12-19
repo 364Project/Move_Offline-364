@@ -1,4 +1,4 @@
-// MOVE 364 - video.js v20 - MAP REAL DARKMODE + RUTE NEMPEL DI JALAN BENERAN
+// MOVE 364 - video.js v21 - MAP REAL DARKMODE GRATIS OSM + FILTER, TANPA API KEY
 let DATA = {jarak:10.04, waktu:'60:12', pace:"6'00", elev:43, mode:'lari', kecepatan:10.0, nama:'Rute Bentuk Anjing'};
 let idxV = 0;
 let listV = [{id:'timelapse', nama:'1. Timelapse - Dari Atas'}, {id:'flyover', nama:'2. Flyover 3D - Ngikutin Dari Belakang'}, {id:'live', nama:'3. Live - Overlay Atur Sendiri'}];
@@ -23,7 +23,6 @@ function loadDataV(){
     let tRaw=JSON.parse(localStorage.getItem('track364')||'null');
     if(tRaw&&tRaw.length>5){
       RUTE_LATLON=tRaw.map(p=>({lat:p.lat,lng:p.lng!==undefined?p.lng:p.lon}));
-      // Hitung jarak asli biar 10.04, bukan 0.00
       let jj=0; for(let i=1;i<RUTE_LATLON.length;i++){ let a=RUTE_LATLON[i-1],b=RUTE_LATLON[i]; let R=6371,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lng-a.lng)*Math.PI/180; let h=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2; jj+=2*R*Math.asin(Math.sqrt(h)); }
       if(jj>0.5) DATA.jarak=jj;
     }
@@ -48,7 +47,7 @@ function updateOverlay(){
   document.getElementById('ovSpeed').style.display=(show&&isOv('tglOvSpeed')&&!hideHtml)?'block':'none';
   document.getElementById('ovData').style.display=(show&&isOv('tglOvData')&&!hideHtml)?'block':'none';
   document.getElementById('ovLogo').style.display=(show&&isOv('tglOvLogo')&&!hideHtml)?'block':'none';
-  let m={map:'ovMap',speed:'ovSpeed',data:'ovData',logo:'ovLogo'};
+  let m={map:'ovMap',speed:'ovSpeed',data:'ovData',[STRIPPED]
   Object.keys(m).forEach(function(k){ let el=document.getElementById(m[k]); el.style.left=ovPos[k].x+'%'; el.style.top=ovPos[k].y+'%'; el.style.width=ovPos[k].w+'%'; el.style.outline=(k===ovAktif&&show&&!isRekam)?'2px dashed #00E676':'none'; });
   if(show) document.getElementById('txtOvAktif').textContent=ovAktif.toUpperCase();
 }
@@ -65,14 +64,14 @@ function startGPS(){
   },function(){},{enableHighAccuracy:true,maximumAge:500,timeout:10000});
 }
 function jamNow(){ let d=new Date(); let p=n=>n<10?'0'+n:''+n; return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); }
-// ===== MAP REAL DARKMODE - RUMUS MERCATOR BENERAN =====
+// ===== V21: MAP REAL OSM GRATIS + DARKMODE PAKE FILTER, TANPA API KEY =====
 function lonLatToWorld(lng,lat,z){ let n=Math.pow(2,z); let x=(lng+180)/360*n*256; let y=(1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n*256; return {x,y}; }
 function getTile(x,y,z){
   let key=z+'/'+x+'/'+y; if(tileCache[key]) return tileCache[key];
   let img=new Image(); img.crossOrigin='anonymous';
-  // CartoDB Dark Matter = map real tapi darkmode!
-  img.src='https://basemaps.cartocdn.com/dark_all/'+z+'/'+x+'/'+y+'.png';
-  img.onload=()=>{ if(!playing) drawFrame(); };
+  img.src='https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png';
+  img.onload=()=>{ drawFrame(); };
+  img.onerror=()=>{ drawFrame(); };
   tileCache[key]=img; return img;
 }
 function getBBox(){
@@ -86,16 +85,17 @@ function drawRealDarkMap(ctx,w,h,camX,camY,zoom){
   let z=15;
   let cLat=(bb.minLat+bb.maxLat)/2, cLng=(bb.minLng+bb.maxLng)/2;
   let cWorld=lonLatToWorld(cLng,cLat,z);
-  // Skala: biar rute anjing pas di layar, tidak melar, tidak gepeng!
   let spanWorldX=Math.abs(lonLatToWorld(bb.maxLng,cLat,z).x-lonLatToWorld(bb.minLng,cLat,z).x);
   let spanWorldY=Math.abs(lonLatToWorld(cLng,bb.maxLat,z).y-lonLatToWorld(cLng,bb.minLat,z).y);
   let scale=Math.min((w*0.92)/spanWorldX, (h*0.92)/spanWorldY);
   if(scale>2.5) scale=2.5; if(scale<0.2) scale=0.2;
   ctx.save(); ctx.translate(-camX*w,-camY*h); ctx.scale(zoom,zoom);
-  // Gambar tile darkmode, posisi dihitung dari world, jadi nempel persis!
   let tileX0=Math.floor((cWorld.x-spanWorldX/2)/256)-1, tileX1=Math.floor((cWorld.x+spanWorldX/2)/256)+1;
   let tileY0=Math.floor((cWorld.y-spanWorldY/2)/256)-1, tileY1=Math.floor((cWorld.y+spanWorldY/2)/256)+1;
   let originX=w/2-cWorld.x*scale, originY=h/2-cWorld.y*scale;
+  // V21 FIX: Tile OSM terang digambar pake filter DARKMODE!
+  ctx.save();
+  ctx.filter='invert(0.92) hue-rotate(180deg) brightness(0.85) contrast(0.9)';
   for(let tx=tileX0;tx<=tileX1;tx++) for(let ty=tileY0;ty<=tileY1;ty++){
     let img=getTile(tx,ty,z);
     if(img.complete&&img.naturalWidth>0){
@@ -103,10 +103,10 @@ function drawRealDarkMap(ctx,w,h,camX,camY,zoom){
       ctx.drawImage(img,dx,dy,256*scale,256*scale);
     }
   }
-  // Kalau tile belum ke-download, belakangnya hitam biar tidak putih
-  ctx.fillStyle='rgba(0,0,0,0.15)'; ctx.fillRect(0,0,w,h);
   ctx.restore();
-  // Simpan skala buat gambar rute, biar rute nempel di jalan!
+  ctx.filter='none';
+  ctx.fillStyle='rgba(0,0,0,0.12)'; ctx.fillRect(0,0,w,h);
+  ctx.restore();
   window._mapScale=scale; window._mapOrigin={x:originX,y:originY}; window._mapZ=z;
 }
 function latLngToXY(lat,lng,w,h){
@@ -188,7 +188,6 @@ function drawFrame(){
     drawRealDarkMap(ctx,w,h,camX,camY,zoom);
     ctx.save();
     if(listV[idxV].id==='flyover'){ ctx.translate(-camX*w,-camY*h); ctx.scale(zoom,zoom); }
-    // Rute digambar pake lat/lng asli, jadi nempel di jalan!
     ctx.strokeStyle='#00E676'; ctx.lineWidth=6*s; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.shadowColor='#00E676'; ctx.shadowBlur=10;
     ctx.beginPath();
     for(let i=0;i<n;i++){ let pt=latLngToXY(RUTE_LATLON[i].lat,RUTE_LATLON[i].lng,w,h); if(i===0) ctx.moveTo(pt.x,pt.y); else ctx.lineTo(pt.x,pt.y); }
@@ -231,7 +230,7 @@ function mulaiLive(){
 function flipKamera(){ camDepan=!camDepan; if(streamLive) streamLive.getTracks().forEach(tr=>tr.stop()); mulaiLive(); }
 document.getElementById('fileVideo').addEventListener('change',function(e){ let f=e.target.files[0]; if(!f) return; videoEl=document.createElement('video'); videoEl.src=URL.createObjectURL(f); videoEl.loop=true; videoEl.muted=true; videoEl.play(); idxV=2; updateVideoInfo(); if(!playing) togglePlay(); });
 function initOvDrag(){
-  let prev=document.getElementById('previewVideo'); let modeD=null, startX=0, startY=0, startOv=null; let mapEl={map:'ovMap',speed:'ovSpeed',data:'ovData',logo:'ovLogo'};
+  let prev=document.getElementById('previewVideo'); let modeD=null, startX=0, startY=0, startOv=null; let mapEl={map:'ovMap',speed:'ovSpeed',data:'ovData',[STRIPPED]
   Object.keys(mapEl).forEach(function(k){
     let el=document.getElementById(mapEl[k]);
     el.addEventListener('pointerdown',function(e){ if(listV[idxV].id!=='live'||isRekam) return; ovAktif=k; updateOverlay(); if(e.target.classList.contains('ovHandle')) return; modeD='drag'; startX=e.clientX; startY=e.clientY; startOv={x:ovPos[k].x,y:ovPos[k].y}; try{el.setPointerCapture(e.pointerId);}catch(err){} });
