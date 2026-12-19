@@ -1,4 +1,4 @@
-// MOVE 364 - video.js v9 - FPS 30 lancar, MAP real-time, LIVE GPS, Diem = 0.0
+// MOVE 364 - video.js v10 - Hasil rekaman = layar, MAP + Busur ikut ke video, PACE diem = --
 let DATA = {jarak:10.87, waktu:'51:22', pace:"4'44", elev:192, mode:'lari', kecepatan:12.7};
 let idxV = 0;
 let listV = [{id:'timelapse', nama:'1. Timelapse - Dari Atas'}, {id:'flyover', nama:'2. Flyover 3D - Ngikutin Dari Belakang'}, {id:'live', nama:'3. Live - Overlay Atur Sendiri'}];
@@ -62,7 +62,7 @@ function startGPS(){
     let s = pos.coords.speed;
     if(s===null || s===undefined || isNaN(s)) s = 0;
     liveSpeed = Math.max(0, s*3.6);
-    if(liveSpeed<0.5){ livePace='--'; }
+    if(liveSpeed<1.5){ livePace='--'; }
     else {
       let secPerKm = 3600/liveSpeed;
       let mnt = Math.floor(secPerKm/60);
@@ -121,23 +121,59 @@ function gambarPetaDark(ctx, w, h, camX, camY, zoom){
 }
 function drawOverlayKeCanvas(ctx, w, h){
   if(!isRekam) return;
-  if(!isOv('tglOvSpeed') && !isOv('tglOvData')) return;
   ctx.save();
-  ctx.fillStyle='rgba(0,0,0,0.72)';
+  if(isOv('tglOvMap')){
+    let mx=w*0.68, my=h*0.04, mw=w*0.28;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(mx+mw/2, my+mw/2, mw/2, 0, Math.PI*2); ctx.clip();
+    ctx.fillStyle='#121212'; ctx.fillRect(mx, my, mw, mw);
+    if(liveTrack.length>1){
+      let lats=liveTrack.map(function(p){return p.lat});
+      let lngs=liveTrack.map(function(p){return p.lng});
+      let minLat=Math.min.apply(null,lats), maxLat=Math.max.apply(null,lats);
+      let minLng=Math.min.apply(null,lngs), maxLng=Math.max.apply(null,lngs);
+      let sLat=(maxLat-minLat)||0.0001, sLng=(maxLng-minLng)||0.0001;
+      ctx.strokeStyle='#00E676'; ctx.lineWidth=4; ctx.lineCap='round'; ctx.lineJoin='round';
+      ctx.beginPath();
+      liveTrack.forEach(function(p,i){
+        let x=mx+12+((p.lng-minLng)/sLng)*(mw-24);
+        let y=my+mw-12-((p.lat-minLat)/sLat)*(mw-24);
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+      let last=liveTrack[liveTrack.length-1];
+      let lx=mx+12+((last.lng-minLng)/sLng)*(mw-24);
+      let ly=my+mw-12-((last.lat-minLat)/sLat)*(mw-24);
+      ctx.fillStyle='#FFD700'; ctx.beginPath(); ctx.arc(lx,ly,7,0,Math.PI*2); ctx.fill();
+    } else {
+      ctx.fillStyle='#fff'; ctx.textAlign='center';
+      ctx.font='700 16px Arial'; ctx.fillText('PETA', mx+mw/2, my+mw/2);
+    }
+    ctx.restore();
+    ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(mx+mw/2, my+mw/2, mw/2, 0, Math.PI*2); ctx.stroke();
+  }
   if(isOv('tglOvSpeed')){
-    let x=w*ovPos.speed.x/100, y=h*ovPos.speed.y/100, bw=w*ovPos.speed.w/100, bh=h*0.16;
-    ctx.beginPath(); ctx.roundRect(x,y,bw,bh,36); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.textAlign='center';
-    ctx.font='700 28px Arial'; ctx.fillText('SPEED', x+bw/2, y+50);
-    ctx.font='900 64px Arial'; ctx.fillText(liveSpeed.toFixed(1)+' km/jam', x+bw/2, y+120);
+    let x=w*0.04, y=h*0.68, bw=w*0.44, bh=h*0.15;
     ctx.fillStyle='rgba(0,0,0,0.72)';
+    ctx.beginPath(); ctx.roundRect(x,y,bw,bh,28); ctx.fill();
+    ctx.strokeStyle='#333'; ctx.lineWidth=10; ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(x+bw/2, y+78, 70, Math.PI, 0); ctx.stroke();
+    let persen=Math.min(100, liveSpeed/40*100);
+    ctx.strokeStyle=persen<50?'#00E676':persen<80?'#FFD700':'#FF5252';
+    ctx.beginPath(); ctx.arc(x+bw/2, y+78, 70, Math.PI, Math.PI+(persen/100)*Math.PI); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.textAlign='center';
+    ctx.font='700 16px Arial'; ctx.fillText('SPEED', x+bw/2, y+108);
+    ctx.font='900 30px Arial'; ctx.fillText(liveSpeed.toFixed(1)+' km/jam', x+bw/2, y+142);
   }
   if(isOv('tglOvData')){
-    let x=w*ovPos.data.x/100, y=h*ovPos.data.y/100, bw=w*ovPos.data.w/100, bh=h*0.07;
-    ctx.beginPath(); ctx.roundRect(x,y,bw,bh,30); ctx.fill();
+    let x=w*0.58, y=h*0.72, bw=w*0.38, bh=h*0.065;
+    ctx.fillStyle='rgba(0,0,0,0.72)';
+    ctx.beginPath(); ctx.roundRect(x,y,bw,bh,22); ctx.fill();
     ctx.fillStyle='#fff'; ctx.textAlign='left';
-    ctx.font='700 28px Arial'; ctx.fillText('JAM '+jamNow(), x+24, y+52);
-    ctx.fillText('PACE '+livePace+' /km', x+24, y+102);
+    ctx.font='700 17px Arial';
+    ctx.fillText('JAM '+jamNow(), x+16, y+32);
+    ctx.fillText('PACE '+livePace+' /km', x+16, y+62);
   }
   ctx.restore();
 }
