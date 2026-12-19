@@ -81,7 +81,7 @@ function getBBox(){
 function drawRealDarkMap(ctx,w,h,camX,camY,zoom){
   let bb=getBBox();
   if(!bb){ ctx.fillStyle='#0E1A13'; ctx.fillRect(0,0,w,h); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font='700 18px Arial'; ctx.fillText('Import GPX dulu biar map real!',w/2,h/2); return; }
-  let z=15;
+  let z=14;
   let cLat=(bb.minLat+bb.maxLat)/2, cLng=(bb.minLng+bb.maxLng)/2;
   let cWorld=lonLatToWorld(cLng,cLat,z);
   let spanWorldX=Math.abs(lonLatToWorld(bb.maxLng,cLat,z).x-lonLatToWorld(bb.minLng,cLat,z).x);
