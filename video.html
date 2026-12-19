@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE 364 - VIDEO v9</title>
+<title>MOVE 364 - VIDEO v10</title>
 <meta name="theme-color" content="#0C3626">
 <link rel="stylesheet" href="style.css?=v61">
 <style>
@@ -21,7 +21,7 @@
 </style>
 </head>
 <body>
-<div class="head"><div class="topRow"><img src="assets/icon.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE VIDEO 364</h1><p>Video Studio • v9 LIVE REALTIME + MAP</p></div><span class="badge">v9</span></div></div>
+<div class="head"><div class="topRow"><img src="assets/icon.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE VIDEO 364</h1><p>Video Studio • v10 HASIL REKAMAN SAMA KAYAK LAYAR</p></div><span class="badge">v10</span></div></div>
 <div class="page active">
 <div class="card" style="padding:10px">
 <div id="previewVideo" style="position:relative;width:100%;aspect-ratio:9/16;background:#111;border-radius:14px;overflow:hidden">
@@ -35,15 +35,15 @@
 <svg viewBox="0 0 120 70" style="width:100%;height:100%;overflow:visible"><path d="M10,65 A55,55 0 0 1 110,65" fill="none" stroke="#333" stroke-width="10" stroke-linecap="round"/><path id="arcSpeed" d="M10,65 A55,55 0 0 1 110,65" fill="none" stroke="#00E676" stroke-width="10" stroke-linecap="round" stroke-dasharray="173" stroke-dashoffset="80"/><line id="jarumSpeed" x1="60" y1="60" x2="60" y2="16" stroke="#fff" stroke-width="3" stroke-linecap="round" style="transform-origin:60px 60px;transform:rotate(-40deg)"/><circle cx="60" cy="60" r="5" fill="#fff"/><circle cx="60" cy="60" r="2.5" fill="#FF5252"/></svg>
 </div>
 <div id="labelSpeedLive" style="font-size:11px;opacity:.8;letter-spacing:1px">SPEED</div>
-<div style="font-size:30px;font-weight:900;line-height:1;margin-top:2px"><span id="txtSpeedLive">0.0</span> <span id="satuanSpeedLive" style="font-size:13px;font-weight:700">km/jam</span></div>
+<div style="font-size:22px;font-weight:900;line-height:1;margin-top:2px"><span id="txtSpeedLive">0.0</span> <span id="satuanSpeedLive" style="font-size:11px;font-weight:700">km/jam</span></div>
 <div class="ovHandle" style="position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div>
 </div>
-<div id="ovData" class="ovLayer" style="position:absolute;left:58%;top:72%;width:38%;background:rgba(0,0,0,.72);border-radius:18px;padding:10px;color:#fff;z-index:10;touch-action:none;cursor:grab;display:none;box-shadow:0 4px 20px rgba(0,0,0,.5)"><div style="font-size:12px">🕐 JAM <b id="txtJamLive" style="float:right">00:00:00</b></div><div style="height:1px;background:rgba(255,255,255,.2);margin:6px 0"></div><div style="font-size:12px">⏱️ PACE <b id="txtPaceLive" style="float:right">-- /km</b></div><div class="ovHandle" style="position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div></div>
+<div id="ovData" class="ovLayer" style="position:absolute;left:58%;top:72%;width:38%;background:rgba(0,0,0,.72);border-radius:18px;padding:8px;color:#fff;z-index:10;touch-action:none;cursor:grab;display:none;box-shadow:0 4px 20px rgba(0,0,0,.5)"><div style="font-size:11px">🕐 JAM <b id="txtJamLive" style="float:right">00:00:00</b></div><div style="height:1px;background:rgba(255,255,255,.2);margin:6px 0"></div><div style="font-size:11px">⏱️ PACE <b id="txtPaceLive" style="float:right">-- /km</b></div><div class="ovHandle" style="position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div></div>
 <div id="ovLogo" class="ovLayer" style="position:absolute;left:42%;top:93%;width:16%;z-index:10;touch-action:none;cursor:grab;display:none"><img src="assets/logo.png" style="width:100%;display:block"><div class="ovHandle" style="position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div></div>
 <div id="labelVideo" style="position:absolute;left:12px;top:12px;background:#00E676;color:#000;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;z-index:20">TIMELAPSE</div>
 <button id="btnRekamLive" onclick="toggleRekamLive()">●</button>
 </div>
-<p class="kecil" style="text-align:center">v9: FPS 30 lancar • MAP real-time • LIVE GPS • Diem = 0.0 • Tombol REKAM tidak ikut ke video!</p>
+<p class="kecil" style="text-align:center">v10: Hasil rekaman = layar! MAP + Busur ikut ke video! PACE diem = --!</p>
 </div>
 <div class="card" style="background:#0C0C0C;color:#fff;padding:12px">
 <div class="row" style="align-items:center;text-align:center">
@@ -52,7 +52,7 @@
 <button class="btnGold" onclick="nextTemplateVideo()">⏩</button>
 </div>
 </div>
-<div class="card"><div class="judul">🎥 Kontrol Video - v9 Simpel!</div>
+<div class="card"><div class="judul">🎥 Kontrol Video - v10 Simpel!</div>
 <div class="row"><label>Rasio</label><select id="selectRasio" onchange="setRasio(this.value)" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;font-weight:700"><option value="4/5">📱 4:5 Feed</option><option value="9/16" selected>📱 9:16 Story</option><option value="1/1">⬛ 1:1 Kotak</option><option value="16/9">🖥️ 16:9 Youtube</option></select></div>
 <div class="row" style="margin-top:10px"><button class="btnGold" id="btnPlayPause" onclick="togglePlay()">▶️ Play</button><button class="btn" onclick="downloadVideo()">⬇ Download</button><button class="btn2" onclick="mulaiLive()">🎥 Live Kamera</button></div>
 <div class="row" style="margin-top:8px"><button class="btn2" onclick="document.getElementById('fileVideo').click()">🎞️ Upload Video Live</button><button class="btn2" onclick="modeLive('kamera')">📷 Live: Kamera Full</button><button class="btn2" onclick="modeLive('peta')">🗺️ Live: Peta + Kamera Kecil</button></div>
@@ -71,6 +71,6 @@
 </div>
 </div>
 <div class="navBottom"><button onclick="location.href='index.html'">🏠 Beranda</button><button onclick="location.href='index.html'">📊 Riwayat</button><button onclick="location.href='studio.html'">📷 Studio Foto</button><button class="on">🎥 Video</button></div>
-<script src="video.js?=v9"></script>
+<script src="video.js?=v10"></script>
 </body>
 </html>
