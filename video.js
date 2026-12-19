@@ -1,4 +1,4 @@
-// MOVE 364 - video.js v13 - REKAM = 1 overlay aja, Canvas ikut ovPos, MAP 20M, PACE tidak beku
+// MOVE 364 - video.js v14 - Kamera depan/belakang + Kualitas 8Mbps tajem, FPS tetep lancar
 let DATA = {jarak:10.87, waktu:'51:22', pace:"4'44", elev:192, mode:'lari', kecepatan:12.7};
 let idxV = 0;
 let listV = [{id:'timelapse', nama:'1. Timelapse - Dari Atas'}, {id:'flyover', nama:'2. Flyover 3D - Ngikutin Dari Belakang'}, {id:'live', nama:'3. Live - Overlay Atur Sendiri'}];
@@ -18,6 +18,8 @@ let livePace = '--';
 let isRekam = false;
 let watchId = null;
 let liveTrack = [];
+let camDepan = true;
+let streamLive = null;
 try{
   let tRaw = JSON.parse(localStorage.getItem('track364')||'null');
   if(tRaw && tRaw.length>5){
@@ -277,7 +279,7 @@ function toggleRekamLive(){
     if(btn) btn.textContent='■';
     updateOverlay();
     let cv=document.getElementById('canvasVideo');
-    let s=cv.captureStream(30); recorder=new MediaRecorder(s, {mimeType:'video/webm'});
+    let s=cv.captureStream(30); recorder=new MediaRecorder(s, {mimeType:'video/webm', videoBitsPerSecond:8000000});
     chunks=[]; recorder.ondataavailable=function(e){ if(e.data.size>0) chunks.push(e.data); };
     recorder.onstop=function(){ let blob=new Blob(chunks,{type:'video/webm'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='MOVE364-LIVE-'+Date.now()+'.webm'; a.click(); };
     recorder.start();
@@ -292,7 +294,7 @@ function toggleRekamLive(){
 }
 function downloadVideo(){
   let cv=document.getElementById('canvasVideo');
-  let s=cv.captureStream(30); recorder=new MediaRecorder(s, {mimeType:'video/webm'});
+  let s=cv.captureStream(30); recorder=new MediaRecorder(s, {mimeType:'video/webm', videoBitsPerSecond:8000000});
   chunks=[]; recorder.ondataavailable=function(e){ if(e.data.size>0) chunks.push(e.data); };
   recorder.onstop=function(){ let blob=new Blob(chunks,{type:'video/webm'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='MOVE364-VIDEO-'+Date.now()+'.webm'; a.click(); document.getElementById('statusVideo').textContent='Didownload! Durasi ikut data Beranda!'; };
   recorder.start(); if(!playing) togglePlay();
@@ -301,11 +303,19 @@ function downloadVideo(){
 }
 function mulaiLive(){
   startGPS();
-  navigator.mediaDevices.getUserMedia({video:true, audio:false}).then(function(s){
+  let mode = camDepan ? 'user' : 'environment';
+  navigator.mediaDevices.getUserMedia({video:{facingMode:mode, width:{ideal:1280}, height:{ideal:720}}, audio:false}).then(function(s){
+    if(streamLive){ streamLive.getTracks().forEach(function(tr){ tr.stop(); }); }
+    streamLive=s;
     videoEl=document.createElement('video'); videoEl.srcObject=s; videoEl.play();
     idxV=2; updateVideoInfo(); if(!playing) togglePlay();
-    document.getElementById('statusVideo').textContent='Live kamera jalan! GPS real-time!';
+    document.getElementById('statusVideo').textContent='Live kamera jalan! '+(camDepan?'Depan 🤳':'Belakang 🎥')+' • GPS real-time!';
   }).catch(function(){ document.getElementById('statusVideo').textContent='Kamera ditolak. Pakai Upload Video aja.'; });
+}
+function flipKamera(){
+  camDepan = !camDepan;
+  if(streamLive){ streamLive.getTracks().forEach(function(tr){ tr.stop(); }); }
+  mulaiLive();
 }
 document.getElementById('fileVideo').addEventListener('change', function(e){
   let f=e.target.files[0]; if(!f) return;
