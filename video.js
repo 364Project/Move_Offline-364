@@ -1,4 +1,4 @@
-// MOVE 364 - video.js v11 - MAP kayak Google Maps, titik diem di tengah, MAP yang jalan!
+// MOVE 364 - video.js v12 - BERSIH, MAP 50M, titik diem di tengah, MAP yang jalan
 let DATA = {jarak:10.87, waktu:'51:22', pace:"4'44", elev:192, mode:'lari', kecepatan:12.7};
 let idxV = 0;
 let listV = [{id:'timelapse', nama:'1. Timelapse - Dari Atas'}, {id:'flyover', nama:'2. Flyover 3D - Ngikutin Dari Belakang'}, {id:'live', nama:'3. Live - Overlay Atur Sendiri'}];
@@ -79,9 +79,8 @@ function jamNow(){
   let p=function(n){ return n<10?'0'+n:''+n; };
   return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
 }
-// MAP GOOGLE MAPS: titik diem di tengah (110,110), rute yang geser!
 function mapXY(p, center, size){
-  let span = 0.002;
+  let span = 0.0005;
   let x = size/2 + ((p.lng-center.lng)/span)*size;
   let y = size/2 - ((p.lat-center.lat)/span)*size;
   return {x:x, y:y};
