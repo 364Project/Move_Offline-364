@@ -1,4 +1,4 @@
-// MOVE 364 - video.js v12 - BERSIH, MAP 50M, titik diem di tengah, MAP yang jalan
+// MOVE 364 - video.js v13 - REKAM = 1 overlay aja, Canvas ikut ovPos, MAP 20M, PACE tidak beku
 let DATA = {jarak:10.87, waktu:'51:22', pace:"4'44", elev:192, mode:'lari', kecepatan:12.7};
 let idxV = 0;
 let listV = [{id:'timelapse', nama:'1. Timelapse - Dari Atas'}, {id:'flyover', nama:'2. Flyover 3D - Ngikutin Dari Belakang'}, {id:'live', nama:'3. Live - Overlay Atur Sendiri'}];
@@ -32,7 +32,7 @@ function loadDataV(){
     let d=JSON.parse(localStorage.getItem('last364')||'null');
     if(d && d.jarak){ DATA.jarak=Number(d.jarak); DATA.waktu=d.waktu||DATA.waktu; DATA.pace=d.pace||DATA.pace; DATA.elev=d.elev||DATA.elev; DATA.mode=d.mode||d.olahraga||'lari'; DATA.kecepatan=d.kecepatan||DATA.kecepatan; }
   }catch(e){}
-  document.getElementById('statusVideo').textContent='Timelapse ikut Beranda. Live ikut GPS real-time, diem = 0.0!';
+  document.getElementById('statusVideo').textContent='Timelapse ikut Beranda. Live ikut GPS real-time!';
 }
 function isOv(id){ let e=document.getElementById(id); return e ? e.checked : true; }
 function setRasio(r){ rasio=r; document.getElementById('previewVideo').style.aspectRatio=r; document.getElementById('selectRasio').value=r; drawFrame(); }
@@ -47,32 +47,38 @@ function updateVideoInfo(){
 }
 function updateOverlay(){
   let show = listV[idxV].id==='live';
-  document.getElementById('ovMap').style.display = (show && isOv('tglOvMap')) ? 'flex' : 'none';
-  document.getElementById('ovSpeed').style.display = (show && isOv('tglOvSpeed')) ? 'block' : 'none';
-  document.getElementById('ovData').style.display = (show && isOv('tglOvData')) ? 'block' : 'none';
-  document.getElementById('ovLogo').style.display = (show && isOv('tglOvLogo')) ? 'block' : 'none';
+  let hideHtml = isRekam;
+  document.getElementById('ovMap').style.display = (show && isOv('tglOvMap') && !hideHtml) ? 'flex' : 'none';
+  document.getElementById('ovSpeed').style.display = (show && isOv('tglOvSpeed') && !hideHtml) ? 'block' : 'none';
+  document.getElementById('ovData').style.display = (show && isOv('tglOvData') && !hideHtml) ? 'block' : 'none';
+  document.getElementById('ovLogo').style.display = (show && isOv('tglOvLogo') && !hideHtml) ? 'block' : 'none';
   let m={map:'ovMap', speed:'ovSpeed', data:'ovData', logo:'ovLogo'};
   Object.keys(m).forEach(function(k){ let el=document.getElementById(m[k]); el.style.left=ovPos[k].x+'%'; el.style.top=ovPos[k].y+'%'; el.style.width=ovPos[k].w+'%'; el.style.outline = (k===ovAktif && show && !isRekam) ? '2px dashed #00E676' : 'none'; });
   if(show) document.getElementById('txtOvAktif').textContent=ovAktif.toUpperCase();
 }
-function modeLive(m){ modeLiveTipe=m; idxV=2; updateVideoInfo(); playVideo(); document.getElementById('statusVideo').textContent='Live mode: '+m+'! Overlay bisa di-drag + besar/kecil!'; }
+function modeLive(m){ modeLiveTipe=m; idxV=2; updateVideoInfo(); playVideo(); document.getElementById('statusVideo').textContent='Live mode: '+m+'!'; }
 function startGPS(){
   if(!navigator.geolocation || watchId!==null) return;
   watchId = navigator.geolocation.watchPosition(function(pos){
     let s = pos.coords.speed;
     if(s===null || s===undefined || isNaN(s)) s = 0;
-    liveSpeed = Math.max(0, s*3.6);
-    if(liveSpeed<1.5){ livePace='--'; }
+    let raw = Math.max(0, s*3.6);
+    liveSpeed = liveSpeed*0.6 + raw*0.4;
+    if(liveSpeed<0.8){ livePace='--'; }
     else {
       let secPerKm = 3600/liveSpeed;
       let mnt = Math.floor(secPerKm/60);
       let dtk = Math.floor(secPerKm%60);
-      livePace = mnt+"'"+(dtk<10?'0':'')+dtk;
+      if(mnt>59) livePace='--';
+      else livePace = mnt+"'"+(dtk<10?'0':'')+dtk;
     }
-    liveTrack.push({lat:pos.coords.latitude, lng:pos.coords.longitude});
+    let last = liveTrack[liveTrack.length-1];
+    if(!last || Math.abs(pos.coords.latitude-last.lat)>0.00002 || Math.abs(pos.coords.longitude-last.lng)>0.00002){
+      liveTrack.push({lat:pos.coords.latitude, lng:pos.coords.longitude});
+    }
     if(liveTrack.length>300) liveTrack.shift();
     drawMiniMap();
-  }, function(){}, {enableHighAccuracy:true, maximumAge:1000, timeout:10000});
+  }, function(){}, {enableHighAccuracy:true, maximumAge:500, timeout:10000});
 }
 function jamNow(){
   let d=new Date();
@@ -80,7 +86,7 @@ function jamNow(){
   return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
 }
 function mapXY(p, center, size){
-  let span = 0.0005;
+  let span = 0.0002;
   let x = size/2 + ((p.lng-center.lng)/span)*size;
   let y = size/2 - ((p.lat-center.lat)/span)*size;
   return {x:x, y:y};
@@ -124,7 +130,7 @@ function drawOverlayKeCanvas(ctx, w, h){
   if(!isRekam) return;
   ctx.save();
   if(isOv('tglOvMap')){
-    let mx=w*0.68, my=h*0.04, mw=w*0.28;
+    let mx=w*ovPos.map.x/100, my=h*ovPos.map.y/100, mw=w*ovPos.map.w/100;
     ctx.save();
     ctx.beginPath(); ctx.arc(mx+mw/2, my+mw/2, mw/2, 0, Math.PI*2); ctx.clip();
     ctx.fillStyle='#121212'; ctx.fillRect(mx, my, mw, mw);
@@ -150,7 +156,7 @@ function drawOverlayKeCanvas(ctx, w, h){
     ctx.beginPath(); ctx.arc(mx+mw/2, my+mw/2, mw/2, 0, Math.PI*2); ctx.stroke();
   }
   if(isOv('tglOvSpeed')){
-    let x=w*0.04, y=h*0.68, bw=w*0.44, bh=h*0.15;
+    let x=w*ovPos.speed.x/100, y=h*ovPos.speed.y/100, bw=w*ovPos.speed.w/100, bh=h*0.15;
     ctx.fillStyle='rgba(0,0,0,0.72)';
     ctx.beginPath(); ctx.roundRect(x,y,bw,bh,28); ctx.fill();
     ctx.strokeStyle='#333'; ctx.lineWidth=10; ctx.lineCap='round';
@@ -163,7 +169,7 @@ function drawOverlayKeCanvas(ctx, w, h){
     ctx.font='900 30px Arial'; ctx.fillText(liveSpeed.toFixed(1)+' km/jam', x+bw/2, y+142);
   }
   if(isOv('tglOvData')){
-    let x=w*0.58, y=h*0.72, bw=w*0.38, bh=h*0.065;
+    let x=w*ovPos.data.x/100, y=h*ovPos.data.y/100, bw=w*ovPos.data.w/100, bh=h*0.065;
     ctx.fillStyle='rgba(0,0,0,0.72)';
     ctx.beginPath(); ctx.roundRect(x,y,bw,bh,22); ctx.fill();
     ctx.fillStyle='#fff'; ctx.textAlign='left';
@@ -269,6 +275,7 @@ function toggleRekamLive(){
   if(!isRekam){
     isRekam=true; document.body.classList.add('recording');
     if(btn) btn.textContent='■';
+    updateOverlay();
     let cv=document.getElementById('canvasVideo');
     let s=cv.captureStream(30); recorder=new MediaRecorder(s, {mimeType:'video/webm'});
     chunks=[]; recorder.ondataavailable=function(e){ if(e.data.size>0) chunks.push(e.data); };
@@ -278,6 +285,7 @@ function toggleRekamLive(){
   } else {
     isRekam=false; document.body.classList.remove('recording');
     if(btn) btn.textContent='●';
+    updateOverlay();
     if(recorder) recorder.stop();
     document.getElementById('statusVideo').textContent='Tersimpan! Cek Download HP kamu!';
   }
@@ -296,7 +304,7 @@ function mulaiLive(){
   navigator.mediaDevices.getUserMedia({video:true, audio:false}).then(function(s){
     videoEl=document.createElement('video'); videoEl.srcObject=s; videoEl.play();
     idxV=2; updateVideoInfo(); if(!playing) togglePlay();
-    document.getElementById('statusVideo').textContent='Live kamera jalan! GPS real-time! Diem = 0.0!';
+    document.getElementById('statusVideo').textContent='Live kamera jalan! GPS real-time!';
   }).catch(function(){ document.getElementById('statusVideo').textContent='Kamera ditolak. Pakai Upload Video aja.'; });
 }
 document.getElementById('fileVideo').addEventListener('change', function(e){
