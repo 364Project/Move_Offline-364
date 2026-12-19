@@ -1,140 +1,141 @@
-// MOVE 364 - studio.js v59 - FULL BARU - 3 LAYER MISAH, PUTAR 360, DOWNLOAD = PREVIEW, TRANSPARAN!
-let list = [
-  {id:'dotted', nama:'Template 1: Rute + Titik-Titik'},
-  {id:'vertikal', nama:'Template 2: Data Vertikal'},
-  {id:'tumpuk', nama:'Template 3: Data Numpuk'},
-  {id:'pill', nama:'Template 4: Pill Kapsul'},
-  {id:'atas', nama:'Template 5: Data Atas'},
-];
-let idx = 0;
-let DATA = {jarak:'10.87', waktu:'51:22', pace:"4'44", elev:'192', kecepatan:'12.7'};
-let layers = {
-  rute:{x:50,y:35,w:70,r:0,el:'layerRute'},
-  data:{x:50,y:68,w:80,r:0,el:'layerData'},
-  logo:{x:50,y:88,w:18,r:0,el:'layerLogo'},
-};
-let aktif = 'rute';
-let RUTE_PATH = 'M40,300 C80,220 110,260 140,180 C170,100 210,150 230,80 C250,30 280,60 300,30 C320,10 350,50 330,90 C310,130 260,140 240,200 C220,260 180,300 150,340 C120,380 90,360 60,380';
-function isOn(id){ let e=document.getElementById(id); return e ? e.checked : true; }
-function loadData(){
+// MOVE 364 - studio.js v59 - FORMAT SAMA, DATA SINKRON RIWAYAT
+let DATA = {jarak:10.87, waktu:'51:22', pace:"4'44", elev:192, mode:'lari', nama:'Contoh'};
+let RUTE = [];
+let idxTpl = 0;
+let listTpl = [{nama:'Template 1: Rute + Titik-Titik'},{nama:'Template 2: Rute + Data Besar'},{nama:'Template 3: Data Full'},{nama:'Template 4: Minimalis'},{nama:'Template 5: Logo Gede'}];
+let layerAktif = 'rute';
+let posLayer = {rute:{x:50,y:35,w:70,r:0}, data:{x:50,y:68,w:80,r:0}, logo:{x:50,y:88,w:18,r:0}};
+let fotoBg = null;
+
+// FIX: Baca data dari Riwayat, bukan data contoh!
+function loadDataStudio(){
   try{
     let d = JSON.parse(localStorage.getItem('last364')||'null');
-    if(d && d.jarak){ DATA.jarak=Number(d.jarak).toFixed(2); DATA.waktu=d.waktu||DATA.waktu; DATA.pace=d.pace||DATA.pace; DATA.elev=d.elev||d.elevasi||DATA.elev; document.getElementById('infoDataTerakhir').textContent='Pakai data GPS terakhir: '+DATA.jarak+' km'; }
-    else document.getElementById('infoDataTerakhir').textContent='Pakai data contoh 10.87 km.';
+    if(!d || !d.jarak){
+      let keys = Object.keys(localStorage).filter(k=>k.indexOf('riwayat364')===0);
+      for(let k of keys){ let a=JSON.parse(localStorage.getItem(k)||'[]'); if(a.length && a[0].jarak){ d=a[0]; break; } }
+    }
+    if(d && d.jarak){
+      DATA.jarak = Number(d.jarak);
+      DATA.waktu = d.waktu || DATA.waktu;
+      DATA.pace = d.pace || DATA.pace;
+      DATA.elev = d.elev || DATA.elev;
+      DATA.mode = d.mode || 'lari';
+      DATA.nama = d.nama || DATA.nama;
+      document.getElementById('infoDataTerakhir').textContent = 'Data dari Riwayat: ' + DATA.nama + ' • ' + DATA.jarak.toFixed(2) + ' km • ' + DATA.waktu;
+    } else {
+      document.getElementById('infoDataTerakhir').textContent = 'Pakai data contoh ' + DATA.jarak + ' km. Import GPX dulu di Riwayat biar sinkron!';
+    }
+    let t = JSON.parse(localStorage.getItem('track364')||'null');
+    if(t && t.length > 5){
+      let lats = t.map(p=>p.lat), lngs = t.map(p=>p.lng!==undefined?p.lng:p.lon);
+      let mnLa=Math.min(...lats), mxLa=Math.max(...lats), mnLo=Math.min(...lngs), mxLo=Math.max(...lngs);
+      RUTE = t.map(p=>({x:((p.lng!==undefined?p.lng:p.lon)-mnLo)/((mxLo-mnLo)||1), y:1-((p.lat-mnLa)/((mxLa-mnLa)||1))}));
+    } else {
+      RUTE = [{x:.15,y:.85},{x:.25,y:.65},{x:.35,y:.70},{x:.45,y:.50},{x:.55,y:.55},{x:.65,y:.35},{x:.75,y:.40},{x:.85,y:.20}];
+    }
   }catch(e){}
-  document.getElementById('valJarak').textContent=DATA.jarak+' km';
-  document.getElementById('valWaktu').textContent=DATA.waktu;
-  document.getElementById('valPace').textContent=DATA.pace+' /km';
-  document.getElementById('valElev').textContent=DATA.elev+' m';
+  let vJ=document.getElementById('valJarak'); if(vJ) vJ.textContent = Number(DATA.jarak).toFixed(2)+' km';
+  let vW=document.getElementById('valWaktu'); if(vW) vW.textContent = DATA.waktu;
+  let vP=document.getElementById('valPace'); if(vP) vP.textContent = DATA.pace+' /km';
+  let vE=document.getElementById('valElev'); if(vE) vE.textContent = DATA.elev+' m';
 }
-function updateLayer(nama){
-  let L=layers[nama]; let el=document.getElementById(L.el);
-  el.style.left=L.x+'%'; el.style.top=L.y+'%'; el.style.width=L.w+'%';
-  el.style.transform='translate(-50%,-50%) rotate('+L.r+'deg)';
-  el.style.outline = (nama===aktif) ? '2px dashed #00E676' : 'none';
-  if(nama==='rute' && !isOn('tglRute')) el.style.display='none';
-  else if(nama==='logo' && !isOn('tglWatermark')) el.style.display='none';
-  else el.style.display='block';
-  if(nama===aktif){
-    document.getElementById('txtLayerAktif').textContent=nama.toUpperCase();
-    document.getElementById('txtDerajat').textContent=Math.round(L.r)+'°';
-    document.getElementById('txtUkuran').textContent=Math.round(L.w)+'%';
-    document.getElementById('sliderUkuran').value=L.w;
-    document.getElementById('sliderPutar').value=((L.r%360)+360)%360;
-    document.getElementById('labelPutar').textContent=Math.round(L.r)+'°';
-  }
+function isOn(id){ let e=document.getElementById(id); return e?e.checked:true; }
+function svgRute(w,h){
+  if(!RUTE.length) return '';
+  let pts = RUTE.map(p=>((p.x*w).toFixed(1)+','+(p.y*h).toFixed(1))).join(' ');
+  let dots = RUTE.filter((_,i)=>i%Math.max(1,Math.floor(RUTE.length/20))===0).map(p=>'<circle cx="'+(p.x*w)+'" cy="'+(p.y*h)+'" r="3" fill="#FFD700"/>').join('');
+  let last = RUTE[RUTE.length-1];
+  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><polyline points="'+pts+'" fill="none" stroke="#00E676" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'+dots+'<circle cx="'+(last.x*w)+'" cy="'+(last.y*h)+'" r="8" fill="#FF5252" stroke="#fff" stroke-width="2"/></svg>';
 }
-function updateSemua(){ updateLayer('rute'); updateLayer('data'); updateLayer('logo'); }
-function pilihLayer(nama){ aktif=nama; updateSemua(); }
 function renderSemua(){
-  let t=list[idx];
-  document.getElementById('txtTemplateInfo').textContent=(idx+1)+' / '+list.length;
-  document.getElementById('txtTemplateNama').textContent=t.nama;
-  document.getElementById('dotTemplate').textContent=list.map(function(_,i){ return i===idx?'●':'○'; }).join(' ');
-  document.getElementById('isiRute').innerHTML = '<svg viewBox="0 0 400 420" style="width:100%;height:auto;display:block"><path d="'+RUTE_PATH+'" fill="none" stroke="#00E676" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  let dataHTML='';
-  if(t.id==='dotted'){
-    if(isOn('tglJarak')) dataHTML+='<div style="display:flex;justify-content:space-between;padding:4px 0"><span>Jarak</span><span>........ '+DATA.jarak+' km</span></div>';
-    if(isOn('tglElev')) dataHTML+='<div style="display:flex;justify-content:space-between;padding:4px 0"><span>Elev.</span><span>........ '+DATA.elev+' m</span></div>';
-    if(isOn('tglWaktu')) dataHTML+='<div style="display:flex;justify-content:space-between;padding:4px 0"><span>Waktu</span><span>........ '+DATA.waktu+'</span></div>';
-    if(isOn('tglPace')) dataHTML+='<div style="display:flex;justify-content:space-between;padding:4px 0"><span>Pace</span><span>........ '+DATA.pace+'</span></div>';
-  } else if(t.id==='pill'){
-    if(isOn('tglJarak')) dataHTML+='<span style="display:inline-block;border:1.5px solid #fff;border-radius:999px;padding:6px 10px;margin:3px;font-size:12px;font-weight:700">JARAK '+DATA.jarak+' KM</span>';
-    if(isOn('tglElev')) dataHTML+='<span style="display:inline-block;border:1.5px solid #fff;border-radius:999px;padding:6px 10px;margin:3px;font-size:12px;font-weight:700">ELEV '+DATA.elev+' M</span>';
-    if(isOn('tglWaktu')) dataHTML+='<span style="display:inline-block;border:1.5px solid #fff;border-radius:999px;padding:6px 10px;margin:3px;font-size:12px;font-weight:700">WAKTU '+DATA.waktu+'</span>';
-    if(isOn('tglPace')) dataHTML+='<span style="display:inline-block;border:1.5px solid #fff;border-radius:999px;padding:6px 10px;margin:3px;font-size:12px;font-weight:700">PACE '+DATA.pace+'</span>';
-  } else {
-    if(isOn('tglJarak')) dataHTML+='<div style="font-size:28px;font-weight:900">'+DATA.jarak+' km</div><div style="font-size:12px;opacity:.8">Jarak</div>';
-    if(isOn('tglWaktu')) dataHTML+='<div style="font-size:28px;font-weight:900;margin-top:6px">'+DATA.waktu+'</div><div style="font-size:12px;opacity:.8">Waktu</div>';
-    if(isOn('tglPace')) dataHTML+='<div style="font-size:18px;font-weight:700;margin-top:6px">Pace '+DATA.pace+' /km</div>';
-    if(isOn('tglElev')) dataHTML+='<div style="font-size:18px;font-weight:700">Elev. '+DATA.elev+' m</div>';
+  let isiR = document.getElementById('isiRute');
+  if(isiR) isiR.innerHTML = isOn('tglRute') ? svgRute(320,220) : '';
+  let isiD = document.getElementById('isiData');
+  if(isiD){
+    let baris = [];
+    if(isOn('tglJarak')) baris.push('<div style="display:flex;justify-content:space-between"><span>Jarak</span><b>.......... '+Number(DATA.jarak).toFixed(2)+' km</b></div>');
+    if(isOn('tglElev')) baris.push('<div style="display:flex;justify-content:space-between"><span>Elev.</span><b>.......... '+DATA.elev+' m</b></div>');
+    if(isOn('tglWaktu')) baris.push('<div style="display:flex;justify-content:space-between"><span>Waktu</span><b>.......... '+DATA.waktu+'</b></div>');
+    if(isOn('tglPace')) baris.push('<div style="display:flex;justify-content:space-between"><span>Pace</span><b>.......... '+DATA.pace+'</b></div>');
+    isiD.innerHTML = baris.join('');
   }
-  document.getElementById('isiData').innerHTML=dataHTML;
-  updateSemua();
-  document.getElementById('fotoStatus').textContent=t.nama+' aktif. 3 layer misah, putar 360°!';
+  let isiL = document.getElementById('isiLogo');
+  if(isiL) isiL.style.display = isOn('tglWatermark') ? 'block' : 'none';
+  document.getElementById('txtTemplateInfo').textContent = (idxTpl+1)+' / 5';
+  document.getElementById('txtTemplateNama').textContent = listTpl[idxTpl].nama;
+  document.getElementById('dotTemplate').textContent = [0,1,2,3,4].map(i=>i===idxTpl?'●':'○').join(' ');
+  // Template ngatur posisi layer, format tetap!
+  if(idxTpl===0){ posLayer.rute={x:50,y:35,w:70,r:0}; posLayer.data={x:50,y:68,w:80,r:0}; posLayer.logo={x:50,y:88,w:18,r:0}; }
+  if(idxTpl===1){ posLayer.rute={x:50,y:30,w:85,r:0}; posLayer.data={x:50,y:70,w:90,r:0}; posLayer.logo={x:50,y:90,w:14,r:0}; }
+  if(idxTpl===2){ posLayer.rute={x:50,y:25,w:60,r:0}; posLayer.data={x:50,y:60,w:90,r:0}; posLayer.logo={x:50,y:88,w:18,r:0}; }
+  if(idxTpl===3){ posLayer.rute={x:50,y:40,w:70,r:0}; posLayer.data={x:50,y:75,w:70,r:0}; posLayer.logo={x:50,y:92,w:12,r:0}; }
+  if(idxTpl===4){ posLayer.rute={x:50,y:30,w:60,r:0}; posLayer.data={x:50,y:65,w:80,r:0}; posLayer.logo={x:50,y:85,w:30,r:0}; }
+  applyPos();
 }
-function nextTemplate(){ idx=(idx+1)%list.length; renderSemua(); }
-function prevTemplate(){ idx=(idx-1+list.length)%list.length; renderSemua(); }
-function gantiUkuran(){ layers[aktif].w=parseInt(document.getElementById('sliderUkuran').value); updateSemua(); }
-function gantiPutar(){ layers[aktif].r=parseInt(document.getElementById('sliderPutar').value); updateSemua(); }
-function pakaiHasilTerakhir(){ loadData(); renderSemua(); }
-function resetLayer(){
-  layers.rute={x:50,y:35,w:70,r:0,el:'layerRute'};
-  layers.data={x:50,y:68,w:80,r:0,el:'layerData'};
-  layers.logo={x:50,y:88,w:18,r:0,el:'layerLogo'};
-  aktif='rute'; renderSemua();
-  document.getElementById('fotoStatus').textContent='Posisi direset, semua lurus lagi 0°!';
-}
-function initDrag(){
-  let prev=document.getElementById('previewFoto');
-  let mode=null, startX=0, startY=0, startL=null, startAngle=0, startR=0;
-  function showGuide(s){ document.getElementById('guideV').style.display=s?'block':'none'; document.getElementById('guideH').style.display=s?'block':'none'; document.getElementById('guideDiag').style.display=s?'block':'none'; document.getElementById('guideDiag2').style.display=s?'block':'none'; document.getElementById('labelPutar').style.display=s?'block':'none'; }
-  Object.keys(layers).forEach(function(nama){
-    let el=document.getElementById(layers[nama].el);
-    el.addEventListener('pointerdown', function(e){
-      aktif=nama; updateSemua();
-      if(e.target.classList.contains('handleR') || e.target.classList.contains('handleS')) return;
-      mode='drag'; startX=e.clientX; startY=e.clientY; startL={x:layers[nama].x, y:layers[nama].y};
-      try{el.setPointerCapture(e.pointerId);}catch(err){}
-    });
-    el.addEventListener('pointermove', function(e){
-      if(mode==='drag' && aktif===nama){
-        let rect=prev.getBoundingClientRect();
-        layers[nama].x=Math.max(5,Math.min(95, startL.x+(e.clientX-startX)/rect.width*100));
-        layers[nama].y=Math.max(5,Math.min(95, startL.y+(e.clientY-startY)/rect.height*100));
-        updateSemua(); showGuide(Math.abs(layers[nama].x-50)<3 || Math.abs(layers[nama].y-50)<3);
-      }
-    });
-    el.addEventListener('pointerup', function(){ mode=null; showGuide(false); });
-    let hR=el.querySelector('.handleR'), hS=el.querySelector('.handleS');
-    hR.addEventListener('pointerdown', function(e){ e.stopPropagation(); aktif=nama; mode='rotate'; let rect=prev.getBoundingClientRect(); let cx=rect.left+rect.width*layers[nama].x/100; let cy=rect.top+rect.height*layers[nama].y/100; startAngle=Math.atan2(e.clientY-cy, e.clientX-cx)*180/Math.PI; startR=layers[nama].r; try{hR.setPointerCapture(e.pointerId);}catch(err){} });
-    hR.addEventListener('pointermove', function(e){ if(mode==='rotate' && aktif===nama){ let rect=prev.getBoundingClientRect(); let cx=rect.left+rect.width*layers[nama].x/100; let cy=rect.top+rect.height*layers[nama].y/100; let ang=Math.atan2(e.clientY-cy, e.clientX-cx)*180/Math.PI; layers[nama].r=((startR+(ang-startAngle))%360+360)%360; updateSemua(); showGuide(true); } });
-    hR.addEventListener('pointerup', function(){ mode=null; showGuide(false); });
-    hS.addEventListener('pointerdown', function(e){ e.stopPropagation(); aktif=nama; mode='resize'; startX=e.clientX; startL={w:layers[nama].w}; try{hS.setPointerCapture(e.pointerId);}catch(err){} });
-    hS.addEventListener('pointermove', function(e){ if(mode==='resize' && aktif===nama){ layers[nama].w=Math.max(10,Math.min(110, startL.w+(e.clientX-startX)/3)); updateSemua(); } });
-    hS.addEventListener('pointerup', function(){ mode=null; });
+function applyPos(){
+  let map={rute:'layerRute', data:'layerData', logo:'layerLogo'};
+  Object.keys(map).forEach(k=>{
+    let el=document.getElementById(map[k]); if(!el) return;
+    el.style.left=posLayer[k].x+'%'; el.style.top=posLayer[k].y+'%'; el.style.width=posLayer[k].w+'%';
+    el.style.transform='translateX(-50%) rotate('+posLayer[k].r+'deg)';
+    el.style.outline = (k===layerAktif)?'2px dashed #00E676':'none';
   });
+  document.getElementById('txtLayerAktif').textContent=layerAktif.toUpperCase();
+  document.getElementById('txtDerajat').textContent=posLayer[layerAktif].r+'°';
+  document.getElementById('txtUkuran').textContent=posLayer[layerAktif].w+'%';
+  document.getElementById('sliderUkuran').value=posLayer[layerAktif].w;
+  document.getElementById('sliderPutar').value=posLayer[layerAktif].r;
+  let lbl=document.getElementById('labelPutar'); if(lbl){ lbl.style.display='block'; lbl.textContent=posLayer[layerAktif].r+'°'; setTimeout(()=>{lbl.style.display='none';},800); }
 }
-function initUpload(){
-  let inp=document.getElementById('fileFoto');
-  inp.addEventListener('change', function(){
-    let f=inp.files[0]; if(!f) return;
-    let r=new FileReader();
-    r.onload=function(){ let p=document.getElementById('previewFoto'); p.style.backgroundImage='url('+r.result+')'; p.style.backgroundSize='cover'; p.style.backgroundPosition='center'; document.getElementById('fotoStatus').textContent='Foto berhasil diunggah! Jadi background.'; };
-    r.readAsDataURL(f);
-  });
-}
+function pilihLayer(n){ layerAktif=n; applyPos(); document.getElementById('btnRute').style.background = n==='rute'?'#00E676':'#333'; document.getElementById('btnData').style.background = n==='data'?'#00E676':'#333'; document.getElementById('btnLogo').style.background = n==='logo'?'#00E676':'#333'; }
+function gantiUkuran(){ posLayer[layerAktif].w=parseInt(document.getElementById('sliderUkuran').value); applyPos(); }
+function gantiPutar(){ posLayer[layerAktif].r=parseInt(document.getElementById('sliderPutar').value); applyPos(); }
+function resetLayer(){ posLayer={rute:{x:50,y:35,w:70,r:0}, data:{x:50,y:68,w:80,r:0}, logo:{x:50,y:88,w:18,r:0}}; applyPos(); }
+function prevTemplate(){ idxTpl=(idxTpl-1+5)%5; renderSemua(); }
+function nextTemplate(){ idxTpl=(idxTpl+1)%5; renderSemua(); }
+function pakaiHasilTerakhir(){ loadDataStudio(); renderSemua(); document.getElementById('fotoStatus').textContent='Data terakhir dari Riwayat dipakai! '+DATA.nama+' • '+DATA.jarak.toFixed(2)+' km'; }
 function downloadFoto(){
   let prev=document.getElementById('previewFoto');
-  let adaFoto = prev.style.backgroundImage && prev.style.backgroundImage.indexOf('url(')!==-1;
-  document.getElementById('guideV').style.display='none'; document.getElementById('guideH').style.display='none'; document.getElementById('guideDiag').style.display='none'; document.getElementById('guideDiag2').style.display='none'; document.getElementById('labelPutar').style.display='none';
-  let handles=document.querySelectorAll('.handleR, .handleS'); handles.forEach(function(h){ h.style.display='none'; });
-  Object.keys(layers).forEach(function(n){ document.getElementById(layers[n].el).style.outline='none'; });
-  html2canvas(prev, {useCORS:true, scale:2, backgroundColor: adaFoto ? '#111' : null}).then(function(canvas){
-    let a=document.createElement('a'); a.download='MOVE364-'+Date.now()+'.png'; a.href=canvas.toDataURL('image/png'); a.click();
-    document.getElementById('fotoStatus').textContent = adaFoto ? 'Didownload pakai foto!' : 'Didownload TRANSPARAN! Tanpa background!';
-    handles.forEach(function(h){ h.style.display='flex'; }); document.querySelectorAll('.handleS').forEach(function(h){ h.style.display='block'; });
-    updateSemua();
+  document.querySelectorAll('.layer').forEach(l=>l.style.outline='none');
+  document.getElementById('fotoStatus').textContent='Membuat PNG...';
+  html2canvas(prev,{backgroundColor: fotoBg?null:'#111', useCORS:true, scale:2}).then(canvas=>{
+    let a=document.createElement('a'); a.href=canvas.toDataURL('image/png'); a.download='MOVE364-FOTO-'+Date.now()+'.png'; a.click();
+    document.getElementById('fotoStatus').textContent='Tersimpan! Cek Download!';
+    applyPos();
   });
 }
-window.onload=function(){ loadData(); renderSemua(); initDrag(); initUpload(); };
+document.getElementById('fileFoto').addEventListener('change',function(e){
+  let f=e.target.files[0]; if(!f) return;
+  let url=URL.createObjectURL(f); fotoBg=url;
+  document.getElementById('previewFoto').style.backgroundImage='url('+url+')';
+  document.getElementById('fotoStatus').textContent='Foto jadi background!';
+});
+function initDrag(){
+  let prev=document.getElementById('previewFoto');
+  let map={rute:'layerRute', data:'layerData', logo:'layerLogo'};
+  Object.keys(map).forEach(k=>{
+    let el=document.getElementById(map[k]); if(!el) return;
+    let dragging=null, sx=0, sy=0, ox=0, oy=0;
+    el.addEventListener('pointerdown',function(e){
+      pilihLayer(k);
+      if(e.target.classList.contains('handleS')||e.target.classList.contains('handleR')) return;
+      dragging='move'; sx=e.clientX; sy=e.clientY; ox=posLayer[k].x; oy=posLayer[k].y;
+      try{el.setPointerCapture(e.pointerId);}catch(err){}
+      document.getElementById('guideV').style.display='block'; document.getElementById('guideH').style.display='block';
+    });
+    el.addEventListener('pointermove',function(e){
+      if(dragging!=='move') return;
+      let rect=prev.getBoundingClientRect();
+      posLayer[k].x=Math.max(10,Math.min(90,ox+(e.clientX-sx)/rect.width*100));
+      posLayer[k].y=Math.max(5,Math.min(92,oy+(e.clientY-sy)/rect.height*100));
+      applyPos();
+    });
+    el.addEventListener('pointerup',function(){ dragging=null; document.getElementById('guideV').style.display='none'; document.getElementById('guideH').style.display='none'; });
+    let hs=el.querySelector('.handleS');
+    if(hs){ hs.addEventListener('pointerdown',function(e){ e.stopPropagation(); pilihLayer(k); dragging='size'; sx=e.clientX; let w0=posLayer[k].w; let mv=(ev)=>{ posLayer[k].w=Math.max(10,Math.min(110,w0+(ev.clientX-sx)/2)); applyPos(); }; let up=()=>{ dragging=null; document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); }; document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up); }); }
+    let hr=el.querySelector('.handleR');
+    if(hr){ hr.addEventListener('pointerdown',function(e){ e.stopPropagation(); pilihLayer(k); dragging='rot'; let cx=prev.getBoundingClientRect().left+prev.getBoundingClientRect().width*posLayer[k].x/100; let cy=prev.getBoundingClientRect().top+prev.getBoundingClientRect().height*posLayer[k].y/100; let mv=(ev)=>{ let ang=Math.atan2(ev.clientY-cy, ev.clientX-cx)*180/Math.PI+90; posLayer[k].r=Math.round(((ang%360)+360)%360); applyPos(); }; let up=()=>{ dragging=null; document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); }; document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up); }); }
+  });
+}
+window.onload=function(){ loadDataStudio(); renderSemua(); initDrag(); pilihLayer('rute'); };
