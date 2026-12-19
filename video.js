@@ -102,38 +102,61 @@ function drawMiniMap(){
   liveTrack.forEach(p=>{ let pt=mapXY(p,center,220); if(pt.x<-50||pt.x>270||pt.y<-50||pt.y>270) return; if(!st){c.moveTo(pt.x,pt.y);st=true;} else c.lineTo(pt.x,pt.y); }); c.stroke();
   c.fillStyle='#FFD700'; c.beginPath(); c.arc(110,110,8,0,Math.PI*2); c.fill(); c.fillStyle='#fff'; c.beginPath(); c.arc(110,110,3,0,Math.PI*2); c.fill();
 }
-// FIX V18: MAP ADA JALAN BENERAN - jalan besar, jalan kecil, sungai, taman, nama jalan
+// V19: MAP REAL dari OpenStreetMap, bukan karangan!
+let tileCache = {};
+function getTileImg(x,y,z){
+  let key=z+'/'+x+'/'+y;
+  if(tileCache[key]) return tileCache[key];
+  let img=new Image();
+  img.crossOrigin='anonymous';
+  img.src='https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png';
+  tileCache[key]=img;
+  return img;
+}
+function latLonToTile(lat,lon,z){
+  let n=Math.pow(2,z);
+  let xt=Math.floor((lon+180)/360*n);
+  let yt=Math.floor((1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n);
+  return {x:xt,y:yt};
+}
 function gambarPetaDark(ctx,w,h,camX,camY,zoom){
-  ctx.fillStyle='#0E1A13'; ctx.fillRect(0,0,w,h);
+  // Hitung batas rute anjing biar peta-nya pas di Jogja, bukan di mana-mana!
+  let lats=[], lngs=[];
+  try{ let tRaw=JSON.parse(localStorage.getItem('track364')||'null'); if(tRaw&&tRaw.length>5){ tRaw.forEach(p=>{ lats.push(p.lat); lngs.push(p.lng!==undefined?p.lng:p.lon); }); } }catch(e){}
+  if(lats.length<5){
+    // Fallback kalau belum ada track: map karangan lama
+    ctx.fillStyle='#0E1A13'; ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle='#2A2A2A'; ctx.lineWidth=10;
+    for(let i=0;i<=7;i++){ ctx.beginPath(); ctx.moveTo(0,i*h/7); ctx.lineTo(w,i*h/7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(i*w/7,0); ctx.lineTo(i*w/7,h); ctx.stroke(); }
+    return;
+  }
+  let minLat=Math.min(...lats), maxLat=Math.max(...lats), minLng=Math.min(...lngs), maxLng=Math.max(...lngs);
+  let centerLat=(minLat+maxLat)/2, centerLng=(minLng+maxLng)/2;
+  let z=15;
+  let cTile=latLonToTile(centerLat,centerLng,z);
+  let tilesX=4, tilesY=4;
   ctx.save(); ctx.translate(-camX*w,-camY*h); ctx.scale(zoom,zoom);
-  // Blok bangunan
-  ctx.fillStyle='#14251B';
-  for(let i=0;i<7;i++) for(let j=0;j<9;j++){ ctx.fillRect(i*w/7+18, j*h/9+18, w/7-36, h/9-36); }
-  // Taman
-  ctx.fillStyle='#1A3322'; ctx.beginPath(); ctx.ellipse(w*0.78,h*0.68,w*0.18,h*0.12,0,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#1A3322'; ctx.beginPath(); ctx.ellipse(w*0.18,h*0.22,w*0.14,h*0.10,0,0,Math.PI*2); ctx.fill();
-  // Sungai
-  ctx.strokeStyle='#1B4A5A'; ctx.lineWidth=26; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(-20,h*0.35); ctx.quadraticCurveTo(w*0.4,h*0.48,w*0.55,h*0.30); ctx.quadraticCurveTo(w*0.7,h*0.12,w+20,h*0.22); ctx.stroke();
-  ctx.strokeStyle='#2A6A7A'; ctx.lineWidth=8; ctx.beginPath(); ctx.moveTo(-20,h*0.35); ctx.quadraticCurveTo(w*0.4,h*0.48,w*0.55,h*0.30); ctx.quadraticCurveTo(w*0.7,h*0.12,w+20,h*0.22); ctx.stroke();
-  // Jalan kecil - grid
-  ctx.strokeStyle='#2A2A2A'; ctx.lineWidth=10;
-  for(let i=0;i<=7;i++){ ctx.beginPath(); ctx.moveTo(0,i*h/7); ctx.lineTo(w,i*h/7); ctx.stroke(); }
-  for(let i=0;i<=7;i++){ ctx.beginPath(); ctx.moveTo(i*w/7,0); ctx.lineTo(i*w/7,h); ctx.stroke(); }
-  // Jalan besar - vertikal + horizontal
-  ctx.strokeStyle='#3A3A3A'; ctx.lineWidth=22;
-  ctx.beginPath(); ctx.moveTo(w*0.5,0); ctx.lineTo(w*0.5,h); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(0,h*0.62); ctx.lineTo(w,h*0.62); ctx.stroke();
-  ctx.strokeStyle='#4A4A4A'; ctx.lineWidth=6; ctx.setLineDash([18,12]);
-  ctx.beginPath(); ctx.moveTo(w*0.5,0); ctx.lineTo(w*0.5,h); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(0,h*0.62); ctx.lineTo(w,h*0.62); ctx.stroke(); ctx.setLineDash([]);
-  // Nama jalan
-  ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.font='700 15px Arial'; ctx.textAlign='left';
-  ctx.fillText('Jl. Raya Tasik', 16, h*0.62-10);
-  ctx.save(); ctx.translate(w*0.5+10, 30); ctx.rotate(Math.PI/2); ctx.fillText('Jl. HZ Mustofa', 0, 0); ctx.restore();
-  ctx.fillText('Jl. Anjing - Jogja', w*0.08, h*0.22);
-  ctx.fillStyle='rgba(255,255,255,0.35)'; ctx.font='12px Arial'; ctx.fillText('Sungai Citanduy', w*0.55, h*0.32);
-  ctx.fillText('Taman Kota', w*0.72, h*0.68);
+  // Gambar tile real OSM
+  let tileSize=256;
+  let totalW=tilesX*tileSize, totalH=tilesY*tileSize;
+  let sx=(w-totalW)/2, sy=(h-totalH)/2;
+  let anyLoaded=false;
+  for(let dx=-2;dx<2;dx++) for(let dy=-2;dy<2;dy++){
+    let img=getTileImg(cTile.x+dx,cTile.y+dy,z);
+    if(img.complete&&img.naturalWidth>0){ ctx.drawImage(img,sx+(dx+2)*tileSize,sy+(dy+2)*tileSize,tileSize,tileSize); anyLoaded=true; }
+  }
+  // Kalau tile belum ke-download (offline), gambar map karangan di belakangnya biar tidak hitam
+  if(!anyLoaded){
+    ctx.fillStyle='#0E1A13'; ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font='700 18px Arial';
+    ctx.fillText('Loading peta real...',w/2,h/2);
+    ctx.fillText('Cek internet, tunggu 2 detik',w/2,h/2+24);
+  }
+  // Gelapin dikit biar rute ijo-nya keliatan jelas di atas peta real!
+  ctx.fillStyle='rgba(0,0,0,0.25)'; ctx.fillRect(0,0,w,h);
   ctx.restore();
+  // Biar tile-nya ke-refresh pas udah ke-download
+  setTimeout(()=>{ if(!playing) drawFrame(); },500);
 }
 function drawOverlayKeCanvas(ctx,w,h){
   if(!isRekam) return;
