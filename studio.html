@@ -3,104 +3,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE 364 - STUDIO FOTO v59</title>
+<title>MOVE 364 - STUDIO v59</title>
 <meta name="theme-color" content="#0C3626">
 <link rel="stylesheet" href="style.css?=v59">
-<style>.layer{position:absolute;touch-action:none;cursor:grab}.handle{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
-<div class="head"><div class="topRow"><img src="assets/icon.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE STUDIO 364</h1><p>Studio Foto • v59</p></div><span class="badge">v59</span></div></div>
+<div class="head"><div class="topRow"><img src="assets/logo.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE STUDIO 364</h1><p>Studio Foto • v59 Full Baru</p></div><span class="badge">v59</span></div></div>
 <div class="page active">
 <div class="card" style="padding:10px">
-<div id="previewFoto" style="position:relative;width:100%;aspect-ratio:9/16;background:#0E1A13;border-radius:14px;overflow:hidden">
-<canvas id="canvasFoto" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block"></canvas>
-<div id="layerRute" class="layer" style="left:5%;top:5%;width:90%;height:70%;border:2px dashed #00E676;border-radius:12px;z-index:10"><div class="handle"></div></div>
-<div id="layerData" class="layer" style="left:5%;top:72%;width:90%;background:rgba(255,255,255,.95);color:#000;border-radius:14px;padding:12px;border:2px dashed #333;z-index:10"><b id="txtFotoJarak" style="font-size:20px">10.04 km</b><br><span id="txtFotoMeta" style="font-size:12px">Waktu 60:12 • Pace 6'00 • Elev 192 m • Rute Bentuk Anjing - 10km Jogja</span><div class="handle"></div></div>
-<div id="layerLogo" class="layer" style="left:40%;top:88%;width:20%;z-index:10"><img src="assets/logo.png" style="width:100%;display:block"><div class="handle"></div></div>
+<div id="previewFoto" style="position:relative;width:100%;aspect-ratio:4/5;background:#111;background-size:cover;background-position:center;border-radius:14px;overflow:hidden;touch-action:none">
+<div id="guideV" style="display:none;position:absolute;top:0;bottom:0;left:50%;width:1px;background:#FF5252;z-index:1"></div>
+<div id="guideH" style="display:none;position:absolute;left:0;right:0;top:50%;height:1px;background:#FF5252;z-index:1"></div>
+<div id="guideDiag" style="display:none;position:absolute;left:50%;top:50%;width:150%;height:1px;background:#00E676;z-index:1;transform:translate(-50%,-50%) rotate(45deg)"></div>
+<div id="guideDiag2" style="display:none;position:absolute;left:50%;top:50%;width:150%;height:1px;background:#00E676;z-index:1;transform:translate(-50%,-50%) rotate(-45deg)"></div>
+<div id="layerRute" class="layer" style="position:absolute;left:50%;top:35%;width:70%;z-index:5;touch-action:none;cursor:grab"><div id="isiRute"></div><div class="handleR" style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:26px;height:26px;background:#00E676;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px">🔄</div><div class="handleS" style="position:absolute;right:-8px;bottom:-8px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div></div>
+<div id="layerData" class="layer" style="position:absolute;left:50%;top:68%;width:80%;z-index:6;touch-action:none;cursor:grab"><div id="isiData" style="background:transparent;padding:10px;color:#fff;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.9)"></div><div class="handleR" style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:26px;height:26px;background:#00E676;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px">🔄</div><div class="handleS" style="position:absolute;right:-8px;bottom:-8px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div></div>
+<div id="layerLogo" class="layer" style="position:absolute;left:50%;top:88%;width:18%;z-index:7;touch-action:none;cursor:grab"><div id="isiLogo"><img src="assets/logo.png" style="width:100%;display:block"></div><div class="handleR" style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:26px;height:26px;background:#00E676;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px">🔄</div><div class="handleS" style="position:absolute;right:-8px;bottom:-8px;width:22px;height:22px;background:#FFD700;border-radius:50%;border:2px solid #fff"></div></div>
+<div id="labelPutar" style="display:none;position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#00E676;color:#000;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;z-index:20">0°</div>
 </div>
-<p class="kecil" style="text-align:center" id="statusFoto">Data ikut Riwayat terakhir. Klik layer untuk pilih, drag geser, tarik kuning besar/kecil.</p>
+<p class="kecil" style="text-align:center">👆 Klik layer untuk pilih! Hijau = Rute Gambar, Hitam = Data, Logo = Logo! Drag = geser • Kuning = besar/kecil • Hijau 🔄 = putar 360°!</p>
+<div class="row"><button class="btn2" onclick="pilihLayer('rute')" id="btnRute">🗺️ Rute</button><button class="btn2" onclick="pilihLayer('data')" id="btnData">📋 Data</button><button class="btn2" onclick="pilihLayer('logo')" id="btnLogo">© Logo</button></div>
+<p class="kecil" style="text-align:center">Layer aktif: <b id="txtLayerAktif">RUTE</b> • Putar: <b id="txtDerajat">0°</b> • Ukuran: <b id="txtUkuran">70%</b></p>
+<div class="row"><div><label>Ukuran Layer Aktif</label><input type="range" id="sliderUkuran" min="10" max="110" value="70" oninput="gantiUkuran()" style="width:100%"></div><div><label>Putar 360° Layer Aktif</label><input type="range" id="sliderPutar" min="0" max="360" value="0" oninput="gantiPutar()" style="width:100%"></div></div>
+<div class="row" style="margin-top:8px"><button class="btn2" onclick="resetLayer()">🔄 Reset Posisi - Lurusin Lagi</button></div>
 </div>
-<div class="card"><div class="judul">📷 Kontrol Foto - v59</div>
-<div class="row"><label>Rasio</label><select id="selectRasioFoto" onchange="setRasioFoto(this.value)" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;font-weight:700"><option value="9/16" selected>📱 9:16 Story</option><option value="4/5">📱 4:5 Feed</option><option value="1/1">⬛ 1:1 Kotak</option><option value="16/9">🖥️ 16:9 Youtube</option></select></div>
-<div class="row" style="margin-top:10px"><button class="btnGold" onclick="downloadFoto()">⬇ Download Foto</button><button class="btn2" onclick="location.reload()">🔄 Refresh Data</button></div>
-<p class="kecil">Layer aktif: <b id="txtLayerAktif">RUTE</b> • <span id="txtDataSumber">Sumber: -</span></p>
+<div class="card" style="background:#0C0C0C;color:#fff;padding:12px">
+<div class="row" style="align-items:center;text-align:center">
+<button class="btn2" onclick="prevTemplate()" style="background:#333;color:#fff">⏪</button>
+<div><b id="txtTemplateInfo">1 / 5</b><br><span id="txtTemplateNama">Template 1</span><br><span id="dotTemplate">● ○ ○ ○ ○</span></div>
+<button class="btnGold" onclick="nextTemplate()">⏩</button>
 </div>
 </div>
-<div class="navBottom"><button onclick="location.href='index.html'">🏠 Beranda</button><button onclick="location.href='index.html'">📊 Riwayat</button><button class="on">📷 Studio Foto</button><button onclick="location.href='video.html'">🎥 Video</button></div>
-<script>
-let DATAF={jarak:10.04,waktu:'60:12',pace:"6'00",elev:192,mode:'lari',nama:'Rute Bentuk Anjing - 10km Jogja'};
-let RUTEF=[]; let rasioF='9/16'; let layerAktif='rute';
-let logoImgF=new Image(); logoImgF.src='assets/logo.png';
-function loadFoto(){
-  try{
-    let d=JSON.parse(localStorage.getItem('last364')||'null');
-    if(!d||!d.jarak){ let keys=Object.keys(localStorage).filter(k=>k.indexOf('riwayat364')===0); for(let k of keys){ let a=JSON.parse(localStorage.getItem(k)||'[]'); if(a.length&&a[0].jarak){ d=a[0]; break; } } }
-    if(d){ DATAF.jarak=Number(d.jarak)||DATAF.jarak; DATAF.waktu=d.waktu||DATAF.waktu; DATAF.pace=d.pace||DATAF.pace; DATAF.elev=d.elev||DATAF.elev; DATAF.mode=d.mode||'lari'; DATAF.nama=d.nama||DATAF.nama; document.getElementById('txtDataSumber').textContent='Sumber: '+(DATAF.nama||'Riwayat'); }
-    let t=JSON.parse(localStorage.getItem('track364')||'null');
-    if(t&&t.length>5){ let lats=t.map(p=>p.lat), lngs=t.map(p=>p.lng!==undefined?p.lng:p.lon); let mnLa=Math.min(...lats), mxLa=Math.max(...lats), mnLo=Math.min(...lngs), mxLo=Math.max(...lngs); RUTEF=t.map(p=>({x:((p.lng!==undefined?p.lng:p.lon)-mnLo)/((mxLo-mnLo)||1), y:1-((p.lat-mnLa)/((mxLa-mnLa)||1))})); }
-    else RUTEF=[{x:.12,y:.82},{x:.2,y:.68},{x:.35,y:.55},{x:.5,y:.42},{x:.65,y:.3},{x:.82,y:.18},{x:.9,y:.25}];
-  }catch(e){}
-  document.getElementById('txtFotoJarak').textContent=Number(DATAF.jarak).toFixed(2)+' km';
-  document.getElementById('txtFotoMeta').textContent='Waktu '+DATAF.waktu+' • Pace '+DATAF.pace+' • Elev '+DATAF.elev+' m • '+DATAF.nama;
-  drawFoto();
-}
-function setRasioFoto(r){ rasioF=r; document.getElementById('previewFoto').style.aspectRatio=r; drawFoto(); }
-function gambarPetaFoto(ctx,w,h){
-  ctx.fillStyle='#0E1A13'; ctx.fillRect(0,0,w,h);
-  ctx.fillStyle='#14251B'; for(let i=0;i<7;i++) for(let j=0;j<9;j++) ctx.fillRect(i*w/7+18,j*h/9+18,w/7-36,h/9-36);
-  ctx.fillStyle='#1A3322'; ctx.beginPath(); ctx.ellipse(w*.78,h*.68,w*.18,h*.12,0,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle='#1B4A5A'; ctx.lineWidth=26; ctx.beginPath(); ctx.moveTo(-20,h*.35); ctx.quadraticCurveTo(w*.4,h*.48,w*.55,h*.30); ctx.quadraticCurveTo(w*.7,h*.12,w+20,h*.22); ctx.stroke();
-  ctx.strokeStyle='#2A2A2A'; ctx.lineWidth=10; for(let i=0;i<=7;i++){ ctx.beginPath(); ctx.moveTo(0,i*h/7); ctx.lineTo(w,i*h/7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(i*w/7,0); ctx.lineTo(i*w/7,h); ctx.stroke(); }
-  ctx.strokeStyle='#3A3A3A'; ctx.lineWidth=22; ctx.beginPath(); ctx.moveTo(w*.5,0); ctx.lineTo(w*.5,h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,h*.62); ctx.lineTo(w,h*.62); ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,.55)'; ctx.font='700 15px Arial'; ctx.fillText('Jl. Raya Tasik',16,h*.62-10); ctx.fillText('Jl. Anjing - Jogja',w*.08,h*.22);
-}
-function drawFoto(){
-  let cv=document.getElementById('canvasFoto'); let ctx=cv.getContext('2d');
-  let w=720,h=1280; if(rasioF==='1/1')h=720; if(rasioF==='16/9')h=405; if(rasioF==='4/5')h=900;
-  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
-  gambarPetaFoto(ctx,w,h);
-  ctx.strokeStyle='#00E676'; ctx.lineWidth=7; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.shadowColor='#00E676'; ctx.shadowBlur=12; ctx.beginPath();
-  RUTEF.forEach((p,i)=>{ let x=p.x*w, y=p.y*h; if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); }); ctx.stroke(); ctx.shadowBlur=0;
-  ctx.font='42px Arial'; ctx.textAlign='center'; ctx.fillText('🏃',RUTEF[RUTEF.length-1].x*w,RUTEF[RUTEF.length-1].y*h-12);
-}
-function downloadFoto(){
-  let cv=document.getElementById('canvasFoto'); let ctx=cv.getContext('2d');
-  let w=cv.width, h=cv.height;
-  let preview=document.getElementById('previewFoto'); let pr=preview.getBoundingClientRect();
-  let elD=document.getElementById('layerData'); let rD=elD.getBoundingClientRect();
-  let dx=(rD.left-pr.left)/pr.width*w, dy=(rD.top-pr.top)/pr.height*h, dw=rD.width/pr.width*w, dh=rD.height/pr.height*h;
-  ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.beginPath(); ctx.roundRect(dx,dy,dw,dh,18); ctx.fill();
-  ctx.fillStyle='#000'; ctx.textAlign='left'; ctx.font='900 34px Arial'; ctx.fillText(Number(DATAF.jarak).toFixed(2)+' km',dx+18,dy+42);
-  ctx.font='700 18px Arial'; ctx.fillText('Waktu '+DATAF.waktu+' • Pace '+DATAF.pace+' • Elev '+DATAF.elev+' m',dx+18,dy+72);
-  ctx.font='700 16px Arial'; ctx.fillText(DATAF.nama,dx+18,dy+98);
-  let elL=document.getElementById('layerLogo'); let rL=elL.getBoundingClientRect();
-  let lx=(rL.left-pr.left)/pr.width*w, ly=(rL.top-pr.top)/pr.height*h, lw=rL.width/pr.width*w;
-  if(logoImgF.complete&&logoImgF.naturalWidth>0){ let lh=lw*logoImgF.naturalHeight/logoImgF.naturalWidth; ctx.drawImage(logoImgF,lx,ly,lw,lh); }
-  let a=document.createElement('a'); a.href=cv.toDataURL('image/png'); a.download='MOVE364-FOTO-'+Date.now()+'.png'; a.click();
-  setTimeout(drawFoto,300);
-}
-(function(){
-  let prev=document.getElementById('previewFoto'); let cur=null, sx=0, sy=0, ox=0, oy=0;
-  ['layerRute','layerData','layerLogo'].forEach(id=>{
-    let el=document.getElementById(id);
-    el.addEventListener('pointerdown',e=>{
-      layerAktif=id.replace('layer','').toLowerCase(); document.getElementById('txtLayerAktif').textContent=layerAktif.toUpperCase();
-      document.querySelectorAll('.layer').forEach(l=>l.style.outline='none'); el.style.outline='2px dashed #00E676';
-      if(e.target.classList.contains('handle')) return;
-      cur=el; sx=e.clientX; sy=e.clientY; ox=parseFloat(el.style.left); oy=parseFloat(el.style.top);
-      try{el.setPointerCapture(e.pointerId);}catch(err){}
-    });
-    el.addEventListener('pointermove',e=>{
-      if(cur!==el) return; let rect=prev.getBoundingClientRect();
-      el.style.left=Math.max(0,Math.min(85,ox+(e.clientX-sx)/rect.width*100))+'%';
-      el.style.top=Math.max(0,Math.min(85,oy+(e.clientY-sy)/rect.height*100))+'%';
-    });
-    el.addEventListener('pointerup',()=>{cur=null;});
-    let hd=el.querySelector('.handle');
-    hd.addEventListener('pointerdown',e=>{ e.stopPropagation(); cur='resize'; sx=e.clientX; let w0=parseFloat(el.style.width); let move=(ev)=>{ el.style.width=Math.max(15,Math.min(95,w0+(ev.clientX-sx)/2))+'%'; }; let up=()=>{ document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',up); }; document.addEventListener('pointermove',move); document.addEventListener('pointerup',up); });
-  });
-})();
-window.onload=()=>{ loadFoto(); };
-</script>
+<div class="card"><div class="judul">📋 Rincian Data - 2 Banjar!</div>
+<p class="kecil" id="infoDataTerakhir">Memuat data terakhir...</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>📏 Jarak<br><b id="valJarak">10.87 km</b></span><input type="checkbox" id="tglJarak" checked onchange="renderSemua()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>⏱️ Waktu<br><b id="valWaktu">51:22</b></span><input type="checkbox" id="tglWaktu" checked onchange="renderSemua()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>⚡ Pace<br><b id="valPace">4'44 /km</b></span><input type="checkbox" id="tglPace" checked onchange="renderSemua()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>⛰️ Elevasi<br><b id="valElev">192 m</b></span><input type="checkbox" id="tglElev" checked onchange="renderSemua()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>🗺️ Rute Gambar<br><b>Garis Hijau</b></span><input type="checkbox" id="tglRute" checked onchange="renderSemua()" style="width:22px;height:22px;accent-color:#00E676"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid #eee;border-radius:10px"><span>© Watermark<br><b>logo.png</b></span><input type="checkbox" id="tglWatermark" checked onchange="renderSemua()" style="width:22px;height:22px;accent-color:#00E676"></label>
+</div>
+<div class="row" style="margin-top:12px"><button class="btn2" onclick="document.getElementById('fileFoto').click()">📷 Unggah Foto</button><button class="btn" onclick="pakaiHasilTerakhir()">🔄 Hasil Terakhir</button></div>
+<div class="row" style="margin-top:8px"><button class="btnGold" onclick="downloadFoto()">⬇ Download PNG</button></div>
+<p class="kecil" style="text-align:center">💡 Tanpa foto = Download PNG transparan, tembus! Pakai foto = Download pakai foto itu jadi background!</p>
+<p class="kecil" id="fotoStatus">Siap.</p>
+<input type="file" id="fileFoto" accept="image/*" style="display:none">
+</div>
+</div>
+<div class="navBottom"><button onclick="location.href='index.html'">🏠 Beranda</button><button onclick="location.href='index.html'">📊 Riwayat</button><button class="on">📷 Studio</button></div>
+<script src="studio.js?=v59"></script>
 </body>
 </html>
