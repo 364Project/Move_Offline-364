@@ -1,4 +1,4 @@
-// MOVE 364 - video.js v22 - FIX HITAM, MAP OSM DARKMODE GRATIS, TANPA API KEY
+// MOVE 364 - video.js v23 - FLYOVER HALUS + RUTE OUTLINE PUTIH + MAP OSM DARKMODE
 let DATA={jarak:10.04,waktu:'60:12',pace:"6'00",elev:43,mode:'lari',kecepatan:10,nama:'Rute Bentuk Anjing'};
 let idxV=0;
 let listV=[{id:'timelapse',nama:'1. Timelapse - Dari Atas'},{id:'flyover',nama:'2. Flyover 3D - Ngikutin Dari Belakang'},{id:'live',nama:'3. Live - Overlay Atur Sendiri'}];
@@ -56,6 +56,7 @@ function modeLive(m){ modeLiveTipe=m; idxV=2; updateVideoInfo(); playVideo(); }
 function startGPS(){
   if(!navigator.geolocation||watchId!==null) return;
   watchId=navigator.geolocation.watchPosition(function(pos){
+    if(pos.coords && pos.coords.accuracy>25) return;
     let s=pos.coords.speed; if(s===null||s===undefined||isNaN(s)) s=0;
     let raw=Math.max(0,s*3.6); liveSpeed=liveSpeed*0.6+raw*0.4;
     if(liveSpeed<0.8) livePace='--'; else{ let sec=3600/liveSpeed,mn=Math.floor(sec/60),dt=Math.floor(sec%60); livePace=mn>59?'--':mn+"'"+(dt<10?'0':'')+dt; }
@@ -105,7 +106,7 @@ function drawRealDarkMap(ctx,w,h,camX,camY,zoom){
   window._mapScale=scale; window._mapOrigin={x:originX,y:originY}; window._mapZ=z;
 }
 function latLngToXY(lat,lng,w,h){
-  let z=window._mapZ||15, scale=window._mapScale||1, o=window._mapOrigin||{x:0,y:0};
+  let z=window._mapZ||14, scale=window._mapScale||1, o=window._mapOrigin||{x:0,y:0};
   let wd=lonLatToWorld(lng,lat,z);
   return {x:o.x+wd.x*scale,y:o.y+wd.y*scale};
 }
@@ -176,13 +177,22 @@ function drawFrame(){
   } else {
     let titik=RUTE_LATLON.length?RUTE_LATLON[Math.min(n-1,RUTE_LATLON.length-1)]:{lat:-7.8,lng:110.36};
     let camX=0, camY=0, zoom=1;
+    // V23 FIX: Kamera Flyover dihalusin, tidak loncat!
     if(listV[idxV].id==='flyover'){
       let pt=latLngToXY(titik.lat,titik.lng,w,h);
-      camX=(pt.x-w/2)/w; camY=(pt.y-h*0.55)/h; zoom=1.6;
-    }
+      let targetX=(pt.x-w/2)/w, targetY=(pt.y-h*0.55)/h;
+      window._camX=(window._camX===undefined?targetX:window._camX+(targetX-window._camX)*0.08);
+      window._camY=(window._camY===undefined?targetY:window._camY+(targetY-window._camY)*0.08);
+      camX=window._camX; camY=window._camY; zoom=1.3;
+    } else { window._camX=0; window._camY=0; }
     drawRealDarkMap(ctx,w,h,camX,camY,zoom);
     ctx.save();
     if(listV[idxV].id==='flyover'){ ctx.translate(-camX*w,-camY*h); ctx.scale(zoom,zoom); }
+    // V23 FIX: Rute outline putih dulu, baru ijo, biar keliatan!
+    ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=10*s; ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.beginPath();
+    for(let i=0;i<n;i++){ let pt=latLngToXY(RUTE_LATLON[i].lat,RUTE_LATLON[i].lng,w,h); if(i===0) ctx.moveTo(pt.x,pt.y); else ctx.lineTo(pt.x,pt.y); }
+    ctx.stroke();
     ctx.strokeStyle='#00E676'; ctx.lineWidth=6*s; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.shadowColor='#00E676'; ctx.shadowBlur=10;
     ctx.beginPath();
     for(let i=0;i<n;i++){ let pt=latLngToXY(RUTE_LATLON[i].lat,RUTE_LATLON[i].lng,w,h); if(i===0) ctx.moveTo(pt.x,pt.y); else ctx.lineTo(pt.x,pt.y); }
