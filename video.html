@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MOVE 364 - VIDEO v11</title>
-<p>Video Studio • v11 MAP GOOGLE MAPS</p><span class="badge">v11</span>
-<p class="kecil" style="text-align:center">v11: Titik diem di tengah, MAP yang jalan kayak Google Maps!</p>
-<script src="video.js?=v11"></script>
+<title>MOVE 364 - VIDEO v12</title>
+<meta name="theme-color" content="#0C3626">
+<link rel="stylesheet" href="style.css?=v61">
+<style>
 .mode-rekam .head, .mode-rekam .navBottom{display:none!important}
 .mode-rekam .page{padding:0!important}
 .mode-rekam .page > .card:not(:first-child){display:none!important}
@@ -21,7 +21,7 @@
 </style>
 </head>
 <body>
-<div class="head"><div class="topRow"><img src="assets/icon.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE VIDEO 364</h1><p>Video Studio • v10 HASIL REKAMAN SAMA KAYAK LAYAR</p></div><span class="badge">v10</span></div></div>
+<div class="head"><div class="topRow"><img src="assets/icon.png" style="width:44px;height:44px;object-fit:contain"><div><h1>MOVE VIDEO 364</h1><p>Video Studio • v12 BERSIH + MAP 50M</p></div><span class="badge">v12</span></div></div>
 <div class="page active">
 <div class="card" style="padding:10px">
 <div id="previewVideo" style="position:relative;width:100%;aspect-ratio:9/16;background:#111;border-radius:14px;overflow:hidden">
@@ -43,7 +43,7 @@
 <div id="labelVideo" style="position:absolute;left:12px;top:12px;background:#00E676;color:#000;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;z-index:20">TIMELAPSE</div>
 <button id="btnRekamLive" onclick="toggleRekamLive()">●</button>
 </div>
-<p class="kecil" style="text-align:center">v10: Hasil rekaman = layar! MAP + Busur ikut ke video! PACE diem = --!</p>
+<p class="kecil" style="text-align:center">v12: BERSIH • MAP 50M • Titik diem di tengah • Hasil rekaman = layar!</p>
 </div>
 <div class="card" style="background:#0C0C0C;color:#fff;padding:12px">
 <div class="row" style="align-items:center;text-align:center">
@@ -52,7 +52,7 @@
 <button class="btnGold" onclick="nextTemplateVideo()">⏩</button>
 </div>
 </div>
-<div class="card"><div class="judul">🎥 Kontrol Video - v10 Simpel!</div>
+<div class="card"><div class="judul">🎥 Kontrol Video - v12 Simpel!</div>
 <div class="row"><label>Rasio</label><select id="selectRasio" onchange="setRasio(this.value)" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ddd;font-weight:700"><option value="4/5">📱 4:5 Feed</option><option value="9/16" selected>📱 9:16 Story</option><option value="1/1">⬛ 1:1 Kotak</option><option value="16/9">🖥️ 16:9 Youtube</option></select></div>
 <div class="row" style="margin-top:10px"><button class="btnGold" id="btnPlayPause" onclick="togglePlay()">▶️ Play</button><button class="btn" onclick="downloadVideo()">⬇ Download</button><button class="btn2" onclick="mulaiLive()">🎥 Live Kamera</button></div>
 <div class="row" style="margin-top:8px"><button class="btn2" onclick="document.getElementById('fileVideo').click()">🎞️ Upload Video Live</button><button class="btn2" onclick="modeLive('kamera')">📷 Live: Kamera Full</button><button class="btn2" onclick="modeLive('peta')">🗺️ Live: Peta + Kamera Kecil</button></div>
@@ -71,6 +71,6 @@
 </div>
 </div>
 <div class="navBottom"><button onclick="location.href='index.html'">🏠 Beranda</button><button onclick="location.href='index.html'">📊 Riwayat</button><button onclick="location.href='studio.html'">📷 Studio Foto</button><button class="on">🎥 Video</button></div>
-<script src="video.js?=v10"></script>
+<script src="video.js?=v12"></script>
 </body>
 </html>
