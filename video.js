@@ -41,7 +41,9 @@ function onGyro(e){
 function toggleStabil(){
   stabOn = !stabOn;
   let b=document.getElementById('btnStabil');
-  if(b){ b.style.borderColor = stabOn ? '#00E676' : '#FF5252'; b.style.opacity = stabOn ? '1' : '0.6'; }
+  let lbl=document.getElementById('labelStabil');
+  if(b){ b.textContent = stabOn ? 'ON' : 'OFF'; b.style.background = stabOn ? '#00E676' : '#555'; b.style.borderColor = stabOn ? '#00E676' : '#FF5252'; b.style.color = stabOn ? '#000' : '#fff'; }
+  if(lbl){ lbl.textContent = stabOn ? '📐 STABIL ON' : '📐 STABIL OFF'; lbl.style.background = stabOn ? '#00E676' : '#FF5252'; lbl.style.color = stabOn ? '#000' : '#fff'; }
   document.getElementById('statusVideo').textContent = stabOn ? '📐 Stabil Gyro ON! Miring dibenerin, tanpa delay!' : '📐 Stabil Gyro OFF! Gambar mentah!';
 }
 try{
