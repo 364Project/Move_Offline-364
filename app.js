@@ -102,3 +102,20 @@ $('logBtn').onclick=()=>{
  const l=$('log');
  l.style.display=l.style.display==='block'?'none':'block';
 };
+
+$('copyBtn').onclick=async()=>{
+ const teks=$('log').textContent;
+ try{
+   await navigator.clipboard.writeText(teks);
+   $('copyBtn').textContent='LOG TERSALIN, PASTE KE CHAT';
+ }catch(e){
+   const ta=document.createElement('textarea');
+   ta.value=teks;
+   document.body.appendChild(ta);
+   ta.select();
+   document.execCommand('copy');
+   ta.remove();
+   $('copyBtn').textContent='LOG TERSALIN, PASTE KE CHAT';
+ }
+ setTimeout(()=>$('copyBtn').textContent='SALIN LOG',3000);
+};
