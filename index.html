@@ -94,12 +94,12 @@ document.getElementById('health').onclick=async()=>{
 document.getElementById('find').onclick=async()=>{
  if(!atTx) return log('Connect dulu bro');
  log('Getar 5x...');
- await sendAT('AT+CFD:M,0');
+ await sendAT('AT+TFP:M,0');
  for(let i=0;i<5;i++){
-   await sendAT('AT+CFD:M,1000');
+   await sendAT('AT+TFP:M,1000');
    await sleep(1200);
  }
- await sendAT('AT+CFD:M,0');
+ await sendAT('AT+DFP:M,0');
  log('Selesai getar');
 };
 document.getElementById('sync').onclick=async()=>{
