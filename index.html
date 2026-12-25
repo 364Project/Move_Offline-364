@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NIX Web v9</title>
+<title>NIX Web v10</title>
 <style>
 body{font-family:system-ui;margin:0;padding:16px;background:#111;color:#eee}
 button{width:100%;padding:15px;margin:6px 0;font-size:16px;font-weight:700;border:0;border-radius:14px;background:#22c55e}
@@ -15,21 +15,20 @@ pre{white-space:pre-wrap;word-break:break-all;background:#1a1a1a;padding:12px;bo
 <button id="btn">CONNECT NIX CHRON</button>
 <div class="grid">
   <div class="card"><b id="steps">-</b><span>Langkah</span></div>
-  <div class="card"><b id="dist">-</b><span>Jarak (m)</span></div>
+  <div class="card"><b id="hr">-</b><span>HR (BPM)</span></div>
   <div class="card"><b id="bat">-</b><span>Baterai</span></div>
   <div class="card"><b id="fw" style="font-size:20px">-</b><span>Firmware</span></div>
 </div>
 <button id="health" style="background:#f59e0b">AMBIL DATA KESEHATAN</button>
 <button id="sync" style="background:#3b82f6;color:#fff">SINKRON JAM</button>
-<pre id="log">Siap. Paksa berhenti OnWear Pro dulu.</pre>
+<pre id="log">Siap.</pre>
 <script>
 const SVC='c2e6ffb0-e966-1000-8000-bef9c223df6a';
 const U=n=>'c2e6ff'+n+'-e966-1000-8000-bef9c223df6a';
 const logEl=document.getElementById('log');
-let atTx,bgTx;
+let atTx,bgTx,bestSteps=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function log(s){logEl.textContent+="\n"+s;logEl.scrollTop=999999;}
-function hex(v){return [...new Uint8Array(v.buffer,v.byteOffset,v.byteLength)].map(b=>b.toString(16).padStart(2,'0')).join(' ');}
 async function sendAT(cmd){
   await atTx.writeValueWithoutResponse(new TextEncoder().encode(cmd+"\0"));
   await sleep(500);
@@ -39,7 +38,6 @@ async function sendBG(a,b){
   p.set([0xff,0xff,0x42,0x47,0x01,0x00,a,b]);
   let sum=0; for(let i=0;i<18;i++) sum+=p[i];
   const chk=(~sum)&0xffff; p[18]=chk>>8; p[19]=chk&0xff;
-  log('>> BG '+a.toString(16)+' '+b.toString(16));
   await bgTx.writeValueWithoutResponse(p);
   await sleep(1200);
 }
@@ -49,7 +47,7 @@ document.getElementById('btn').onclick=async()=>{
     filters:[{namePrefix:'Nix'}], optionalServices:[SVC]
   });
   const server=await device.gatt.connect();
-  log('CONNECT BERHASIL: '+device.name);
+  log('CONNECT: '+device.name);
   const s=await server.getPrimaryService(SVC);
   atTx=await s.getCharacteristic(U('b3'));
   bgTx=await s.getCharacteristic(U('b1'));
@@ -65,14 +63,16 @@ document.getElementById('btn').onclick=async()=>{
   await bgRx.startNotifications();
   bgRx.addEventListener('characteristicvaluechanged',e=>{
     const v=new Uint8Array(e.target.value.buffer,e.target.value.byteOffset,e.target.value.byteLength);
-    log('<< BG: '+hex(e.target.value));
-    // Paket aktivitas: 01 a4 [timestamp 4] [langkah 4] [..] [jarak 2]
-    if(v[0]===0x01 && v[1]===0xa4 && v.length>14){
+    if(v[0]===0x01 && v[1]===0xa4 && v.length>24){
+      const u16=i=>v[i]|(v[i+1]<<8);
       const steps=v[6]|(v[7]<<8)|(v[8]<<16)|(v[9]<<24);
-      const dist=v[12]|(v[13]<<8);
-      document.getElementById('steps').textContent=steps;
-      document.getElementById('dist').textContent=dist;
-      log('== LANGKAH: '+steps+'  JARAK: '+dist+' m ==');
+      log('RECORD steps='+steps+' f10='+u16(10)+' f12='+u16(12)+' f14='+u16(14)+
+          ' f16='+u16(16)+' f18='+u16(18)+' f20='+u16(20)+' f22='+u16(22));
+      if(steps>=bestSteps){
+        bestSteps=steps;
+        document.getElementById('steps').textContent=steps;
+        if(u16(20)>30 && u16(20)<220) document.getElementById('hr').textContent=u16(20);
+      }
     }
   });
   await sendAT('AT+SPS:AND');
@@ -84,11 +84,10 @@ document.getElementById('btn').onclick=async()=>{
  }catch(e){log('ERROR: '+e.message);}
 };
 document.getElementById('health').onclick=async()=>{
- if(!bgTx) return log('Connect dulu bro');
- await sendBG(0x01,0x02);
+ if(bgTx) await sendBG(0x01,0x02);
 };
 document.getElementById('sync').onclick=async()=>{
- if(!atTx) return log('Connect dulu bro');
+ if(!atTx) return;
  await sendAT('AT+SUT:'+Math.floor(Date.now()/1000));
  await sendAT('AT+STZ:'+(-new Date().getTimezoneOffset()));
  log('Jam disinkron');
