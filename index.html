@@ -1,17 +1,26 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NIX Web v8</title>
+<title>NIX Web v9</title>
 <style>
 body{font-family:system-ui;margin:0;padding:16px;background:#111;color:#eee}
 button{width:100%;padding:15px;margin:6px 0;font-size:16px;font-weight:700;border:0;border-radius:14px;background:#22c55e}
-.card{background:#222;border-radius:14px;padding:14px;margin:10px 0;font-size:18px}
-pre{white-space:pre-wrap;word-break:break-all;background:#1a1a1a;padding:12px;border-radius:12px;font-size:12px;line-height:1.6;max-height:50vh;overflow:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.card{background:#222;border-radius:14px;padding:16px;text-align:center}
+.card b{font-size:30px;display:block}
+.card span{color:#aaa;font-size:13px}
+pre{white-space:pre-wrap;word-break:break-all;background:#1a1a1a;padding:12px;border-radius:12px;font-size:12px;line-height:1.6;max-height:40vh;overflow:auto}
 </style>
-<h2>NIX Chron Web v8</h2>
+<h2>NIX Chron Web</h2>
 <button id="btn">CONNECT NIX CHRON</button>
-<div class="card">Baterai: <b id="bat">-</b> &nbsp; Firmware: <b id="fw">-</b></div>
+<div class="grid">
+  <div class="card"><b id="steps">-</b><span>Langkah</span></div>
+  <div class="card"><b id="dist">-</b><span>Jarak (m)</span></div>
+  <div class="card"><b id="bat">-</b><span>Baterai</span></div>
+  <div class="card"><b id="fw" style="font-size:20px">-</b><span>Firmware</span></div>
+</div>
 <button id="health" style="background:#f59e0b">AMBIL DATA KESEHATAN</button>
+<button id="sync" style="background:#3b82f6;color:#fff">SINKRON JAM</button>
 <pre id="log">Siap. Paksa berhenti OnWear Pro dulu.</pre>
 <script>
 const SVC='c2e6ffb0-e966-1000-8000-bef9c223df6a';
@@ -22,7 +31,6 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function log(s){logEl.textContent+="\n"+s;logEl.scrollTop=999999;}
 function hex(v){return [...new Uint8Array(v.buffer,v.byteOffset,v.byteLength)].map(b=>b.toString(16).padStart(2,'0')).join(' ');}
 async function sendAT(cmd){
-  log('>> AT '+cmd);
   await atTx.writeValueWithoutResponse(new TextEncoder().encode(cmd+"\0"));
   await sleep(500);
 }
@@ -55,20 +63,34 @@ document.getElementById('btn').onclick=async()=>{
     if(t.startsWith('AT+GUV:')) document.getElementById('fw').textContent=t.split(':')[1];
   });
   await bgRx.startNotifications();
-  bgRx.addEventListener('characteristicvaluechanged',e=>log('<< BG: '+hex(e.target.value)));
+  bgRx.addEventListener('characteristicvaluechanged',e=>{
+    const v=new Uint8Array(e.target.value.buffer,e.target.value.byteOffset,e.target.value.byteLength);
+    log('<< BG: '+hex(e.target.value));
+    // Paket aktivitas: 01 a4 [timestamp 4] [langkah 4] [..] [jarak 2]
+    if(v[0]===0x01 && v[1]===0xa4 && v.length>14){
+      const steps=v[6]|(v[7]<<8)|(v[8]<<16)|(v[9]<<24);
+      const dist=v[12]|(v[13]<<8);
+      document.getElementById('steps').textContent=steps;
+      document.getElementById('dist').textContent=dist;
+      log('== LANGKAH: '+steps+'  JARAK: '+dist+' m ==');
+    }
+  });
   await sendAT('AT+SPS:AND');
   await sendAT('AT+MTU:512');
   await sendAT('AT+GUV?');
   await sendAT('AT+GBS?');
-  log('Siap. Klik AMBIL DATA KESEHATAN');
+  await sendBG(0x01,0x02);
+  log('Siap.');
  }catch(e){log('ERROR: '+e.message);}
 };
 document.getElementById('health').onclick=async()=>{
  if(!bgTx) return log('Connect dulu bro');
- log('--- MINTA DATA v8 ---');
- await sendBG(0x01,0x01);
  await sendBG(0x01,0x02);
- await sendBG(0x02,0x01);
- log('--- SELESAI MINTA ---');
+};
+document.getElementById('sync').onclick=async()=>{
+ if(!atTx) return log('Connect dulu bro');
+ await sendAT('AT+SUT:'+Math.floor(Date.now()/1000));
+ await sendAT('AT+STZ:'+(-new Date().getTimezoneOffset()));
+ log('Jam disinkron');
 };
 </script>
