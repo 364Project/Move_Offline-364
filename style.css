@@ -1,0 +1,23 @@
+*{box-sizing:border-box}
+body{font-family:system-ui;margin:0;padding:20px 16px 32px;background:#0b0b0f;color:#eee}
+h2{margin:0 0 2px;font-size:24px}
+.sub{color:#888;font-size:13px;margin-bottom:18px}
+#status{display:inline-block;padding:4px 12px;border-radius:99px;background:#333;color:#aaa;font-size:12px;font-weight:700}
+#status.on{background:#14532d;color:#4ade80}
+button{width:100%;padding:16px;margin:6px 0;font-size:16px;font-weight:700;border:0;border-radius:16px;background:#22c55e;color:#04150a}
+.ringWrap{display:flex;justify-content:center;margin:22px 0 6px;position:relative}
+#ring{transition:stroke-dashoffset .8s}
+.ringTxt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ringTxt b{font-size:44px;display:block;line-height:1}
+.ringTxt span{color:#888;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.card{background:#17171f;border:1px solid #262633;border-radius:18px;padding:18px;text-align:center}
+.card b{font-size:30px;display:block}
+.card b.small{font-size:20px;padding-top:6px}
+.card span{color:#888;font-size:13px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row button{margin:0}
+#health{background:#f59e0b}
+#sync{background:#3b82f6;color:#fff}
+#logBtn{background:#262633;color:#aaa;font-size:13px;padding:12px}
+pre{display:none;white-space:pre-wrap;word-break:break-all;background:#111;padding:12px;border-radius:12px;font-size:11px;line-height:1.6;max-height:35vh;overflow:auto;color:#9ca3af}
