@@ -1,59 +1,77 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scanner NIX v2</title>
+<title>NIX Terminal v3</title>
 <style>
 body{font-family:system-ui;margin:0;padding:16px;background:#111;color:#eee}
-button{width:100%;padding:16px;margin:6px 0;font-size:17px;font-weight:700;border:0;border-radius:14px;background:#22c55e}
-button.b{background:#3b82f6;color:#fff}
-pre{white-space:pre-wrap;word-break:break-all;background:#222;padding:12px;border-radius:12px;font-size:13px;line-height:1.5}
+button{width:100%;padding:15px;margin:6px 0;font-size:16px;font-weight:700;border:0;border-radius:14px;background:#22c55e}
+input,select{width:100%;padding:13px;margin:6px 0;font-size:16px;border-radius:10px;border:1px solid #444;background:#222;color:#fff;box-sizing:border-box}
+pre{white-space:pre-wrap;word-break:break-all;background:#222;padding:12px;border-radius:12px;font-size:13px;line-height:1.6;max-height:55vh;overflow:auto}
 </style>
-<h2>Scanner NIX v2</h2>
-<p>Matikan OnWear Pro dulu. Coba tombol A dulu, kalau hasilnya cuma 1800/1801 lagi, baru coba tombol B.</p>
-<button onclick="scan(0x8000,0xffff)">SCAN A: 8000 - FFFF</button>
-<button class="b" onclick="scan(0x0000,0x7fff)">SCAN B: 0000 - 7FFF</button>
-<pre id="log">Siap...</pre>
+<h2>NIX Terminal v3</h2>
+<button id="btn">CONNECT NIX CHRON</button>
+<select id="target">
+  <option value="4a03">Kirim ke 4a03</option>
+  <option value="4a04">Kirim ke 4a04</option>
+  <option value="4a02">Kirim ke 4a02</option>
+</select>
+<input id="hex" placeholder="Hex contoh: 01 02 03" value="">
+<button id="send" style="background:#3b82f6;color:#fff">KIRIM HEX</button>
+<button id="read" style="background:#444;color:#fff">READ 4a02</button>
+<pre id="log">Siap. Matikan OnWear Pro dulu.</pre>
 <script>
 const logEl=document.getElementById('log');
-function log(s){logEl.textContent+="\n"+s;}
-function hex(v){return [...new Uint8Array(v.buffer)].map(b=>b.toString(16).padStart(2,'0')).join(' ');}
+let chars={};
+function log(s){logEl.textContent+="\n"+s;logEl.scrollTop=999999;}
+function hex(v){return [...new Uint8Array(v.buffer,v.byteOffset,v.byteLength)].map(b=>b.toString(16).padStart(2,'0')).join(' ');}
+function txt(v){try{return new TextDecoder().decode(v);}catch(e){return '';}}
 
-async function scan(start,end){
- logEl.textContent='Scan '+start.toString(16)+' - '+end.toString(16)+' ... pilih Nix Chron';
- const services=[];
- for(let i=start;i<=end;i++) services.push(i);
+document.getElementById('btn').onclick=async()=>{
  try{
   const device=await navigator.bluetooth.requestDevice({
-    acceptAllDevices:true,
-    optionalServices:services
+    filters:[{namePrefix:'Nix'}],
+    optionalServices:[0x3802,0x1800,0x1801]
   });
   log('Ketemu: '+device.name);
   const server=await device.gatt.connect();
   log('CONNECT BERHASIL');
-  const found=await server.getPrimaryServices();
-  log('Jumlah service kebaca: '+found.length);
-  for(const s of found){
-    log('\nSERVICE: '+s.uuid);
-    let chars=[];
-    try{chars=await s.getCharacteristics();}catch(e){log('  gagal: '+e.message);continue;}
-    for(const c of chars){
-      const p=c.properties;
-      const props=['read','write','writeWithoutResponse','notify','indicate'].filter(k=>p[k]).join(',');
-      log('  CHAR: '+c.uuid+' ['+props+']');
-      if(p.notify||p.indicate){
-        try{
-          await c.startNotifications();
-          c.addEventListener('characteristicvaluechanged',e=>{
-            log('    NOTIFY '+c.uuid+': '+hex(e.target.value));
-          });
-          log('    NOTIFY ON');
-        }catch(e){}
-      }
-    }
+  const service=await server.getPrimaryService(0x3802);
+  for(const id of [0x4a02,0x4a03,0x4a04]){
+    const c=await service.getCharacteristic(id);
+    chars[id.toString(16)]=c;
+    await c.startNotifications();
+    c.addEventListener('characteristicvaluechanged',e=>{
+      log('<< '+id.toString(16)+': '+hex(e.target.value)+'  | '+txt(e.target.value));
+    });
+    log('NOTIFY ON: '+id.toString(16));
   }
-  log('\nSELESAI. Screenshot ini, kirim ke saya.');
+  try{
+    const v=await chars['4a02'].readValue();
+    log('READ awal 4a02: '+hex(v)+' | '+txt(v));
+  }catch(e){log('READ 4a02 gagal: '+e.message);}
+  log('--- SEKARANG MAININ JAMNYA ---');
+  log('Buka HR, SpO2, langkah, find phone, dll di jam. Lihat ada data masuk nggak.');
+ }catch(e){log('ERROR: '+e.message);}
+};
+
+document.getElementById('read').onclick=async()=>{
+ if(!chars['4a02']) return log('Connect dulu bro');
+ try{const v=await chars['4a02'].readValue();log('READ 4a02: '+hex(v)+' | '+txt(v));}
+ catch(e){log('READ gagal: '+e.message);}
+};
+
+document.getElementById('send').onclick=async()=>{
+ const id=document.getElementById('target').value;
+ const raw=document.getElementById('hex').value.replace(/[^0-9a-fA-F]/g,'');
+ if(!chars[id]) return log('Connect dulu bro');
+ if(!raw || raw.length%2) return log('Hex tidak valid');
+ const bytes=new Uint8Array(raw.match(/../g).map(h=>parseInt(h,16)));
+ try{
+   await chars[id].writeValueWithoutResponse(bytes);
+   log('>> '+id+': '+[...bytes].map(b=>b.toString(16).padStart(2,'0')).join(' '));
  }catch(e){
-  log('ERROR: '+e.name+' - '+e.message);
+   try{await chars[id].writeValue(bytes);log('>> '+id+' (with response) terkirim');}
+   catch(e2){log('Kirim gagal: '+e2.message);}
  }
-}
+};
 </script>
