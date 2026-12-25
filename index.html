@@ -1,19 +1,18 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NIX Web v7</title>
+<title>NIX Web v8</title>
 <style>
 body{font-family:system-ui;margin:0;padding:16px;background:#111;color:#eee}
 button{width:100%;padding:15px;margin:6px 0;font-size:16px;font-weight:700;border:0;border-radius:14px;background:#22c55e}
 .card{background:#222;border-radius:14px;padding:14px;margin:10px 0;font-size:18px}
 pre{white-space:pre-wrap;word-break:break-all;background:#1a1a1a;padding:12px;border-radius:12px;font-size:12px;line-height:1.6;max-height:50vh;overflow:auto}
 </style>
-<h2>NIX Chron Web</h2>
+<h2>NIX Chron Web v8</h2>
 <button id="btn">CONNECT NIX CHRON</button>
 <div class="card">Baterai: <b id="bat">-</b> &nbsp; Firmware: <b id="fw">-</b></div>
 <button id="health" style="background:#f59e0b">AMBIL DATA KESEHATAN</button>
-<button id="sync" style="background:#3b82f6;color:#fff">SINKRON JAM + TIMEZONE</button>
-<pre id="log">Siap. Matikan OnWear Pro dulu.</pre>
+<pre id="log">Siap. Paksa berhenti OnWear Pro dulu.</pre>
 <script>
 const SVC='c2e6ffb0-e966-1000-8000-bef9c223df6a';
 const U=n=>'c2e6ff'+n+'-e966-1000-8000-bef9c223df6a';
@@ -22,7 +21,6 @@ let atTx,bgTx;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function log(s){logEl.textContent+="\n"+s;logEl.scrollTop=999999;}
 function hex(v){return [...new Uint8Array(v.buffer,v.byteOffset,v.byteLength)].map(b=>b.toString(16).padStart(2,'0')).join(' ');}
-
 async function sendAT(cmd){
   log('>> AT '+cmd);
   await atTx.writeValueWithoutResponse(new TextEncoder().encode(cmd+"\0"));
@@ -32,13 +30,11 @@ async function sendBG(a,b){
   const p=new Uint8Array(20);
   p.set([0xff,0xff,0x42,0x47,0x01,0x00,a,b]);
   let sum=0; for(let i=0;i<18;i++) sum+=p[i];
-  const chk=(~sum)&0xffff;
-  p[18]=chk>>8; p[19]=chk&0xff;
+  const chk=(~sum)&0xffff; p[18]=chk>>8; p[19]=chk&0xff;
   log('>> BG '+a.toString(16)+' '+b.toString(16));
   await bgTx.writeValueWithoutResponse(p);
-  await sleep(900);
+  await sleep(1200);
 }
-
 document.getElementById('btn').onclick=async()=>{
  try{
   const device=await navigator.bluetooth.requestDevice({
@@ -59,9 +55,7 @@ document.getElementById('btn').onclick=async()=>{
     if(t.startsWith('AT+GUV:')) document.getElementById('fw').textContent=t.split(':')[1];
   });
   await bgRx.startNotifications();
-  bgRx.addEventListener('characteristicvaluechanged',e=>{
-    log('<< BG: '+hex(e.target.value));
-  });
+  bgRx.addEventListener('characteristicvaluechanged',e=>log('<< BG: '+hex(e.target.value)));
   await sendAT('AT+SPS:AND');
   await sendAT('AT+MTU:512');
   await sendAT('AT+GUV?');
@@ -69,20 +63,12 @@ document.getElementById('btn').onclick=async()=>{
   log('Siap. Klik AMBIL DATA KESEHATAN');
  }catch(e){log('ERROR: '+e.message);}
 };
-
 document.getElementById('health').onclick=async()=>{
  if(!bgTx) return log('Connect dulu bro');
- log('--- MINTA DATA ---');
+ log('--- MINTA DATA v8 ---');
+ await sendBG(0x01,0x01);
+ await sendBG(0x01,0x02);
  await sendBG(0x02,0x01);
- await sendBG(0x02,0x06);
- await sendBG(0x02,0x08);
- await sendBG(0x02,0x52);
- log('--- SELESAI MINTA, screenshot log ini ---');
-};
-
-document.getElementById('sync').onclick=async()=>{
- if(!atTx) return log('Connect dulu bro');
- await sendAT('AT+SUT:'+Math.floor(Date.now()/1000));
- await sendAT('AT+STZ:'+(-new Date().getTimezoneOffset()));
+ log('--- SELESAI MINTA ---');
 };
 </script>
