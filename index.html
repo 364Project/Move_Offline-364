@@ -22,22 +22,24 @@ button{width:100%;padding:16px;margin:6px 0;font-size:16px;font-weight:700;borde
 #copyBtn{background:#0ea5e9;color:#fff;font-size:14px;padding:13px}
 pre{display:none;white-space:pre-wrap;word-break:break-all;background:#111;padding:12px;border-radius:12px;font-size:11px;line-height:1.6;height:220px;overflow:auto;color:#9ca3af}
 </style>
-<h2>NIX Chron v23</h2>
+<h2>NIX Chron v24</h2>
 <div class="sub">Dashboard jam kamu &nbsp;<span id="status">BELUM CONNECT</span></div>
 <button id="btn">CONNECT NIX CHRON</button>
 <div class="grid">
   <div class="card"><b id="steps">-</b><span>Langkah</span></div>
+  <div class="card"><b id="hr">-</b><span>HR (bpm)</span></div>
   <div class="card"><b id="spo2">-</b><span>SpO2</span></div>
+  <div class="card"><b id="cal">-</b><span>Kalori</span></div>
   <div class="card"><b id="dist">-</b><span>Jarak</span></div>
   <div class="card"><b id="bat">-</b><span>Baterai</span></div>
 </div>
 <div class="row">
-  <button id="health">REFRESH / SCAN</button>
+  <button id="health">REFRESH</button>
   <button id="sync">SINKRON JAM</button>
 </div>
 <button id="logBtn">Lihat log</button>
 <button id="copyBtn">SALIN LOG</button>
-<pre id="log">Siap v23.</pre>
+<pre id="log">Siap v24.</pre>
 <script>
 const SVC='c2e6ffb0-e966-1000-8000-bef9c223df6a';
 const U=n=>'c2e6ff'+n+'-e966-1000-8000-bef9c223df6a';
@@ -56,33 +58,43 @@ async function sendBG(a,b){
   let sum=0; for(let i=0;i<18;i++) sum+=p[i];
   const chk=(~sum)&0xffff; p[18]=chk>>8; p[19]=chk&0xff;
   lastReq=a+' '+b;
-  log('>> BG '+lastReq);
   await bgTx.writeValueWithoutResponse(p);
   await sleep(2500);
 }
-async function scanData(){
+async function ambilData(){
   if(!bgTx) return log('Connect dulu bro');
-  log('=== SCAN2 MULAI ===');
-  for(const [a,b] of [[1,2],[1,3],[1,4],[2,2],[2,3]]) await sendBG(a,b);
-  log('=== SCAN2 SELESAI ===');
+  await sendBG(0x01,0x02);
+  await sendBG(0x01,0x04);
+  log('Data diambil.');
 }
 function onBG(v){
-  if(v.length>50){
-    const nz=[...v].map((b,i)=>b?i+':'+b.toString(16).padStart(2,'0'):null).filter(Boolean);
-    log('<< ['+lastReq+'] len='+v.length+'\n'+nz.join(' '));
+  // Paket langkah BG 1 2
+  if(v[0]===0x01 && v[1]===0xa4 && v.length>24){
+    const u16=i=>v[i]|(v[i+1]<<8);
+    const steps=v[6]|(v[7]<<8)|(v[8]<<16)|(v[9]<<24);
+    if(steps>=bestSteps){
+      bestSteps=steps;
+      $('steps').textContent=steps;
+      $('cal').textContent=u16(10);
+      $('dist').textContent=(u16(14)/1000).toFixed(2)+' km';
+      $('spo2').textContent=u16(20)+'%';
+    }
   }
-  if(v[0]!==0x01 || v[1]!==0xa4 || v.length<=24) return;
-  const u16=i=>v[i]|(v[i+1]<<8);
-  const steps=v[6]|(v[7]<<8)|(v[8]<<16)|(v[9]<<24);
-  if(steps<bestSteps) return;
-  bestSteps=steps;
-  $('steps').textContent=steps;
-  $('dist').textContent=(u16(14)/1000).toFixed(2)+' km';
-  $('spo2').textContent=u16(20)+'%';
+  // Paket riwayat HR BG 1 4: pola [03][HR][SpO2][baterai]
+  if(v.length>100 && v[0]===0x03){
+    let lastHR=0;
+    for(let i=0;i<v.length-3;i++){
+      if(v[i]===0x03 && v[i+1]>=40 && v[i+1]<=180 &&
+         v[i+2]>=90 && v[i+2]<=100 && v[i+3]>=5 && v[i+3]<=100){
+        lastHR=v[i+1];
+        log('Record HR di '+i+': HR='+v[i+1]+' SpO2='+v[i+2]+' bat='+v[i+3]);
+      }
+    }
+    if(lastHR) $('hr').textContent=lastHR;
+  }
 }
 $('btn').onclick=async()=>{
  try{
-  log('Mencari jam...');
   const device=await navigator.bluetooth.requestDevice({
     filters:[{namePrefix:'Nix'}], optionalServices:[SVC]
   });
@@ -106,11 +118,10 @@ $('btn').onclick=async()=>{
   await sendAT('AT+SPS:AND');
   await sendAT('AT+MTU:512');
   await sendAT('AT+GBS?');
-  await sendBG(0x01,0x02);
-  log('Siap. Klik REFRESH / SCAN.');
+  await ambilData();
  }catch(e){log('ERROR: '+e.message);}
 };
-$('health').onclick=scanData;
+$('health').onclick=ambilData;
 $('sync').onclick=async()=>{
  if(!atTx) return log('Connect dulu bro');
  await sendAT('AT+SUT:'+Math.floor(Date.now()/1000));
@@ -132,5 +143,5 @@ $('copyBtn').onclick=async()=>{
  $('copyBtn').textContent='LOG TERSALIN, PASTE KE CHAT';
  setTimeout(()=>$('copyBtn').textContent='SALIN LOG',3000);
 };
-log('JS jalan, tombol siap disentuh.');
+log('JS jalan v24.');
 </script>
