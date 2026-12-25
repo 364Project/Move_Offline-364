@@ -1,8 +1,0 @@
-/* MOVE 364 - style-studio.css v50 FRESH - STUDIO ONLY, TEMPAT TAMBAH TEMPLATE BARU */
-/* Kalau mau nambah template Foto/Video, tambah CSS-nya di sini aja, Beranda aman! */
-#listTemplateFoto .chip, #listTemplateVideo .chip{cursor:pointer}
-.template-foto-minimal{background:#0C0C0C}
-.template-foto-foto{background:#111}
-.template-video-hud{border:2px solid #00E676}
-.template-video-simple{border:2px solid #FFD700}
-/* TEMPLATE BARU NANTI TARUH DI BAWAH SINI, JANGAN UBAH YANG ATAS */
