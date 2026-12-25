@@ -5,7 +5,6 @@ let atTx,bgTx,bestSteps=0,lastReq='-';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 function log(s){$('log').textContent+="\n"+s;$('log').scrollTop=999999;}
-function hex(v){return [...v].map(b=>b.toString(16).padStart(2,'0')).join(' ');}
 
 async function sendAT(cmd){
   await atTx.writeValueWithoutResponse(new TextEncoder().encode(cmd+"\0"));
@@ -20,7 +19,7 @@ async function sendBG(a,b){
   lastReq=a+' '+b;
   log('>> BG '+lastReq);
   await bgTx.writeValueWithoutResponse(p);
-  await sleep(1800);
+  await sleep(2500);
 }
 
 async function ambilData(){
@@ -31,10 +30,9 @@ async function ambilData(){
 
 async function scanData(){
   if(!bgTx) return;
-  log('=== SCAN MULAI, OnWear harus mati ===');
-  const kandidat=[[1,3],[1,4],[1,5],[1,6],[2,1],[2,2],[2,3],[2,4],[2,5],[2,6],[2,8],[3,1],[3,2]];
-  for(const [a,b] of kandidat) await sendBG(a,b);
-  log('=== SCAN SELESAI ===');
+  log('=== SCAN2 MULAI ===');
+  for(const [a,b] of [[1,3],[1,4],[2,2],[2,3]]) await sendBG(a,b);
+  log('=== SCAN2 SELESAI ===');
 }
 
 function onAT(t){
@@ -46,8 +44,10 @@ function onAT(t){
 }
 
 function onBG(v){
-  const nonzero=[...v].filter(x=>x!==0).length;
-  if(nonzero>2) log('<< ['+lastReq+'] len='+v.length+' nonzero='+nonzero+' : '+hex(v.slice(0,32)));
+  if(v.length>50){
+    const nz=[...v].map((b,i)=>b?i+':'+b.toString(16).padStart(2,'0'):null).filter(Boolean);
+    log('<< ['+lastReq+'] len='+v.length+'\n'+nz.join(' '));
+  }
   if(v[0]!==0x01 || v[1]!==0xa4 || v.length<=24) return;
   const u16=i=>v[i]|(v[i+1]<<8);
   const steps=v[6]|(v[7]<<8)|(v[8]<<16)|(v[9]<<24);
@@ -85,7 +85,7 @@ $('btn').onclick=async()=>{
   await sendAT('AT+MTU:512');
   await sendAT('AT+GBS?');
   await ambilData();
-  log('Siap. Klik REFRESH buat scan.');
+  log('Siap. Klik REFRESH buat scan2.');
  }catch(e){log('ERROR: '+e.message);}
 };
 
