@@ -1,25 +1,22 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NIX Web v6</title>
+<title>NIX Web v7</title>
 <style>
 body{font-family:system-ui;margin:0;padding:16px;background:#111;color:#eee}
 button{width:100%;padding:15px;margin:6px 0;font-size:16px;font-weight:700;border:0;border-radius:14px;background:#22c55e}
 .card{background:#222;border-radius:14px;padding:14px;margin:10px 0;font-size:18px}
-pre{white-space:pre-wrap;word-break:break-all;background:#1a1a1a;padding:12px;border-radius:12px;font-size:13px;line-height:1.6;max-height:45vh;overflow:auto}
+pre{white-space:pre-wrap;word-break:break-all;background:#1a1a1a;padding:12px;border-radius:12px;font-size:12px;line-height:1.6;max-height:50vh;overflow:auto}
 </style>
 <h2>NIX Chron Web</h2>
 <button id="btn">CONNECT NIX CHRON</button>
-<div class="card">Baterai: <b id="bat">-</b></div>
-<div class="card">Firmware: <b id="fw">-</b></div>
+<div class="card">Baterai: <b id="bat">-</b> &nbsp; Firmware: <b id="fw">-</b></div>
+<button id="health" style="background:#f59e0b">AMBIL DATA KESEHATAN</button>
 <button id="sync" style="background:#3b82f6;color:#fff">SINKRON JAM + TIMEZONE</button>
 <pre id="log">Siap. Matikan OnWear Pro dulu.</pre>
 <script>
 const SVC='c2e6ffb0-e966-1000-8000-bef9c223df6a';
-const AT_TX='c2e6ffb3-e966-1000-8000-bef9c223df6a';
-const AT_RX='c2e6ffb4-e966-1000-8000-bef9c223df6a';
-const BG_TX='c2e6ffb1-e966-1000-8000-bef9c223df6a';
-const BG_RX='c2e6ffb2-e966-1000-8000-bef9c223df6a';
+const U=n=>'c2e6ff'+n+'-e966-1000-8000-bef9c223df6a';
 const logEl=document.getElementById('log');
 let atTx,bgTx;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -27,24 +24,33 @@ function log(s){logEl.textContent+="\n"+s;logEl.scrollTop=999999;}
 function hex(v){return [...new Uint8Array(v.buffer,v.byteOffset,v.byteLength)].map(b=>b.toString(16).padStart(2,'0')).join(' ');}
 
 async function sendAT(cmd){
-  log('>> '+cmd);
+  log('>> AT '+cmd);
   await atTx.writeValueWithoutResponse(new TextEncoder().encode(cmd+"\0"));
-  await sleep(600);
+  await sleep(500);
+}
+async function sendBG(a,b){
+  const p=new Uint8Array(20);
+  p.set([0xff,0xff,0x42,0x47,0x01,0x00,a,b]);
+  let sum=0; for(let i=0;i<18;i++) sum+=p[i];
+  const chk=(~sum)&0xffff;
+  p[18]=chk>>8; p[19]=chk&0xff;
+  log('>> BG '+a.toString(16)+' '+b.toString(16));
+  await bgTx.writeValueWithoutResponse(p);
+  await sleep(900);
 }
 
 document.getElementById('btn').onclick=async()=>{
  try{
   const device=await navigator.bluetooth.requestDevice({
-    filters:[{namePrefix:'Nix'}],
-    optionalServices:[SVC]
+    filters:[{namePrefix:'Nix'}], optionalServices:[SVC]
   });
   const server=await device.gatt.connect();
   log('CONNECT BERHASIL: '+device.name);
-  const service=await server.getPrimaryService(SVC);
-  atTx=await service.getCharacteristic(AT_TX);
-  const atRx=await service.getCharacteristic(AT_RX);
-  bgTx=await service.getCharacteristic(BG_TX);
-  const bgRx=await service.getCharacteristic(BG_RX);
+  const s=await server.getPrimaryService(SVC);
+  atTx=await s.getCharacteristic(U('b3'));
+  bgTx=await s.getCharacteristic(U('b1'));
+  const atRx=await s.getCharacteristic(U('b4'));
+  const bgRx=await s.getCharacteristic(U('b2'));
   await atRx.startNotifications();
   atRx.addEventListener('characteristicvaluechanged',e=>{
     const t=new TextDecoder().decode(e.target.value).replace(/\0/g,'');
@@ -56,23 +62,27 @@ document.getElementById('btn').onclick=async()=>{
   bgRx.addEventListener('characteristicvaluechanged',e=>{
     log('<< BG: '+hex(e.target.value));
   });
-  log('NOTIFY ON, mulai handshake...');
   await sendAT('AT+SPS:AND');
-  await sendAT('AT+GST?');
-  await sendAT('AT+MTU?');
   await sendAT('AT+MTU:512');
   await sendAT('AT+GUV?');
   await sendAT('AT+GBS?');
-  log('SELESAI. Baterai dan firmware harusnya muncul di atas.');
+  log('Siap. Klik AMBIL DATA KESEHATAN');
  }catch(e){log('ERROR: '+e.message);}
+};
+
+document.getElementById('health').onclick=async()=>{
+ if(!bgTx) return log('Connect dulu bro');
+ log('--- MINTA DATA ---');
+ await sendBG(0x02,0x01);
+ await sendBG(0x02,0x06);
+ await sendBG(0x02,0x08);
+ await sendBG(0x02,0x52);
+ log('--- SELESAI MINTA, screenshot log ini ---');
 };
 
 document.getElementById('sync').onclick=async()=>{
  if(!atTx) return log('Connect dulu bro');
- const now=Math.floor(Date.now()/1000);
- const tz=-new Date().getTimezoneOffset();
- await sendAT('AT+SUT:'+now);
- await sendAT('AT+STZ:'+tz);
- log('Jam disinkron: '+new Date().toLocaleString()+' timezone '+tz);
+ await sendAT('AT+SUT:'+Math.floor(Date.now()/1000));
+ await sendAT('AT+STZ:'+(-new Date().getTimezoneOffset()));
 };
 </script>
