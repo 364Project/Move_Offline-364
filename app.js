@@ -1,7 +1,7 @@
 const SVC='c2e6ffb0-e966-1000-8000-bef9c223df6a';
 const U=n=>'c2e6ff'+n+'-e966-1000-8000-bef9c223df6a';
 const $=id=>document.getElementById(id);
-let atTx,bgTx,bestSteps=0;
+let atTx,bgTx,bestSteps=0,lastReq='-';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 function log(s){$('log').textContent+="\n"+s;$('log').scrollTop=999999;}
@@ -17,20 +17,27 @@ async function sendBG(a,b){
   p.set([0xff,0xff,0x42,0x47,0x01,0x00,a,b]);
   let sum=0; for(let i=0;i<18;i++) sum+=p[i];
   const chk=(~sum)&0xffff; p[18]=chk>>8; p[19]=chk&0xff;
-  log('>> BG '+a+' '+b);
+  lastReq=a+' '+b;
+  log('>> BG '+lastReq);
   await bgTx.writeValueWithoutResponse(p);
-  await sleep(1500);
+  await sleep(1800);
 }
 
 async function ambilData(){
   if(!bgTx) return;
-  await sendBG(0x01,0x01);
   await sendBG(0x01,0x02);
   $('upd').textContent=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
 }
 
+async function scanData(){
+  if(!bgTx) return;
+  log('=== SCAN MULAI, OnWear harus mati ===');
+  const kandidat=[[1,3],[1,4],[1,5],[1,6],[2,1],[2,2],[2,3],[2,4],[2,5],[2,6],[2,8],[3,1],[3,2]];
+  for(const [a,b] of kandidat) await sendBG(a,b);
+  log('=== SCAN SELESAI ===');
+}
+
 function onAT(t){
-  log('<< AT: '+t);
   if(t.startsWith('AT+GBS:')) $('bat').textContent=t.split(':')[1].split(',')[0]+'%';
   if(t.includes('DFP')||t.includes('TFP')){
     log('JAM NYARI HP!');
@@ -39,7 +46,8 @@ function onAT(t){
 }
 
 function onBG(v){
-  log('<< BG: '+hex(v));
+  const nonzero=[...v].filter(x=>x!==0).length;
+  if(nonzero>2) log('<< ['+lastReq+'] len='+v.length+' nonzero='+nonzero+' : '+hex(v.slice(0,32)));
   if(v[0]!==0x01 || v[1]!==0xa4 || v.length<=24) return;
   const u16=i=>v[i]|(v[i+1]<<8);
   const steps=v[6]|(v[7]<<8)|(v[8]<<16)|(v[9]<<24);
@@ -77,10 +85,11 @@ $('btn').onclick=async()=>{
   await sendAT('AT+MTU:512');
   await sendAT('AT+GBS?');
   await ambilData();
+  log('Siap. Klik REFRESH buat scan.');
  }catch(e){log('ERROR: '+e.message);}
 };
 
-$('health').onclick=ambilData;
+$('health').onclick=scanData;
 
 $('sync').onclick=async()=>{
  if(!atTx) return;
