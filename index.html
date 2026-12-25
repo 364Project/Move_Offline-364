@@ -93,9 +93,14 @@ document.getElementById('health').onclick=async()=>{
 };
 document.getElementById('find').onclick=async()=>{
  if(!atTx) return log('Connect dulu bro');
- await sendAT('AT+CFD:M,1000');
- log('Jam harusnya getar');
- setTimeout(()=>sendAT('AT+CFD:M,0'),4000);
+ log('Getar 5x...');
+ await sendAT('AT+CFD:M,0');
+ for(let i=0;i<5;i++){
+   await sendAT('AT+CFD:M,1000');
+   await sleep(1200);
+ }
+ await sendAT('AT+CFD:M,0');
+ log('Selesai getar');
 };
 document.getElementById('sync').onclick=async()=>{
  if(!atTx) return;
