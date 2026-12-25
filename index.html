@@ -1,1 +1,74 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scanner NIX</title>
+<style>
+body{font-family:system-ui;margin:0;padding:16px;background:#111;color:#eee}
+button{width:100%;padding:16px;font-size:18px;font-weight:700;border:0;border-radius:14px;background:#22c55e}
+pre{white-space:pre-wrap;word-break:break-all;background:#222;padding:12px;border-radius:12px;font-size:13px;line-height:1.5}
+</style>
+<h2>Scanner Jam NIX</h2>
+<p>1. Matikan OnWear Pro dulu<br>2. Nyalakan Bluetooth + Lokasi<br>3. Klik tombol, pilih jam NIX kamu</p>
+<button id="btn">CONNECT NIX</button>
+<pre id="log">Siap...</pre>
+<script>
+const logEl=document.getElementById('log');
+function log(s){logEl.textContent+= "\n"+s; console.log(s);}
+function hex(v){return [...new Uint8Array(v.buffer)].map(b=>b.toString(16).padStart(2,'0')).join(' ');}
 
+// Daftar service umum jam China / OnWear. Web Bluetooth cuma boleh
+// ngintip service yang didaftarkan di sini.
+const SERVICES=[
+0x1800,0x1801,0x180a,0x180d,0x180f,0x1810,0x1812,0x1816,0x1826,
+0xffe0,0xffe5,0xfff0,0xfff5,0xfee0,0xfee7,0xfe00,0xae00,0xae30,
+0xfd00,0xfd01,0xfdd0,0xfff3,0xff00,0xff01,0xaa00,0xab00,0xabcd,
+'0000ffe0-0000-1000-8000-00805f9b34fb',
+'0000fff0-0000-1000-8000-00805f9b34fb',
+'6e400001-b5a3-f393-e0a9-e50e24dcca9e',
+'49535343-fe7d-4ae5-8fa9-9fafd205e455',
+'00001530-1212-efde-1523-785feabcd123'
+];
+
+document.getElementById('btn').onclick=async()=>{
+ logEl.textContent='Scan... pilih jam NIX kamu';
+ try{
+  const device=await navigator.bluetooth.requestDevice({
+    acceptAllDevices:true,
+    optionalServices:SERVICES
+  });
+  log('Ketemu: '+(device.name||'(tanpa nama)'));
+  log('ID: '+device.id);
+  device.addEventListener('gattserverdisconnected',()=>log('PUTUS dari jam'));
+  const server=await device.gatt.connect();
+  log('CONNECT BERHASIL');
+  const services=await server.getPrimaryServices();
+  log('Jumlah service kebaca: '+services.length);
+  for(const s of services){
+    log('\nSERVICE: '+s.uuid);
+    let chars=[];
+    try{chars=await s.getCharacteristics();}catch(e){log('  gagal baca char: '+e.message);continue;}
+    for(const c of chars){
+      const p=c.properties;
+      const props=['read','write','writeWithoutResponse','notify','indicate'].filter(k=>p[k]).join(',');
+      log('  CHAR: '+c.uuid+' ['+props+']');
+      if(p.read){
+        try{const v=await c.readValue();log('    READ: '+hex(v));}catch(e){log('    READ gagal: '+e.message);}
+      }
+      if(p.notify||p.indicate){
+        try{
+          await c.startNotifications();
+          c.addEventListener('characteristicvaluechanged',e=>{
+            log('    NOTIFY '+c.uuid.slice(4,8)+': '+hex(e.target.value));
+          });
+          log('    NOTIFY: ON, gerakkan jam / ukur HR sekarang');
+        }catch(e){log('    NOTIFY gagal: '+e.message);}
+      }
+    }
+  }
+  log('\nSELESAI SCAN. Screenshot semua tulisan ini, kirim ke saya.');
+ }catch(e){
+  log('ERROR: '+e.name+' - '+e.message);
+  log('Kalau User cancelled, artinya jam tidak dipilih / tidak muncul.');
+ }
+};
+  </script>
