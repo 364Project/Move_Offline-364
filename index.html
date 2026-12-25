@@ -22,7 +22,7 @@ button{width:100%;padding:16px;margin:6px 0;font-size:16px;font-weight:700;borde
 #copyBtn{background:#0ea5e9;color:#fff;font-size:14px;padding:13px}
 pre{display:none;white-space:pre-wrap;word-break:break-all;background:#111;padding:12px;border-radius:12px;font-size:11px;line-height:1.6;height:220px;overflow:auto;color:#9ca3af}
 </style>
-<h2>NIX Chron v25</h2>
+<h2>NIX Chron v26</h2>
 <div class="sub">Dashboard jam kamu &nbsp;<span id="status">BELUM CONNECT</span></div>
 <button id="btn">CONNECT NIX CHRON</button>
 <div class="grid">
@@ -39,7 +39,7 @@ pre{display:none;white-space:pre-wrap;word-break:break-all;background:#111;paddi
 </div>
 <button id="logBtn">Lihat log</button>
 <button id="copyBtn">SALIN LOG</button>
-<pre id="log">Siap v25.</pre>
+<pre id="log">Siap v26.</pre>
 <script>
 const SVC='c2e6ffb0-e966-1000-8000-bef9c223df6a';
 const U=n=>'c2e6ff'+n+'-e966-1000-8000-bef9c223df6a';
@@ -59,13 +59,13 @@ async function sendBG(a,b){
   const chk=(~sum)&0xffff; p[18]=chk>>8; p[19]=chk&0xff;
   log('>> BG '+a+' '+b);
   await bgTx.writeValueWithoutResponse(p);
-  await sleep(2500);
+  await sleep(3000);
 }
 async function ambilData(){
   if(!bgTx) return log('Connect dulu bro');
   await sendBG(0x01,0x02);
-  await sleep(2000);
-  await sendBG(0x01,0x04);
+  await sleep(1500);
+  await sendBG(0x01,0x03);
   await sleep(3000);
   log('Data diambil.');
 }
@@ -144,5 +144,5 @@ $('copyBtn').onclick=async()=>{
  $('copyBtn').textContent='LOG TERSALIN, PASTE KE CHAT';
  setTimeout(()=>$('copyBtn').textContent='SALIN LOG',3000);
 };
-log('JS jalan v25.');
+log('JS jalan v26.');
 </script>
