@@ -11,7 +11,7 @@ button{width:100%;padding:15px;margin:6px 0;font-size:16px;font-weight:700;borde
 .card span{color:#aaa;font-size:13px}
 pre{white-space:pre-wrap;word-break:break-all;background:#1a1a1a;padding:12px;border-radius:12px;font-size:12px;line-height:1.6;max-height:40vh;overflow:auto}
 </style>
-<h2>NIX Chron Web</h2>
+<h2>NIX Chron Web v14</h2>
 <button id="btn">CONNECT NIX CHRON</button>
 <div class="grid">
   <div class="card"><b id="steps">-</b><span>Langkah</span></div>
@@ -20,18 +20,20 @@ pre{white-space:pre-wrap;word-break:break-all;background:#1a1a1a;padding:12px;bo
   <div class="card"><b id="bat">-</b><span>Baterai</span></div>
 </div>
 <button id="health" style="background:#f59e0b">REFRESH DATA</button>
-<button id="find" style="background:#a855f7;color:#fff">CARI JAM (GETAR)</button>
+<button id="find" style="background:#a855f7;color:#fff">TES CARI JAM</button>
 <button id="sync" style="background:#3b82f6;color:#fff">SINKRON JAM</button>
 <pre id="log">Siap.</pre>
 <script>
 const SVC='c2e6ffb0-e966-1000-8000-bef9c223df6a';
 const U=n=>'c2e6ff'+n+'-e966-1000-8000-bef9c223df6a';
 const logEl=document.getElementById('log');
-let atTx,bgTx,bestSteps=0;
+let atTx,bgTx,bestSteps=0,findIdx=0;
+const findCmds=['AT+DFW:M,1','AT+TFW','AT+DFW:1','AT+DFP:M,1'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function log(s){logEl.textContent+="\n"+s;logEl.scrollTop=999999;}
 function hex(v){return [...v].map(b=>b.toString(16).padStart(2,'0')).join(' ');}
 async function sendAT(cmd){
+  log('>> '+cmd);
   await atTx.writeValueWithoutResponse(new TextEncoder().encode(cmd+"\0"));
   await sleep(500);
 }
@@ -65,6 +67,7 @@ document.getElementById('btn').onclick=async()=>{
     const t=new TextDecoder().decode(e.target.value).replace(/\0/g,'');
     log('<< AT: '+t);
     if(t.startsWith('AT+GBS:')) document.getElementById('bat').textContent=t.split(':')[1].split(',')[0]+'%';
+    if(t.includes('DFP')||t.includes('TFP')) log('== JAM LAGI NYARI HP ==');
   });
   await bgRx.startNotifications();
   bgRx.addEventListener('characteristicvaluechanged',e=>{
@@ -85,7 +88,7 @@ document.getElementById('btn').onclick=async()=>{
   await sendAT('AT+MTU:512');
   await sendAT('AT+GBS?');
   await ambilData();
-  log('Siap.');
+  log('Siap. Klik TES CARI JAM satu-satu.');
  }catch(e){log('ERROR: '+e.message);}
 };
 document.getElementById('health').onclick=async()=>{
@@ -93,14 +96,10 @@ document.getElementById('health').onclick=async()=>{
 };
 document.getElementById('find').onclick=async()=>{
  if(!atTx) return log('Connect dulu bro');
- log('Getar 5x...');
- await sendAT('AT+TFP:M,0');
- for(let i=0;i<5;i++){
-   await sendAT('AT+TFP:M,1000');
-   await sleep(1200);
- }
- await sendAT('AT+DFP:M,0');
- log('Selesai getar');
+ const cmd=findCmds[findIdx%findCmds.length];
+ findIdx++;
+ log('TES FIND ke-'+findIdx+': '+cmd);
+ await sendAT(cmd);
 };
 document.getElementById('sync').onclick=async()=>{
  if(!atTx) return;
