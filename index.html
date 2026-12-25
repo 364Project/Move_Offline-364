@@ -18,11 +18,23 @@ button{width:100%;padding:16px;margin:6px 0;font-size:16px;font-weight:700;borde
 .row button{margin:0}
 #health{background:#f59e0b}
 #sync{background:#3b82f6;color:#fff}
+#tplBtn{background:#f97316;color:#fff}
+#histBtn{background:#a855f7;color:#fff}
 #logBtn{background:#262633;color:#aaa;font-size:13px;padding:12px}
 #copyBtn{background:#0ea5e9;color:#fff;font-size:14px;padding:13px}
 pre{display:none;white-space:pre-wrap;word-break:break-all;background:#111;padding:12px;border-radius:12px;font-size:11px;line-height:1.6;height:220px;overflow:auto;color:#9ca3af}
+#tpl{display:none;position:fixed;inset:0;background:#000;z-index:99;padding:28px 22px;text-align:center}
+#tpl .brand{color:#f97316;font-weight:900;font-size:26px;letter-spacing:1px}
+#tpl .date{color:#aaa;margin:6px 0 26px;font-size:15px}
+#tpl .big{font-size:76px;font-weight:900;line-height:1}
+#tpl .bigLabel{color:#888;margin-bottom:26px}
+#tpl .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#tpl .tcard{background:#17171f;border:1px solid #f97316;border-radius:18px;padding:18px}
+#tpl .tcard b{font-size:34px;display:block;color:#fff}
+#tpl .tcard span{color:#f97316;font-size:13px;font-weight:700}
+#tpl .foot{color:#666;margin-top:26px;font-size:13px}
 </style>
-<h2>NIX Chron v26</h2>
+<h2>NIX Chron v28</h2>
 <div class="sub">Dashboard jam kamu &nbsp;<span id="status">BELUM CONNECT</span></div>
 <button id="btn">CONNECT NIX CHRON</button>
 <div class="grid">
@@ -33,18 +45,33 @@ pre{display:none;white-space:pre-wrap;word-break:break-all;background:#111;paddi
   <div class="card"><b id="dist">-</b><span>Jarak</span></div>
   <div class="card"><b id="bat">-</b><span>Baterai</span></div>
 </div>
+<button id="tplBtn">TEMPLATE KONTEN</button>
+<button id="histBtn">SCAN RIWAYAT</button>
 <div class="row">
   <button id="health">REFRESH</button>
   <button id="sync">SINKRON JAM</button>
 </div>
 <button id="logBtn">Lihat log</button>
 <button id="copyBtn">SALIN LOG</button>
-<pre id="log">Siap v26.</pre>
+<pre id="log">Siap v28.</pre>
+<div id="tpl">
+  <div class="brand">MOVE OFFLINE 364</div>
+  <div class="date" id="tDate">-</div>
+  <div class="big" id="tSteps">-</div>
+  <div class="bigLabel">LANGKAH</div>
+  <div class="tgrid">
+    <div class="tcard"><b id="tHr">-</b><span>HR BPM</span></div>
+    <div class="tcard"><b id="tDist">-</b><span>JARAK</span></div>
+    <div class="tcard"><b id="tCal">-</b><span>KALORI</span></div>
+    <div class="tcard"><b id="tSpo2">-</b><span>SpO2</span></div>
+  </div>
+  <div class="foot">NIX Chron &bull; 364project</div>
+</div>
 <script>
 const SVC='c2e6ffb0-e966-1000-8000-bef9c223df6a';
 const U=n=>'c2e6ff'+n+'-e966-1000-8000-bef9c223df6a';
 const $=id=>document.getElementById(id);
-let atTx,bgTx,bestSteps=0;
+let atTx,bgTx,bestSteps=0,scanMode=false,lastReq='-';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function log(s){$('log').textContent+="\n"+s;$('log').scrollTop=999999;}
 window.onerror=e=>log('JS ERROR: '+e);
@@ -57,20 +84,36 @@ async function sendBG(a,b){
   p.set([0xff,0xff,0x42,0x47,0x01,0x00,a,b]);
   let sum=0; for(let i=0;i<18;i++) sum+=p[i];
   const chk=(~sum)&0xffff; p[18]=chk>>8; p[19]=chk&0xff;
-  log('>> BG '+a+' '+b);
+  lastReq=a+' '+b;
+  log('>> BG '+lastReq);
   await bgTx.writeValueWithoutResponse(p);
   await sleep(3000);
 }
 async function ambilData(){
   if(!bgTx) return log('Connect dulu bro');
+  scanMode=false;
   await sendBG(0x01,0x02);
   await sleep(1500);
   await sendBG(0x01,0x03);
   await sleep(3000);
   log('Data diambil.');
 }
+async function scanRiwayat(){
+  if(!bgTx) return log('Connect dulu bro');
+  scanMode=true;
+  log('=== SCAN RIWAYAT MULAI ===');
+  await sendBG(0x02,0x02);
+  await sleep(3000);
+  await sendBG(0x02,0x03);
+  await sleep(3000);
+  scanMode=false;
+  log('=== SCAN RIWAYAT SELESAI ===');
+}
 function onBG(v){
-  log('Paket masuk len='+v.length+' awal='+v[0].toString(16)+' '+v[1].toString(16));
+  if(scanMode && v.length>20){
+    const nz=[...v].map((b,i)=>b?i+':'+b.toString(16).padStart(2,'0'):null).filter(Boolean);
+    log('<< ['+lastReq+'] len='+v.length+'\n'+nz.join(' '));
+  }
   if(v[0]===0x01 && v[1]===0xa4 && v.length>24){
     const u16=i=>v[i]|(v[i+1]<<8);
     const steps=v[6]|(v[7]<<8)|(v[8]<<16)|(v[9]<<24);
@@ -82,13 +125,12 @@ function onBG(v){
       $('spo2').textContent=u16(20)+'%';
     }
   }
-  if(v.length>100){
+  if(v.length>100 && !scanMode){
     let lastHR=0;
     for(let i=0;i<v.length-3;i++){
       if(v[i]===0x03 && v[i+1]>=40 && v[i+1]<=180 &&
          v[i+2]>=90 && v[i+2]<=100 && v[i+3]>=5 && v[i+3]<=100){
         lastHR=v[i+1];
-        log('Record HR di '+i+': HR='+v[i+1]+' SpO2='+v[i+2]+' bat='+v[i+3]);
       }
     }
     if(lastHR) $('hr').textContent=lastHR;
@@ -123,12 +165,25 @@ $('btn').onclick=async()=>{
  }catch(e){log('ERROR: '+e.message);}
 };
 $('health').onclick=ambilData;
+$('histBtn').onclick=scanRiwayat;
 $('sync').onclick=async()=>{
  if(!atTx) return log('Connect dulu bro');
  await sendAT('AT+SUT:'+Math.floor(Date.now()/1000));
  await sendAT('AT+STZ:'+(-new Date().getTimezoneOffset()));
  log('Jam disinkron');
 };
+$('tplBtn').onclick=()=>{
+ $('tDate').textContent=new Date().toLocaleDateString('id-ID',
+   {weekday:'long',day:'numeric',month:'long',year:'numeric'})+
+   ' - '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+ $('tSteps').textContent=$('steps').textContent;
+ $('tHr').textContent=$('hr').textContent;
+ $('tDist').textContent=$('dist').textContent;
+ $('tCal').textContent=$('cal').textContent;
+ $('tSpo2').textContent=$('spo2').textContent;
+ $('tpl').style.display='block';
+};
+$('tpl').onclick=()=>$('tpl').style.display='none';
 $('logBtn').onclick=()=>{
  const l=$('log');
  l.style.display=l.style.display==='block'?'none':'block';
@@ -144,5 +199,5 @@ $('copyBtn').onclick=async()=>{
  $('copyBtn').textContent='LOG TERSALIN, PASTE KE CHAT';
  setTimeout(()=>$('copyBtn').textContent='SALIN LOG',3000);
 };
-log('JS jalan v26.');
+log('JS jalan v28.');
 </script>
