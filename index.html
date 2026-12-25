@@ -1,39 +1,62 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NIX Web</title>
+<title>NIX Chron</title>
 <style>
-body{font-family:system-ui;margin:0;padding:16px;background:#111;color:#eee}
-button{width:100%;padding:15px;margin:6px 0;font-size:16px;font-weight:700;border:0;border-radius:14px;background:#22c55e}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
-.card{background:#222;border-radius:14px;padding:16px;text-align:center}
+*{box-sizing:border-box}
+body{font-family:system-ui;margin:0;padding:20px 16px 32px;background:#0b0b0f;color:#eee}
+h2{margin:0 0 2px;font-size:24px}
+.sub{color:#888;font-size:13px;margin-bottom:18px}
+#status{display:inline-block;padding:4px 12px;border-radius:99px;background:#333;color:#aaa;font-size:12px;font-weight:700}
+#status.on{background:#14532d;color:#4ade80}
+button{width:100%;padding:16px;margin:6px 0;font-size:16px;font-weight:700;border:0;border-radius:16px;background:#22c55e;color:#04150a}
+.ringWrap{display:flex;justify-content:center;margin:22px 0 6px;position:relative}
+.ringTxt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ringTxt b{font-size:44px;display:block;line-height:1}
+.ringTxt span{color:#888;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.card{background:#17171f;border:1px solid #262633;border-radius:18px;padding:18px;text-align:center}
 .card b{font-size:30px;display:block}
-.card span{color:#aaa;font-size:13px}
-pre{white-space:pre-wrap;word-break:break-all;background:#1a1a1a;padding:12px;border-radius:12px;font-size:12px;line-height:1.6;max-height:40vh;overflow:auto}
+.card span{color:#888;font-size:13px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row button{margin:0}
+#health{background:#f59e0b}
+#sync{background:#3b82f6;color:#fff}
+#logBtn{background:#262633;color:#aaa;font-size:13px;padding:12px}
+pre{display:none;white-space:pre-wrap;word-break:break-all;background:#111;padding:12px;border-radius:12px;font-size:11px;line-height:1.6;max-height:35vh;overflow:auto;color:#9ca3af}
 </style>
-<h2>NIX Chron Web v14</h2>
+<h2>NIX Chron</h2>
+<div class="sub">Dashboard jam kamu &nbsp;<span id="status">BELUM CONNECT</span></div>
 <button id="btn">CONNECT NIX CHRON</button>
+<div class="ringWrap">
+  <svg width="210" height="210" viewBox="0 0 210 210">
+    <circle cx="105" cy="105" r="92" fill="none" stroke="#262633" stroke-width="16"/>
+    <circle id="ring" cx="105" cy="105" r="92" fill="none" stroke="#22c55e" stroke-width="16"
+      stroke-linecap="round" stroke-dasharray="578" stroke-dashoffset="578"
+      transform="rotate(-90 105 105)" style="transition:stroke-dashoffset .8s"/>
+  </svg>
+  <div class="ringTxt"><b id="steps">-</b><span>dari 8.000 langkah</span></div>
+</div>
 <div class="grid">
-  <div class="card"><b id="steps">-</b><span>Langkah</span></div>
   <div class="card"><b id="spo2">-</b><span>SpO2</span></div>
   <div class="card"><b id="dist">-</b><span>Jarak</span></div>
   <div class="card"><b id="bat">-</b><span>Baterai</span></div>
+  <div class="card"><b id="upd" style="font-size:20px;padding-top:6px">-</b><span>Update terakhir</span></div>
 </div>
-<button id="health" style="background:#f59e0b">REFRESH DATA</button>
-<button id="find" style="background:#a855f7;color:#fff">TES CARI JAM</button>
-<button id="sync" style="background:#3b82f6;color:#fff">SINKRON JAM</button>
+<div class="row">
+  <button id="health">REFRESH</button>
+  <button id="sync">SINKRON JAM</button>
+</div>
+<button id="logBtn">Lihat log</button>
 <pre id="log">Siap.</pre>
 <script>
 const SVC='c2e6ffb0-e966-1000-8000-bef9c223df6a';
 const U=n=>'c2e6ff'+n+'-e966-1000-8000-bef9c223df6a';
-const logEl=document.getElementById('log');
-let atTx,bgTx,bestSteps=0,findIdx=0;
-const findCmds=['AT+DFW:M,1','AT+TFW','AT+DFW:1','AT+DFP:M,1'];
+const $=id=>document.getElementById(id);
+let atTx,bgTx,bestSteps=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function log(s){logEl.textContent+="\n"+s;logEl.scrollTop=999999;}
-function hex(v){return [...v].map(b=>b.toString(16).padStart(2,'0')).join(' ');}
+function log(s){$('log').textContent+="\n"+s;$('log').scrollTop=999999;}
 async function sendAT(cmd){
-  log('>> '+cmd);
   await atTx.writeValueWithoutResponse(new TextEncoder().encode(cmd+"\0"));
   await sleep(500);
 }
@@ -42,21 +65,24 @@ async function sendBG(a,b){
   p.set([0xff,0xff,0x42,0x47,0x01,0x00,a,b]);
   let sum=0; for(let i=0;i<18;i++) sum+=p[i];
   const chk=(~sum)&0xffff; p[18]=chk>>8; p[19]=chk&0xff;
-  log('>> BG '+a+' '+b);
   await bgTx.writeValueWithoutResponse(p);
   await sleep(1500);
 }
 async function ambilData(){
+  if(!bgTx) return;
   await sendBG(0x01,0x01);
   await sendBG(0x01,0x02);
+  $('upd').textContent=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
 }
-document.getElementById('btn').onclick=async()=>{
+$('btn').onclick=async()=>{
  try{
   const device=await navigator.bluetooth.requestDevice({
     filters:[{namePrefix:'Nix'}], optionalServices:[SVC]
   });
   const server=await device.gatt.connect();
-  log('CONNECT: '+device.name);
+  $('status').textContent='CONNECT: '+device.name;
+  $('status').className='on';
+  $('btn').textContent='SUDAH CONNECT';
   const s=await server.getPrimaryService(SVC);
   atTx=await s.getCharacteristic(U('b3'));
   bgTx=await s.getCharacteristic(U('b1'));
@@ -66,21 +92,25 @@ document.getElementById('btn').onclick=async()=>{
   atRx.addEventListener('characteristicvaluechanged',e=>{
     const t=new TextDecoder().decode(e.target.value).replace(/\0/g,'');
     log('<< AT: '+t);
-    if(t.startsWith('AT+GBS:')) document.getElementById('bat').textContent=t.split(':')[1].split(',')[0]+'%';
-    if(t.includes('DFP')||t.includes('TFP')) log('== JAM LAGI NYARI HP ==');
+    if(t.startsWith('AT+GBS:')) $('bat').textContent=t.split(':')[1].split(',')[0]+'%';
+    if(t.includes('DFP')||t.includes('TFP')){
+      log('JAM NYARI HP!');
+      if(navigator.vibrate) navigator.vibrate([300,150,300,150,600]);
+    }
   });
   await bgRx.startNotifications();
   bgRx.addEventListener('characteristicvaluechanged',e=>{
     const v=new Uint8Array(e.target.value.buffer,e.target.value.byteOffset,e.target.value.byteLength);
-    log('<< BG: '+hex(v));
     if(v[0]===0x01 && v[1]===0xa4 && v.length>24){
       const u16=i=>v[i]|(v[i+1]<<8);
       const steps=v[6]|(v[7]<<8)|(v[8]<<16)|(v[9]<<24);
       if(steps>=bestSteps){
         bestSteps=steps;
-        document.getElementById('steps').textContent=steps;
-        document.getElementById('dist').textContent=(u16(14)/1000).toFixed(2)+' km';
-        document.getElementById('spo2').textContent=u16(20)+'%';
+        $('steps').textContent=steps.toLocaleString('id-ID');
+        $('ring').style.strokeDashoffset=578-(578*Math.min(steps/8000,1));
+        $('dist').textContent=(u16(14)/1000).toFixed(2)+' km';
+        $('spo2').textContent=u16(20)+'%';
+        log('Langkah '+steps+', jarak '+u16(14)+' m, SpO2 '+u16(20)+'%');
       }
     }
   });
@@ -88,23 +118,18 @@ document.getElementById('btn').onclick=async()=>{
   await sendAT('AT+MTU:512');
   await sendAT('AT+GBS?');
   await ambilData();
-  log('Siap. Klik TES CARI JAM satu-satu.');
+  setInterval(ambilData,30000);
  }catch(e){log('ERROR: '+e.message);}
 };
-document.getElementById('health').onclick=async()=>{
- if(bgTx) await ambilData();
-};
-document.getElementById('find').onclick=async()=>{
- if(!atTx) return log('Connect dulu bro');
- const cmd=findCmds[findIdx%findCmds.length];
- findIdx++;
- log('TES FIND ke-'+findIdx+': '+cmd);
- await sendAT(cmd);
-};
-document.getElementById('sync').onclick=async()=>{
+$('health').onclick=ambilData;
+$('sync').onclick=async()=>{
  if(!atTx) return;
  await sendAT('AT+SUT:'+Math.floor(Date.now()/1000));
  await sendAT('AT+STZ:'+(-new Date().getTimezoneOffset()));
  log('Jam disinkron');
+};
+$('logBtn').onclick=()=>{
+ const l=$('log');
+ l.style.display=l.style.display==='block'?'none':'block';
 };
 </script>
