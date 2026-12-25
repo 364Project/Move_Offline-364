@@ -5,6 +5,7 @@ let atTx,bgTx,bestSteps=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 function log(s){$('log').textContent+="\n"+s;$('log').scrollTop=999999;}
+function hex(v){return [...v].map(b=>b.toString(16).padStart(2,'0')).join(' ');}
 
 async function sendAT(cmd){
   await atTx.writeValueWithoutResponse(new TextEncoder().encode(cmd+"\0"));
@@ -16,6 +17,7 @@ async function sendBG(a,b){
   p.set([0xff,0xff,0x42,0x47,0x01,0x00,a,b]);
   let sum=0; for(let i=0;i<18;i++) sum+=p[i];
   const chk=(~sum)&0xffff; p[18]=chk>>8; p[19]=chk&0xff;
+  log('>> BG '+a+' '+b);
   await bgTx.writeValueWithoutResponse(p);
   await sleep(1500);
 }
@@ -37,6 +39,7 @@ function onAT(t){
 }
 
 function onBG(v){
+  log('<< BG: '+hex(v));
   if(v[0]!==0x01 || v[1]!==0xa4 || v.length<=24) return;
   const u16=i=>v[i]|(v[i+1]<<8);
   const steps=v[6]|(v[7]<<8)|(v[8]<<16)|(v[9]<<24);
@@ -46,7 +49,6 @@ function onBG(v){
   $('ring').style.strokeDashoffset=578-(578*Math.min(steps/8000,1));
   $('dist').textContent=(u16(14)/1000).toFixed(2)+' km';
   $('spo2').textContent=u16(20)+'%';
-  log('Langkah '+steps+', jarak '+u16(14)+' m, SpO2 '+u16(20)+'%');
 }
 
 $('btn').onclick=async()=>{
@@ -75,7 +77,6 @@ $('btn').onclick=async()=>{
   await sendAT('AT+MTU:512');
   await sendAT('AT+GBS?');
   await ambilData();
-  setInterval(ambilData,30000);
  }catch(e){log('ERROR: '+e.message);}
 };
 
